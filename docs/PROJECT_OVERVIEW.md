@@ -11,7 +11,7 @@
 | **Stack** | Next.js · TypeScript · Tailwind · shadcn/ui · Supabase (Postgres, Auth, Storage) · Cloudflare R2/Stream · Vercel |
 | **Primary language** | English UI, Yoruba scripture/hymns (D-07) |
 | **Church timezone** | Africa/Lagos (configurable) |
-| **Status** | Phase 1 complete — Phase 2 ready to start |
+| **Status** | Phase 2 complete — Phase 3 ready to start |
 | **Bible** | Multi-version registry: 8 public-domain versions free, licensed versions premium |
 
 ---

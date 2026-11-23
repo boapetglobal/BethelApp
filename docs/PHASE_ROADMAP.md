@@ -31,7 +31,7 @@ An estimate is a build estimate for one competent developer with AI assistance, 
 
 ---
 
-## Phase 2 — Devotional CMS and reader (≈2–3 weeks)
+## Phase 2 — Devotional CMS and reader ✅ COMPLETE (23 Nov 2026)
 **Build**
 - Tables `0003`; Tiptap editor; paste-from-Word cleanup; image/audio upload
 - Draft → preview → schedule → publish → archive; revision history

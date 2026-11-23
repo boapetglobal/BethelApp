@@ -206,7 +206,7 @@
   /* Long-form reading: serif body, generous leading, and a wider scale so
      older members can read comfortably without zooming. */
   .reading {
-    font-family: var(--font-serif);
+    font-family: var(--font-literata), Georgia, "Times New Roman", serif;
     font-size: calc(1.0625rem * var(--font-scale));
     line-height: 1.8;
     color: var(--text);
@@ -217,7 +217,7 @@
   }
 
   .reading h2 {
-    font-family: var(--font-display);
+    font-family: var(--font-garamond), Georgia, serif;
     font-size: 1.55em;
     line-height: 1.25;
     margin-top: 1.8em;

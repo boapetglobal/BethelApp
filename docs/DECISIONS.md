@@ -123,3 +123,21 @@ Newest last. Statuses: **proposed** · **accepted** · **superseded** · **rejec
 **Context:** Next.js 16 deprecates the `middleware` file convention in favour of `proxy`.
 **Decision:** Session refresh and route protection live in `proxy.ts`; `lib/supabase/middleware.ts` keeps the logic so the convention rename does not touch the auth code.
 **Consequences:** No deprecation warning; the auth behaviour is unchanged.
+
+### ADR-021 — Explicit table grants (0004)
+**Status:** accepted 2026-11-23 (Phase 2)
+**Context:** Applying migrations by direct SQL produced `42501 permission denied` for `anon` even though every RLS policy was correct: RLS filters rows, it does not grant privileges, and tables created outside Supabase's tooling did not inherit its default grants.
+**Decision:** One migration states the privilege model: `anon` SELECT, `authenticated` SELECT/INSERT/UPDATE/DELETE, `service_role` ALL, plus `alter default privileges` so future tables inherit it.
+**Consequences:** RLS remains the row-level control; grants are the table-level control. Both are now explicit and reviewed together.
+
+### ADR-022 — `published_at` comes from the database clock (0005)
+**Status:** accepted 2026-11-23 (Phase 2)
+**Context:** RLS compares `published_at <= now()`. Setting it from the application server introduced a second clock; during verification a correctly published row stayed invisible because the app was marginally ahead.
+**Decision:** A `before insert or update` trigger fills `published_at` with `now()` when a row becomes published. Scheduled promotion already used `now()` in SQL.
+**Consequences:** Publication visibility depends on one clock. The application never writes a publish timestamp.
+
+### ADR-023 — Database access through the session pooler
+**Status:** accepted 2026-11-23 (Phase 2, operational)
+**Context:** `db.<ref>.supabase.co` resolves to IPv6 only and was unreachable from the build machine. The project region is `eu-west-1` (derived from the AWS IPv6 ranges file).
+**Decision:** Migrations and scripts connect via `aws-1-eu-west-1.pooler.supabase.com:5432` with the `postgres.<ref>` user. `scripts/apply-migrations.mjs` performs the migration run, because `supabase db push` requires an initialised local project and otherwise reports "up to date" while doing nothing.
+**Consequences:** No Docker and no IPv6 required. Credentials are supplied per-execution via `DATABASE_URL`; nothing is committed.

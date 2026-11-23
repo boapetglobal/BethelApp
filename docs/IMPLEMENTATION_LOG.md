@@ -152,14 +152,21 @@ G:\BethelApp\docs\
 
 **Credentials:** `BethelAppKeys.txt` supplied the project URL + anon key. Written to `.env.local` (git-ignored, never printed to the transcript).
 
-**Live connectivity check**
+**Live connectivity and schema**
 
 | Check | Result |
 |---|---|
 | `GET /auth/v1/health` | `200`, GoTrue v2.198.0 |
-| `GET /rest/v1/profiles` | `404 PGRST205` — **migrations are not applied** |
+| Database reachability | direct host `db.<ref>.supabase.co` is **IPv6-only** and unreachable here; used the **session pooler** `aws-1-eu-west-1.pooler.supabase.com:5432` (region resolved from the project's IPv6 prefix in the AWS ranges file) |
+| `supabase db push` | reported "up to date" and applied nothing (no initialised local project). Replaced with `scripts/apply-migrations.mjs`, which runs each file in a transaction and records the version |
+| Migrations `0001`–`0005` | **applied** — 17 tables in `public` |
+| `GET /rest/v1/profiles` (anon) | `200` after the grants migration |
 
-The anon key cannot run DDL, so migrations are still authored-only. Phase 2's database-dependent behaviour is therefore **unverified**.
+**Defects found by real execution (both fixed)**
+
+1. **`permission denied for table devotionals` (42501) for `anon`.** RLS was correct, but tables created by direct SQL lacked Postgres grants — RLS selects rows, it does not grant privileges. Added `0004_grants.sql` with explicit grants and `alter default privileges`.
+2. **Published rows stayed hidden.** `published_at` was being set from the application clock while RLS compares it with the database's `now()`; a small skew was enough. Moved the timestamp into the database (`0005_published_at_clock.sql` + `before insert or update` trigger), so visibility uses one clock.
+3. Reading body rendered in the UI sans font: `@theme inline` does not emit `--font-serif` as a runtime variable, so `.reading { font-family: var(--font-serif) }` was invalid. Switched to the next/font variables directly.
 
 **Built**
 - `0003_devotionals`: devotionals, categories, tags, media, revisions, bookmarks; generated `tsvector`; partial unique index on date; publication constraints; storage bucket + policies; cron promotion function; `record_audit` helper.
@@ -178,11 +185,29 @@ The anon key cannot run DDL, so migrations are still authored-only. Phase 2's da
 | `npm run lint` | pass |
 | `npm test` | **44 passed** (17 new: Lagos midnight, date validity, visibility, slugs, schema rejection, renderer XSS) |
 | `npm run build` | success — 22 routes incl. `/devotional`, `/devotional/[date]`, `/admin/devotionals*` |
-| `npx playwright test` | **34 passed** — plus a new assertion that `/profile` and `/admin` redirect to `/login?next=…` |
+| `npx playwright test` | **34 passed** — plus assertions that `/profile` and `/admin` redirect to `/login?next=…` |
 
-**Not verified (blocked)** — applying migrations, creating/publishing a devotional end-to-end, editor save round-trip, cron promotion on the real database, RLS behaviour with real JWTs.
+**Verified against the live project**
 
-**Needs:** the database password (or a Supabase personal access token) to run `supabase db push`; otherwise the church can paste the three migrations into the SQL editor.
+| Check | Result |
+|---|---|
+| Migrations | applied, 17 tables, versions recorded |
+| anon read of published row | `200`, row visible |
+| anon read of draft | hidden (`[]`) |
+| Account creation + password login | `200`, token issued, profile auto-created by trigger |
+| Super Admin grant + active `admin_users` | resolved by `private.has_permission` |
+| Insert as authenticated | `201` (RLS create policy) |
+| Publish as authenticated | `204`, then **anon sees the row** |
+| Cleanup | `0` devotionals, `0` auth users remaining |
+
+Verification scripts: `scripts/apply-migrations.mjs`, `scripts/verify-phase2.mjs`, `scripts/verify-write-path.mjs`. All run with `DATABASE_URL` supplied at execution time; no credential is committed.
+
+Reader screenshot with real database content: `docs/screenshots/reader-mobile.png`.
+
+**Still not verified**
+- Browser-driven CMS save through the UI (the same REST path is verified above, but the form → server action → Tiptap JSON round-trip has not been clicked through with an admin session).
+- Cron promotion on a real scheduled row (function exists; `pg_cron` availability on this project is unconfirmed).
+- Email delivery for signup verification — Supabase's built-in SMTP returned `429` during the check.
 
 ---
 

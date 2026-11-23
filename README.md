@@ -25,13 +25,27 @@ The app runs **without** credentials: navigation, design system, splash and PWA 
 
 ### Database
 
+The project is live. Two ways to apply migrations:
+
 ```bash
-npx supabase start             # requires Docker
-npm run db:reset               # apply supabase/migrations + seed
-npm run db:lint
+# 1. Session pooler + the migration runner (works without Docker/IPv6)
+#    DATABASE_URL="postgresql://postgres.<ref>:<password>@aws-1-eu-west-1.pooler.supabase.com:5432/postgres"
+node scripts/apply-migrations.mjs
 ```
 
-> This environment has no Docker, so the migrations in `supabase/migrations/` are **authored but not executed**. They are covered by static tests (RLS enabled+forced on every table, no destructive statements, permission seed matches the TypeScript catalogue) — not by a live Postgres run. Do not describe them as "tested" until `supabase db reset` has actually succeeded.
+```bash
+# 2. Standard Supabase CLI, from an initialised local project
+npx supabase link --project-ref <ref>
+npx supabase db push
+```
+
+Then bootstrap the first administrator: create an account in the app, put its email in
+`supabase/bootstrap_admin.sql`, and run that file in the SQL editor (or via `psql`).
+
+> Migrations `0001`–`0005` are applied to the live project and recorded in
+> `supabase_migrations.schema_migrations`. The application's data paths (anon read,
+> draft hiding, authenticated insert, publish, public visibility) were verified
+> against it; see `docs/IMPLEMENTATION_LOG.md`.
 
 ## Scripts
 

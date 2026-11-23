@@ -344,7 +344,9 @@ export async function setDevotionalStatus(
 
   if (action === "publish") {
     patch.status = "published";
-    patch.published_at = now.toISOString();
+    // published_at is filled by the database clock (trigger 0005), so public
+    // visibility never depends on the application server's time.
+    patch.published_at = null;
     patch.scheduled_for = null;
   } else if (action === "archive") {
     patch.status = "archived";

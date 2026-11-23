@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, CalendarDays, Headphones, HeartHandshake, Play, Sparkles } from "lucide-react";
+import { BookOpen, CalendarDays, Headphones, HeartHandshake, Megaphone, Play, Sparkles } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { DevotionalCard } from "@/components/devotional/devotional-card";
@@ -9,6 +9,7 @@ import { Crest, Wordmark } from "@/components/bethel/logo";
 import { getCurrentUser } from "@/lib/auth/session";
 import { CHURCH, isSupabaseConfigured } from "@/lib/env";
 import { getPublishedByDate } from "@/lib/services/devotionals";
+import { listActiveAnnouncements } from "@/lib/services/announcements";
 import { getContinueListening } from "@/lib/services/sermons";
 import { CHURCH_TIMEZONE, churchHour, churchToday, greetingForHour } from "@/lib/utils";
 
@@ -20,6 +21,8 @@ export default async function HomePage() {
   const today = churchToday();
   const todaysDevotional = configured ? await getPublishedByDate(today) : null;
   const resume = user ? await getContinueListening(user.id) : null;
+  const announcements = configured ? await listActiveAnnouncements(1) : [];
+  const latestAnnouncement = announcements[0] ?? null;
 
   const quickActions = [
     { href: "/bible", label: "Bible", icon: BookOpen },
@@ -84,6 +87,24 @@ export default async function HomePage() {
             Bible reader and prayer tools appear as their phases land.
           </p>
         </Notice>
+      ) : null}
+
+      {latestAnnouncement ? (
+        <Link
+          href="/announcements"
+          className="flex items-start gap-3 rounded-[var(--radius-lg)] border border-[color-mix(in_srgb,var(--warning)_45%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] p-3"
+        >
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-warning-ink">
+            <Megaphone aria-hidden="true" className="size-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium text-text">{latestAnnouncement.title}</span>
+            <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-text-2">
+              {latestAnnouncement.message}
+            </span>
+          </span>
+          <span className="text-xs font-medium text-royal">All notices</span>
+        </Link>
       ) : null}
 
       {resume ? (

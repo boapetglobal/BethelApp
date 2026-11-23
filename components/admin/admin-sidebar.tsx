@@ -47,7 +47,7 @@ const GROUPS: Array<{ title: string; items: Item[] }> = [
   {
     title: "Church",
     items: [
-      { href: "/admin/events", label: "Events", icon: CalendarDays, phase: 6 },
+      { href: "/admin/events", label: "Events", icon: CalendarDays },
       { href: "/admin/courses", label: "Discipleship", icon: GraduationCap, phase: 7 },
     ],
   },

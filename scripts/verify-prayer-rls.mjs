@@ -19,6 +19,17 @@ if (!DATABASE_URL || !SUPABASE_URL || !SUPABASE_ANON) {
   process.exit(1);
 }
 
+// This suite creates and deletes auth users, prayer requests and journal
+// entries. It must never run by accident against production.
+if (process.env.ALLOW_DESTRUCTIVE_RLS_SUITE !== "true") {
+  console.error(
+    "Refusing to run.\n" +
+      "This suite creates and deletes throwaway users, requests and journal entries.\n" +
+      "Point DATABASE_URL at a staging project and set ALLOW_DESTRUCTIVE_RLS_SUITE=true.",
+  );
+  process.exit(1);
+}
+
 const db = new pg.Client({ connectionString: DATABASE_URL, ssl: { rejectUnauthorized: false } });
 await db.connect();
 
@@ -191,15 +202,51 @@ try {
 } finally {
   await db.query("delete from public.church_prayer_requests where title like '[DEMO — VERIFY]%'");
   await db.query("delete from public.personal_prayer_entries where title like '[DEMO]%'");
+  if (cleanupUsers.length > 0) {
+    // Belt and braces: remove by owner id as well, in case a title changed.
+    await db.query(
+      "delete from public.personal_prayer_entries where user_id = any($1::uuid[])",
+      [cleanupUsers],
+    );
+  }
   for (const id of cleanupUsers) {
     await db.query("delete from auth.users where id = $1", [id]);
   }
-  const counts = await db.query(
+  // Assert only that the suite's own artefacts are gone. The database may
+  // legitimately contain real members and real journal entries, and this test
+  // must never judge (or delete) those.
+  const testRows = await db.query(
+    `select
+       (select count(*)::int from public.church_prayer_requests
+          where title like '[DEMO — VERIFY]%') as r,
+       (select count(*)::int from public.personal_prayer_entries
+          where title like '[DEMO]%' or user_id = any($1::uuid[])) as j,
+       (select count(*)::int from auth.users where id = any($1::uuid[])) as u`,
+    [cleanupUsers],
+  );
+  const leftover = testRows.rows[0];
+
+  const global = await db.query(
     `select (select count(*)::int from public.church_prayer_requests) as r,
             (select count(*)::int from public.personal_prayer_entries) as j,
             (select count(*)::int from auth.users) as u`,
   );
-  console.log("cleanup — requests:", counts.rows[0].r, "journal:", counts.rows[0].j, "users:", counts.rows[0].u);
+  console.log(
+    "global rows (real data is expected and left untouched) — requests:",
+    global.rows[0].r,
+    "journal:",
+    global.rows[0].j,
+    "users:",
+    global.rows[0].u,
+  );
+
+  const leaked = leftover.r !== 0 || leftover.j !== 0 || leftover.u !== 0;
+  console.log("suite artefacts remaining — requests:", leftover.r, "journal:", leftover.j, "users:", leftover.u);
+  if (leaked) {
+    console.error("::error::The suite left its own test data behind.");
+  }
+  results.push({ name: "cleanup removes only the suite's own data", pass: !leaked });
+
   await db.end();
 
   const failed = results.filter((r) => !r.pass).length;

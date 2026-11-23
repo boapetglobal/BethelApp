@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Typecheck, lint, unit tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit and invariant tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+        env:
+          # Public values only. The build must never receive server secrets.
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SITE_URL: https://bethel.example
+
+  security:
+    name: Secret scan and dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Fail if the service role key appears in tracked files
+        run: |
+          if git grep -nE 'SUPABASE_SERVICE_ROLE_KEY\s*=\s*eyJ' -- . ':!*.md' ':!.env.example'; then
+            echo "::error::A service role key appears to be committed."
+            exit 1
+          fi
+          if git grep -nE 'sbp_[A-Za-z0-9]{20,}' -- . ':!*.md'; then
+            echo "::error::A Supabase access token appears to be committed."
+            exit 1
+          fi
+
+      - name: Dependency audit (high severity)
+        run: npm audit --audit-level=high
+
+  rls:
+    name: Prayer RLS deny-suite (manual, staging only)
+    # Destructive by design: it creates and removes throwaway users and rows.
+    # Never run it against production on a schedule; dispatch it deliberately.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Verify the privacy boundary
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          SUPABASE_ANON: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+          ALLOW_DESTRUCTIVE_RLS_SUITE: "true"
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::STAGING_DATABASE_URL is not configured."
+            exit 1
+          fi
+          node scripts/verify-prayer-rls.mjs

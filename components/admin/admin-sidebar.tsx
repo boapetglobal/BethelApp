@@ -7,6 +7,7 @@ import {
   CalendarDays,
   FileText,
   GraduationCap,
+  Heart,
   LayoutDashboard,
   Megaphone,
   Music4,
@@ -51,9 +52,15 @@ const GROUPS: Array<{ title: string; items: Item[] }> = [
     ],
   },
   {
-    title: "People & System",
+    title: "People & Care",
     items: [
+      { href: "/admin/prayer-requests", label: "Prayer Requests", icon: Heart },
       { href: "/admin/members", label: "Members", icon: Users, phase: 8 },
+    ],
+  },
+  {
+    title: "System",
+    items: [
       { href: "/admin/settings", label: "Settings", icon: ShieldCheck, phase: 8 },
     ],
   },

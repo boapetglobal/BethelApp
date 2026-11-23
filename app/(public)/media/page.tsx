@@ -1,22 +1,135 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Headphones, Search } from "lucide-react";
 
-import { PhasePlaceholder } from "@/components/bethel/phase-placeholder";
+import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { listSermons } from "@/lib/services/sermons";
+import { formatListDate } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Media" };
+export const revalidate = 300;
 
-export default function MediaPage() {
+const CATEGORIES = [
+  { slug: "", label: "All" },
+  { slug: "sunday", label: "Sunday" },
+  { slug: "bible_study", label: "Bible study" },
+  { slug: "prayer", label: "Prayer" },
+  { slug: "revival", label: "Revival" },
+  { slug: "youth", label: "Youth" },
+];
+
+export default async function MediaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; q?: string }>;
+}) {
+  const params = await searchParams;
+  const category = params.category ?? "";
+  const query = (params.q ?? "").trim().slice(0, 60);
+  const sermons = await listSermons({ category, query });
+
   return (
-    <PhasePlaceholder
-      phase={5}
-      title="Media"
-      summary="Sermons, worship and hymns — audio that keeps playing when the screen locks."
-      planned={[
-        "Sermon library with speaker, series and topic filters",
-        "Reusable audio player with resume and playback speed",
-        "Hymns with lyrics and church recordings",
-        "Downloads for permitted content, with a storage meter",
-        "Continue listening from the home screen",
-      ]}
-    />
+    <div className="space-y-5">
+      <header className="space-y-3">
+        <h1 className="font-display text-3xl tracking-tight text-text">Media</h1>
+        <p className="text-sm text-text-2">Sermons and teachings from the ministry.</p>
+
+        <form action="/media" method="get" role="search" className="flex gap-2">
+          <label htmlFor="q" className="sr-only">
+            Search sermons
+          </label>
+          <div className="relative flex-1">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-2"
+            />
+            <input
+              id="q"
+              name="q"
+              type="search"
+              defaultValue={query}
+              placeholder="Search by title or speaker"
+              className="min-h-11 w-full rounded-[var(--radius-md)] border border-border-strong bg-surface pl-9 pr-3 text-base text-text placeholder:text-text-2"
+            />
+          </div>
+          {category ? <input type="hidden" name="category" value={category} /> : null}
+          <button
+            type="submit"
+            className="min-h-11 rounded-[var(--radius-md)] bg-royal px-4 text-sm font-medium text-white hover:bg-royal-ink"
+          >
+            Search
+          </button>
+        </form>
+
+        <div className="flex flex-wrap gap-2">
+          {CATEGORIES.map((item) => (
+            <Link
+              key={item.slug || "all"}
+              href={item.slug ? `/media?category=${item.slug}${query ? `&q=${encodeURIComponent(query)}` : ""}` : `/media${query ? `?q=${encodeURIComponent(query)}` : ""}`}
+              aria-current={category === item.slug ? "page" : undefined}
+              className={`rounded-full border px-3 py-1 text-sm ${
+                category === item.slug
+                  ? "border-royal text-royal-ink"
+                  : "border-border-strong text-text-2 hover:text-text"
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      </header>
+
+      {sermons.length === 0 ? (
+        <EmptyState
+          icon={<Headphones aria-hidden="true" className="size-5" />}
+          title={query || category ? "Nothing matches that filter" : "No sermons published yet"}
+          description={
+            query || category
+              ? "Try a different search or clear the filters."
+              : "Sermons appear here as soon as they are published from the admin library."
+          }
+        />
+      ) : (
+        <ul className="space-y-3">
+          {sermons.map((sermon) => (
+            <li key={sermon.id}>
+              <Link
+                href={`/media/${sermon.slug}`}
+                className="flex gap-3 rounded-[var(--radius-lg)] border border-border bg-surface p-3 transition-colors hover:border-border-strong"
+              >
+                <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-md)] bg-navy text-gold">
+                  {sermon.thumbnailUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={sermon.thumbnailUrl}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <Headphones aria-hidden="true" className="size-6" />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {sermon.categoryName ? <Badge tone="neutral">{sermon.categoryName}</Badge> : null}
+                    {sermon.preachedAt ? (
+                      <span className="text-xs text-text-2">{formatListDate(sermon.preachedAt)}</span>
+                    ) : null}
+                  </div>
+                  <p className="mt-1 line-clamp-2 text-sm font-medium text-text">{sermon.title}</p>
+                  <p className="text-xs text-text-2">
+                    {sermon.speaker ? `${sermon.speaker}` : "Speaker not listed"}
+                    {sermon.scriptureReference ? ` · ${sermon.scriptureReference}` : ""}
+                  </p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

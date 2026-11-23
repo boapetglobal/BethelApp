@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, CalendarDays, Headphones, HeartHandshake, Sparkles } from "lucide-react";
+import { BookOpen, CalendarDays, Headphones, HeartHandshake, Play, Sparkles } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { DevotionalCard } from "@/components/devotional/devotional-card";
@@ -9,6 +9,7 @@ import { Crest, Wordmark } from "@/components/bethel/logo";
 import { getCurrentUser } from "@/lib/auth/session";
 import { CHURCH, isSupabaseConfigured } from "@/lib/env";
 import { getPublishedByDate } from "@/lib/services/devotionals";
+import { getContinueListening } from "@/lib/services/sermons";
 import { CHURCH_TIMEZONE, churchHour, churchToday, greetingForHour } from "@/lib/utils";
 
 export default async function HomePage() {
@@ -18,6 +19,7 @@ export default async function HomePage() {
   const firstName = user?.displayName.trim().split(/\s+/)[0] ?? "";
   const today = churchToday();
   const todaysDevotional = configured ? await getPublishedByDate(today) : null;
+  const resume = user ? await getContinueListening(user.id) : null;
 
   const quickActions = [
     { href: "/bible", label: "Bible", icon: BookOpen },
@@ -82,6 +84,27 @@ export default async function HomePage() {
             Bible reader and prayer tools appear as their phases land.
           </p>
         </Notice>
+      ) : null}
+
+      {resume ? (
+        <section aria-labelledby="resume-heading" className="space-y-3">
+          <SectionHeading id="resume-heading" title="Continue listening" />
+          <Link
+            href={`/media/${resume.slug}?t=${resume.position}`}
+            className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-border bg-surface p-3 transition-colors hover:border-border-strong"
+          >
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-royal text-white">
+              <Play aria-hidden="true" className="size-4" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium text-text">{resume.title}</span>
+              <span className="block text-xs text-text-2">
+                {resume.speaker ? `${resume.speaker} · ` : ""}
+                resume at {Math.floor(resume.position / 60)} min
+              </span>
+            </span>
+          </Link>
+        </section>
       ) : null}
 
       {/* Today's Devotional — Phase 2 */}

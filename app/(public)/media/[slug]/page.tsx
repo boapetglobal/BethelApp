@@ -21,13 +21,21 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function SermonPage({ params }: { params: Params }) {
-  const { slug } = await params;
+export default async function SermonPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: Promise<{ t?: string }>;
+}) {
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const sermon = await getSermon(slug);
   if (!sermon) notFound();
 
   const user = await getCurrentUser();
   const position = await getListeningProgress(sermon.id, user?.id ?? null);
+  const requested = Number(query.t);
+  const startAt = Number.isFinite(requested) && requested > 0 ? requested : (position ?? 0);
 
   return (
     <article className="space-y-5">
@@ -56,7 +64,7 @@ export default async function SermonPage({ params }: { params: Params }) {
           sermonId={sermon.id}
           src={sermon.audioUrl}
           title={sermon.title}
-          initialPosition={position ?? 0}
+          initialPosition={startAt}
           signedIn={Boolean(user)}
         />
       ) : (

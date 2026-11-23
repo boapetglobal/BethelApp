@@ -253,6 +253,36 @@ Reader screenshot with real database content: `docs/screenshots/reader-mobile.pn
 
 ---
 
+## 2026-11-23 — Phase 4: prayer journal + requests, and a critical authorisation fix
+
+**Applied:** `0008_prayer` — `prayer_categories`, owner-only `personal_prayer_entries`, `church_prayer_requests` with consent constraints and staff-scoped policies. 28 tables live.
+
+**Built:** `/prayer` with a private journal (create, list, mark answered), a prayer-request form (anonymous, confidential, follow-up, consent), and a list of the submitter's own requests. Works for guests for requests; journal requires an account.
+
+**Verification: `scripts/verify-prayer-rls.mjs`** — an executed deny-suite with throwaway users, not a reasoning exercise. Final result **11/11**:
+
+| Check | Result |
+|---|---|
+| anon can submit a request | PASS (201) |
+| anon cannot read requests / journals | PASS |
+| member writes and reads own journal | PASS |
+| another member cannot read it | PASS (0 rows) |
+| prayer team cannot read journals | PASS (0 rows) |
+| prayer team cannot see unassigned requests | PASS (0 rows) |
+| prayer team sees the assigned request | PASS (1 row) |
+| submitter sees own request; nobody else does | PASS |
+
+### CRITICAL defect found by that suite — fixed in `0009`
+`private.has_permission(code text)` compared `p.code = code` inside a SQL function. PostgreSQL resolved the right-hand side to the **column**, so the predicate was `p.code = p.code`: true for *any* permission the caller held. A `prayer_team` user therefore passed `prayer_request:read_all` and saw a confidential, unassigned request — the exact failure the policy was written to prevent.
+
+Fix: reference the argument positionally (`$1`), which cannot collide with a column. After applying, the suite is 11/11 and the unassigned request is invisible to the team.
+
+**Severity note:** this bug affected every `has_permission` policy from Phase 1 onward — editors could have passed publish checks outside their remit. It was latent because no staff account existed until Phase 4 tests created one. The lesson is recorded in ADR-025: permission helpers must be tested against a *negative* case with a real staff user, not only a positive one.
+
+**Still pending:** prayer-team queue UI with status workflow, reminders/archive, rate limiting + Turnstile on the public form, and the same deny-suite run in CI.
+
+---
+
 <!-- Template for future entries
 
 ## YYYY-MM-DD — Phase N: <title>

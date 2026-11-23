@@ -40,6 +40,12 @@ export default async function BiblePage({
           {version.name}. Choose a book, then a chapter.
         </p>
         <VersionSwitcher versions={versions} currentCode={version.code} path="/bible" />
+        <Link
+          href={`/bible/search?v=${version.code}`}
+          className="inline-flex min-h-9 items-center rounded-full border border-border-strong px-3 text-sm text-text-2 hover:text-text"
+        >
+          Search scripture
+        </Link>
       </header>
 
       {[

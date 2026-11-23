@@ -239,10 +239,17 @@ Reader screenshot with real database content: `docs/screenshots/reader-mobile.pn
 - Screenshots: `docs/screenshots/bible-reader-mobile.png`, `bible-index-mobile.png`.
 
 **Not done (Phase 3 remainder)**
-- Highlights, private notes, bookmarks, reading plans, search UI.
+- Reading plans and cross-book navigation.
 - The WEB text from this dataset carries inline gloss artefacts (`God " (Elohim). created`) and stray spacing. **Do not ship WEB** until re-imported from a clean source; KJV is clean.
 - KJV licence verification for UK distribution (Crown letters patent), and Tier C licensed translations in proxied mode, are procurement items.
-- Cross-book navigation at the end of a book.
+
+**Batch 2 — personal marks and search (same day)**
+- `0007_bible_personal`: owner-only `bible_highlights`, `bible_notes`, `bible_bookmarks` (RLS `for all` with `with check`), plus `search_bible(version, query, limit)` RPC scoped to one translation. 25 tables live.
+- Reader: per-verse actions (highlight toggle, bookmark, private note, copy). Marks fetched once per chapter and passed down; the verse text stays server-rendered.
+- `/bible/search` with word-based results linking straight to the verse.
+- Fix during application: `order by rank` inside a SQL function cannot reference a `RETURNS TABLE` column; the ORDER BY now repeats `ts_rank(...)`.
+- Verified: reader renders with verse action controls, search returns hits for "living water" in KJV.
+- Still not verified: highlight/note/bookmark persistence through a signed-in browser session (actions are written; the signed-in click-through has not been exercised).
 
 ---
 

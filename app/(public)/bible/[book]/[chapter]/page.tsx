@@ -4,13 +4,16 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { ReadingSurface } from "@/components/bible/reading-surface";
+import { VerseActions } from "@/components/bible/verse-actions";
 import { VersionSwitcher } from "@/components/bible/version-switcher";
+import { getCurrentUser } from "@/lib/auth/session";
 import {
   getBook,
   getChapter,
   listVersions,
   pickVersion,
 } from "@/lib/services/bible";
+import { getChapterPersonal } from "@/lib/services/bible-personal";
 
 export const revalidate = 3600;
 
@@ -53,6 +56,9 @@ export default async function ChapterPage({
   const data = await getChapter(version.id, found.id, number);
   if (!data) notFound();
 
+  const user = await getCurrentUser();
+  const personal = await getChapterPersonal(version.id, found.id, number, user?.id ?? null);
+
   const copyText = data.verses.map((verse) => `${verse.number} ${verse.text}`).join("\n");
   const path = `/bible/${found.osis.toLowerCase()}/${number}`;
 
@@ -83,12 +89,25 @@ export default async function ChapterPage({
       <ReadingSurface copyText={copyText} canCopy={version.allowCopy}>
         <div className="space-y-3">
           {data.verses.map((verse) => (
-            <p key={verse.number} className="text-pretty">
-              <sup className="mr-1.5 align-super font-sans text-[0.7em] font-semibold text-text-2">
-                {verse.number}
-              </sup>
-              {verse.text}
-            </p>
+            <VerseActions
+              key={verse.number}
+              versionId={version.id}
+              bookId={found.id}
+              chapter={number}
+              verse={verse.number}
+              text={verse.text}
+              highlighted={personal.highlights.has(verse.number)}
+              bookmarked={personal.bookmarks.has(verse.number)}
+              note={personal.notes.get(verse.number) ?? null}
+              signedIn={Boolean(user)}
+            >
+              <p className="text-pretty">
+                <sup className="mr-1.5 align-super font-sans text-[0.7em] font-semibold text-text-2">
+                  {verse.number}
+                </sup>
+                {verse.text}
+              </p>
+            </VerseActions>
           ))}
         </div>
       </ReadingSurface>

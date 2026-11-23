@@ -56,6 +56,12 @@ export async function submitPrayerRequest(_prev: FormState, formData: FormData):
   const supabase = await createClient();
   if (!supabase) return { status: "error", message: "The database is not configured." };
 
+  // Honeypot: a real person never fills a hidden field. Pretend success so a
+  // bot learns nothing, and store nothing.
+  if (String(formData.get("company") ?? "").trim().length > 0) {
+    return { status: "success", message: "Your request has been sent to the prayer team." };
+  }
+
   const parsed = requestSchema.safeParse({
     title: formData.get("title"),
     body: formData.get("body"),

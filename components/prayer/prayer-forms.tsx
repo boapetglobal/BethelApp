@@ -78,6 +78,12 @@ export function PrayerRequestForm({ categories }: { categories: Array<{ id: stri
         <Input id="request-title" name="title" required maxLength={160} />
         <FieldError>{state.fieldErrors?.title}</FieldError>
       </div>
+
+      {/* Honeypot: hidden from people, irresistible to naive bots. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label htmlFor="company">Company</label>
+        <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
       <div>
         <Label htmlFor="request-body">How can we pray?</Label>
         <textarea

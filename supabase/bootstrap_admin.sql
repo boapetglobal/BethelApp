@@ -13,14 +13,14 @@
 -- 1. Check the account exists before granting anything.
 select id, display_name, email
 from public.profiles
-where email = 'bemx2050@gmail.com';
+where email = 'bmx2050@yahoo.com';
 
 -- 2. Grant the Super Admin role.
 insert into public.user_roles (user_id, role_id)
 select p.id, r.id
 from public.profiles p
 cross join public.roles r
-where p.email = 'bemx2050@gmail.com'
+where p.email = 'bmx2050@yahoo.com'
   and r.code = 'super_admin'
 on conflict (user_id, role_id) do nothing;
 
@@ -28,7 +28,7 @@ on conflict (user_id, role_id) do nothing;
 insert into public.admin_users (user_id, is_active)
 select p.id, true
 from public.profiles p
-where p.email = 'bemx2050@gmail.com'
+where p.email = 'bmx2050@yahoo.com'
 on conflict (user_id) do update set is_active = true;
 
 -- 4. Verify: expect one row with role super_admin.
@@ -37,4 +37,4 @@ from public.profiles p
 join public.user_roles ur on ur.user_id = p.id
 join public.roles r on r.id = ur.role_id
 join public.admin_users au on au.user_id = p.id
-where p.email = 'bemx2050@gmail.com';
+where p.email = 'bmx2050@yahoo.com';

@@ -115,7 +115,7 @@ G:\BethelApp\docs\
 | `npm test` | 3 files, **27 tests passed** (contrast, permissions↔SQL parity, RLS enable+force on every table, no destructive SQL, timezone boundaries, redirect safety, home blocks) |
 | `npm run build` | success, 19 routes, 0 build errors |
 | `npx playwright test` | **34 passed** across Pixel 7 (mobile) and 1366×900 (desktop): 10 routes render with zero console errors and zero horizontal overflow, bottom nav clears content, rail/bottom-nav switch at 1024, admin shows the unconfigured state, manifest + SW served, security headers present |
-| Visual capture | `test-results/screens/*.png` — light, dark, splash, login, admin, mobile and desktop |
+| Visual capture | `test-results/screens/*.png` — light, dark, splash, login, admin, mobile and desktop. Copies committed to `docs/screenshots/`. |
 
 **Not executed (do not claim otherwise)**
 - `supabase db reset` / `db lint` — no Docker/Postgres available.

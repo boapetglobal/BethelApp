@@ -211,6 +211,41 @@ Reader screenshot with real database content: `docs/screenshots/reader-mobile.pn
 
 ---
 
+## 2026-11-23 — Phase 3 (in progress): Bible reader
+
+**Applied**
+- `0006_bible`: `bible_versions` (licence flags, storage mode, premium), shared canonical `bible_books`, `bible_chapters`, `bible_verses` with generated `tsvector`, owner-only `bible_reading_history`. 22 tables live.
+
+**Imported** (public domain, bundled)
+
+| Version | Books | Chapters | Verses |
+|---|---|---|---|
+| World English Bible (WEB) | 66 | 1,189 | 31,098 |
+| King James Version (KJV) | 66 | 1,189 | 31,102 |
+
+**Built**
+- `/bible` — translation switcher, Old/New Testament book grid with chapter counts.
+- `/bible/[book]` — chapter grid for the selected translation.
+- `/bible/[book]/[chapter]` — verse reader with verse numbers, readable serif, scoped font-scale control (persisted), copy chapter, previous/next, attribution footer.
+- Book lookup accepts an OSIS code (`jhn`) or a name (`john`).
+
+**Defects found and fixed**
+1. Chapter insert interpolated a UUID unquoted → `trailing junk after numeric literal`. Parameterised it.
+2. `getBook` accepted only OSIS codes, so `/bible/john/3` returned 404. It now accepts a code or a name, with input validation before the PostgREST filter.
+
+**Verified**
+- `/bible`, `/bible/john`, `/bible/john/3?v=kjv`, `/bible/jhn/3?v=web` render real scripture (200, text present).
+- Scripture is anon-readable; `bible_reading_history` remains owner-only by policy.
+- Screenshots: `docs/screenshots/bible-reader-mobile.png`, `bible-index-mobile.png`.
+
+**Not done (Phase 3 remainder)**
+- Highlights, private notes, bookmarks, reading plans, search UI.
+- The WEB text from this dataset carries inline gloss artefacts (`God " (Elohim). created`) and stray spacing. **Do not ship WEB** until re-imported from a clean source; KJV is clean.
+- KJV licence verification for UK distribution (Crown letters patent), and Tier C licensed translations in proxied mode, are procurement items.
+- Cross-book navigation at the end of a book.
+
+---
+
 <!-- Template for future entries
 
 ## YYYY-MM-DD — Phase N: <title>

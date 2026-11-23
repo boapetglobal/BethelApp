@@ -46,7 +46,7 @@ An estimate is a build estimate for one competent developer with AI assistance, 
 
 ---
 
-## Phase 3 — Bible system (≈3 weeks, licensing-dependent)
+## Phase 3 — Bible system (≈3 weeks, licensing-dependent) — **IN PROGRESS: reader slice live**
 **Build**
 - Tables `0004`; **multi-version registry** with `storage_mode`, provider and licence flags (`BIBLE_VERSIONS.md`)
 - Import pipeline (USFM/OSIS/VPL/JSON) with integrity gates and checksum; **all Tier A public-domain versions** bundled (KJV, ASV, WEB, YLT, BBE, DARBY, DRA, Yoruba 1900)

@@ -1,0 +1,127 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+
+import { ReadingSurface } from "@/components/bible/reading-surface";
+import { VersionSwitcher } from "@/components/bible/version-switcher";
+import {
+  getBook,
+  getChapter,
+  listVersions,
+  pickVersion,
+} from "@/lib/services/bible";
+
+export const revalidate = 3600;
+
+type Params = Promise<{ book: string; chapter: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const [{ book, chapter }, versions] = await Promise.all([params, listVersions()]);
+  const found = await getBook(book);
+  const version = pickVersion(versions);
+  if (!found || !version) return { title: "Bible" };
+
+  return {
+    title: `${found.name} ${chapter} · ${version.abbreviation}`,
+    description: `${found.name} chapter ${chapter}, ${version.name}.`,
+  };
+}
+
+export default async function ChapterPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: Promise<{ v?: string }>;
+}) {
+  const [{ book, chapter }, query, versions] = await Promise.all([
+    params,
+    searchParams,
+    listVersions(),
+  ]);
+
+  const found = await getBook(book);
+  if (!found) notFound();
+
+  const number = Number(chapter);
+  if (!Number.isInteger(number) || number < 1 || number > found.chapterCount) notFound();
+
+  const version = pickVersion(versions, query.v);
+  if (!version) notFound();
+
+  const data = await getChapter(version.id, found.id, number);
+  if (!data) notFound();
+
+  const copyText = data.verses.map((verse) => `${verse.number} ${verse.text}`).join("\n");
+  const path = `/bible/${found.osis.toLowerCase()}/${number}`;
+
+  return (
+    <article className="space-y-5">
+      <nav aria-label="Breadcrumb" className="text-sm text-text-2">
+        <Link href={`/bible?v=${version.code}`} className="hover:underline">
+          Bible
+        </Link>
+        <span aria-hidden="true"> / </span>
+        <Link
+          href={`/bible/${found.osis.toLowerCase()}?v=${version.code}`}
+          className="hover:underline"
+        >
+          {found.name}
+        </Link>
+        <span aria-hidden="true"> / </span>
+        <span className="text-text">{number}</span>
+      </nav>
+
+      <header className="space-y-3">
+        <h1 className="font-display text-3xl tracking-tight text-text">
+          {found.name} {number}
+        </h1>
+        <VersionSwitcher versions={versions} currentCode={version.code} path={path} />
+      </header>
+
+      <ReadingSurface copyText={copyText} canCopy={version.allowCopy}>
+        <div className="space-y-3">
+          {data.verses.map((verse) => (
+            <p key={verse.number} className="text-pretty">
+              <sup className="mr-1.5 align-super font-sans text-[0.7em] font-semibold text-text-2">
+                {verse.number}
+              </sup>
+              {verse.text}
+            </p>
+          ))}
+        </div>
+      </ReadingSurface>
+
+      <nav className="flex items-center justify-between gap-3 border-t border-border pt-5">
+        {number > 1 ? (
+          <Link
+            href={`${path.replace(/\/\d+$/, `/${number - 1}`)}?v=${version.code}`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-border-strong px-4 text-sm text-text hover:bg-surface-2"
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            {found.name} {number - 1}
+          </Link>
+        ) : (
+          <span />
+        )}
+
+        {number < found.chapterCount ? (
+          <Link
+            href={`${path.replace(/\/\d+$/, `/${number + 1}`)}?v=${version.code}`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-border-strong px-4 text-sm text-text hover:bg-surface-2"
+          >
+            {found.name} {number + 1}
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        ) : (
+          <span />
+        )}
+      </nav>
+
+      <p className="text-xs leading-relaxed text-text-2">
+        {version.attributionHtml ?? `${version.name} — public domain.`}
+      </p>
+    </article>
+  );
+}

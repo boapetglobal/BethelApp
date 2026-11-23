@@ -141,3 +141,9 @@ Newest last. Statuses: **proposed** · **accepted** · **superseded** · **rejec
 **Context:** `db.<ref>.supabase.co` resolves to IPv6 only and was unreachable from the build machine. The project region is `eu-west-1` (derived from the AWS IPv6 ranges file).
 **Decision:** Migrations and scripts connect via `aws-1-eu-west-1.pooler.supabase.com:5432` with the `postgres.<ref>` user. `scripts/apply-migrations.mjs` performs the migration run, because `supabase db push` requires an initialised local project and otherwise reports "up to date" while doing nothing.
 **Consequences:** No Docker and no IPv6 required. Credentials are supplied per-execution via `DATABASE_URL`; nothing is committed.
+
+### ADR-024 — Global canonical book table, version-scoped chapters
+**Status:** accepted 2026-11-23 (Phase 3)
+**Context:** The earlier schema plan put `version_id` on `bible_books`, which would duplicate 66 rows per translation. Only the text differs between Protestant translations; the canon and ordering are shared.
+**Decision:** `bible_books` is global (osis_code, name, testament, canonical_order, chapter_count). `bible_chapters` and `bible_verses` are version-scoped.
+**Consequences:** Adding a translation costs only its chapters and verses (~31k rows). A Catholic or Orthodox canon will need a `canon` column and a version-to-book availability table before those translations can be imported.

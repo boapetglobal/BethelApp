@@ -19,10 +19,20 @@ export const revalidate = 3600;
 
 type Params = Promise<{ book: string; chapter: string }>;
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const [{ book, chapter }, versions] = await Promise.all([params, listVersions()]);
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: Promise<{ v?: string }>;
+}): Promise<Metadata> {
+  const [{ book, chapter }, query, versions] = await Promise.all([
+    params,
+    searchParams,
+    listVersions(),
+  ]);
   const found = await getBook(book);
-  const version = pickVersion(versions);
+  const version = pickVersion(versions, query.v);
   if (!found || !version) return { title: "Bible" };
 
   return {

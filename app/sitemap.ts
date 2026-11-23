@@ -4,7 +4,7 @@ import { siteUrl } from "@/lib/env";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  return ["/", "/bible", "/prayer", "/media", "/events", "/offline"].map((path) => ({
+  return ["/", "/devotional", "/bible", "/prayer", "/media", "/events", "/offline"].map((path) => ({
     url: `${siteUrl}${path}`,
     lastModified: now,
     changeFrequency: path === "/" ? "daily" : "weekly",

@@ -2,18 +2,22 @@ import Link from "next/link";
 import { BookOpen, CalendarDays, Headphones, HeartHandshake, Sparkles } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { DevotionalCard } from "@/components/devotional/devotional-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { Crest, Wordmark } from "@/components/bethel/logo";
 import { getCurrentUser } from "@/lib/auth/session";
 import { CHURCH, isSupabaseConfigured } from "@/lib/env";
-import { CHURCH_TIMEZONE, churchHour, greetingForHour } from "@/lib/utils";
+import { getPublishedByDate } from "@/lib/services/devotionals";
+import { CHURCH_TIMEZONE, churchHour, churchToday, greetingForHour } from "@/lib/utils";
 
 export default async function HomePage() {
   const user = await getCurrentUser();
   const hour = churchHour(CHURCH_TIMEZONE);
   const configured = isSupabaseConfigured();
   const firstName = user?.displayName.trim().split(/\s+/)[0] ?? "";
+  const today = churchToday();
+  const todaysDevotional = configured ? await getPublishedByDate(today) : null;
 
   const quickActions = [
     { href: "/bible", label: "Bible", icon: BookOpen },
@@ -45,16 +49,31 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {!configured ? (
+      {!configured || (todaysDevotional && !todaysDevotional.ok && todaysDevotional.code === "not-migrated") ? (
         <Notice
           tone="setup"
-          title="Setup required — the database is not connected yet"
+          title={
+            configured
+              ? "Connected to Supabase — but the schema has not been applied"
+              : "Setup required — the database is not connected yet"
+          }
           action={
             <p className="text-sm text-text-2">
-              Copy <code className="rounded bg-surface-2 px-1.5 py-0.5">.env.example</code> to{" "}
-              <code className="rounded bg-surface-2 px-1.5 py-0.5">.env.local</code>, add your
-              Supabase project URL and anon key, then apply the migrations. Until then this
-              shell intentionally shows no invented church content.
+              {configured ? (
+                <>
+                  The project answers, but the tables do not exist yet. Apply{" "}
+                  <code className="rounded bg-surface-2 px-1.5 py-0.5">supabase/migrations</code>{" "}
+                  with <code className="rounded bg-surface-2 px-1.5 py-0.5">supabase db push</code>,
+                  then reload.
+                </>
+              ) : (
+                <>
+                  Copy <code className="rounded bg-surface-2 px-1.5 py-0.5">.env.example</code> to{" "}
+                  <code className="rounded bg-surface-2 px-1.5 py-0.5">.env.local</code>, then add
+                  your project URL and anon key.
+                </>
+              )}{" "}
+              Until then this shell intentionally shows no invented church content.
             </p>
           }
         >
@@ -67,12 +86,26 @@ export default async function HomePage() {
 
       {/* Today's Devotional — Phase 2 */}
       <section aria-labelledby="devotional-heading" className="space-y-3">
-        <SectionHeading id="devotional-heading" title="Today's Devotional" badge="Phase 2" />
-        <EmptyState
-          icon={<Sparkles aria-hidden="true" className="size-5" />}
-          title="No devotional published yet"
-          description="Once the devotional editor publishes, today's word appears here — with the date resolved in Africa/Lagos, not from your device clock."
-        />
+        <SectionHeading id="devotional-heading" title="Today's Devotional" />
+        {todaysDevotional === null ? (
+          <EmptyState
+            icon={<Sparkles aria-hidden="true" className="size-5" />}
+            title="No devotional published yet"
+            description="Once the devotional editor publishes, today's word appears here — with the date resolved in Africa/Lagos, not from your device clock."
+          />
+        ) : !todaysDevotional.ok ? (
+          <Notice tone="warning" title="Today's devotional could not be loaded">
+            <p>{todaysDevotional.error}</p>
+          </Notice>
+        ) : !todaysDevotional.data ? (
+          <EmptyState
+            icon={<Sparkles aria-hidden="true" className="size-5" />}
+            title="Nothing published for today"
+            description="The church has not published a devotional for this date yet. Yesterday's are in the archive."
+          />
+        ) : (
+          <DevotionalCard devotional={todaysDevotional.data} />
+        )}
       </section>
 
       {/* Verse of the Day — Phase 2 */}

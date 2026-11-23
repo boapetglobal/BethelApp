@@ -6,7 +6,7 @@ const PUBLIC_ROUTES = [
   { path: "/prayer", heading: "Prayer" },
   { path: "/media", heading: "Media" },
   { path: "/events", heading: "Events" },
-  { path: "/profile", heading: "Profile" },
+
   { path: "/login", heading: "Welcome back" },
   { path: "/register", heading: "Create your account" },
   { path: "/forgot-password", heading: "Reset your password" },
@@ -78,12 +78,16 @@ test("content clears the fixed tab bar on mobile", async ({ page }) => {
   );
 });
 
-test("admin explains that it is unconfigured instead of inventing data", async ({ page }) => {
+test("admin requires sign-in rather than showing fabricated data", async ({ page }) => {
   await page.goto("/admin");
-  await expect(
-    page.getByRole("heading", { name: "Administration is not configured" }),
-  ).toBeVisible();
-  await expect(page.getByText(/invented numbers/i)).toBeVisible();
+  await expect(page).toHaveURL(/\/login\?next=%2Fadmin/);
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+});
+
+test("private routes redirect to sign-in with a safe next target", async ({ page }) => {
+  await page.goto("/profile");
+  await expect(page).toHaveURL(/\/login\?next=%2Fprofile/);
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
 });
 
 test("manifest and service worker are served", async ({ request }) => {

@@ -53,6 +53,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 }
 
 function AccessScreen({ status, message }: { status: string; message?: string }) {
+  const schemaMissing =
+    status === "error" &&
+    (message?.includes("Could not find the table") ?? false) === true;
+
   const copy: Record<string, { title: string; body: string }> = {
     unconfigured: {
       title: "Administration is not configured",
@@ -62,10 +66,15 @@ function AccessScreen({ status, message }: { status: string; message?: string })
       title: "This account has no administrative access",
       body: "You are signed in, but this account does not hold an active administration role. Ask a Super Admin to grant one if that is expected.",
     },
-    error: {
-      title: "Administration data is unavailable",
-      body: message ?? "The database could not be queried. Check that migrations have been applied.",
-    },
+    error: schemaMissing
+      ? {
+          title: "The administration schema has not been applied yet",
+          body: "The database answers, but its tables do not exist. Apply supabase/migrations with `supabase db push`, then bootstrap the first Super Admin, then reload.",
+        }
+      : {
+          title: "Administration data is unavailable",
+          body: message ?? "The database could not be queried. Check that migrations have been applied.",
+        },
   };
 
   const entry = copy[status] ?? copy.error;

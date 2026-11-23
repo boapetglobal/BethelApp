@@ -1,0 +1,174 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+
+import { BookmarkButton } from "@/components/devotional/bookmark-button";
+import { ContentRenderer } from "@/lib/content/render";
+import { Badge } from "@/components/ui/badge";
+import { Notice } from "@/components/ui/notice";
+import { getCurrentUser } from "@/lib/auth/session";
+import {
+  getNeighbourDates,
+  getPublishedByDate,
+  isBookmarked,
+} from "@/lib/services/devotionals";
+import { churchToday, formatLongDate } from "@/lib/utils";
+import { isValidCalendarDate } from "@/lib/validation/devotional";
+
+export const revalidate = 300;
+
+type Params = Promise<{ date: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { date } = await params;
+  if (!isValidCalendarDate(date)) return { title: "Devotional" };
+
+  const result = await getPublishedByDate(date);
+  if (!result.ok || !result.data) return { title: "Devotional" };
+
+  return {
+    title: result.data.title,
+    description: result.data.excerpt ?? undefined,
+    openGraph: {
+      title: result.data.title,
+      description: result.data.excerpt ?? undefined,
+      type: "article",
+      publishedTime: result.data.publishedAt ?? undefined,
+    },
+  };
+}
+
+export default async function DevotionalPage({ params }: { params: Params }) {
+  const { date } = await params;
+  if (!isValidCalendarDate(date)) notFound();
+
+  const [result, user] = await Promise.all([getPublishedByDate(date), getCurrentUser()]);
+
+  if (!result.ok) {
+    return (
+      <Notice tone="warning" title="The devotional could not be loaded">
+        <p>{result.error}</p>
+      </Notice>
+    );
+  }
+
+  if (!result.data) {
+    return (
+      <div className="space-y-4">
+        <h1 className="font-display text-3xl tracking-tight text-text">No devotional for this date</h1>
+        <p className="text-sm text-text-2">
+          Nothing has been published for {formatLongDate(date)}. The archive lists everything that
+          has.
+        </p>
+        <Link
+          href="/devotional"
+          className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] bg-royal px-4 text-sm font-medium text-white hover:bg-royal-ink"
+        >
+          Open the archive
+        </Link>
+      </div>
+    );
+  }
+
+  const devotional = result.data;
+  const [neighbours, bookmarked] = await Promise.all([
+    getNeighbourDates(date),
+    isBookmarked(devotional.id, user?.id ?? null),
+  ]);
+
+  const isToday = date === churchToday();
+
+  return (
+    <article className="space-y-6">
+      <div className="flex flex-wrap items-center gap-2">
+        <Link href="/devotional" className="text-sm font-medium text-royal hover:underline">
+          ← Archive
+        </Link>
+        {isToday ? <Badge tone="success">Today</Badge> : null}
+        {devotional.categoryName ? <Badge tone="neutral">{devotional.categoryName}</Badge> : null}
+      </div>
+
+      <header className="space-y-3">
+        <p className="text-xs font-medium uppercase tracking-[0.16em] text-text-2">
+          {formatLongDate(date)}
+        </p>
+        <h1 className="font-display text-3xl leading-tight tracking-tight text-text sm:text-4xl">
+          {devotional.title}
+        </h1>
+        {devotional.scriptureReference ? (
+          <p className="text-sm font-medium text-royal">{devotional.scriptureReference}</p>
+        ) : null}
+        {devotional.authorName ? (
+          <p className="text-sm text-text-2">By {devotional.authorName}</p>
+        ) : null}
+
+        <div className="flex items-center gap-2">
+          <BookmarkButton
+            devotionalId={devotional.id}
+            initialBookmarked={bookmarked}
+            signedIn={Boolean(user)}
+          />
+        </div>
+      </header>
+
+      {devotional.scriptureText ? (
+        <blockquote className="rounded-[var(--radius-lg)] border-l-4 border-gold bg-surface px-5 py-4">
+          <p className="font-serif text-[1.02rem] leading-relaxed text-text">
+            {devotional.scriptureText}
+          </p>
+        </blockquote>
+      ) : null}
+
+      <div className="measure-reading">
+        <ContentRenderer document={devotional.contentJson} />
+      </div>
+
+      {devotional.reflection ? (
+        <section className="measure-reading space-y-2">
+          <h2 className="font-display text-2xl text-text">Reflection</h2>
+          <p className="text-[0.98rem] leading-relaxed text-text-2">{devotional.reflection}</p>
+        </section>
+      ) : null}
+
+      {devotional.prayer ? (
+        <section className="measure-reading space-y-2">
+          <h2 className="font-display text-2xl text-text">Prayer</h2>
+          <p className="text-[0.98rem] leading-relaxed text-text-2">{devotional.prayer}</p>
+        </section>
+      ) : null}
+
+      {devotional.application ? (
+        <section className="measure-reading space-y-2">
+          <h2 className="font-display text-2xl text-text">Apply it</h2>
+          <p className="text-[0.98rem] leading-relaxed text-text-2">{devotional.application}</p>
+        </section>
+      ) : null}
+
+      <nav className="flex items-center justify-between gap-3 border-t border-border pt-5">
+        {neighbours.previous ? (
+          <Link
+            href={`/devotional/${neighbours.previous}`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-border-strong px-4 text-sm text-text hover:bg-surface-2"
+          >
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            Previous
+          </Link>
+        ) : (
+          <span />
+        )}
+        {neighbours.next ? (
+          <Link
+            href={`/devotional/${neighbours.next}`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-md)] border border-border-strong px-4 text-sm text-text hover:bg-surface-2"
+          >
+            Next
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        ) : (
+          <span />
+        )}
+      </nav>
+    </article>
+  );
+}

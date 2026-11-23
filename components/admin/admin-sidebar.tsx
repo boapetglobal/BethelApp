@@ -32,7 +32,7 @@ const GROUPS: Array<{ title: string; items: Item[] }> = [
   {
     title: "Content",
     items: [
-      { href: "/admin/devotionals", label: "Devotionals", icon: FileText, phase: 2 },
+      { href: "/admin/devotionals", label: "Devotionals", icon: FileText },
       { href: "/admin/reading-plans", label: "Reading Plans", icon: BookOpen, phase: 3 },
     ],
   },

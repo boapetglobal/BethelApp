@@ -148,6 +148,44 @@ G:\BethelApp\docs\
 
 ---
 
+## 2026-11-23 — Phase 2 (in progress): devotional CMS and reader
+
+**Credentials:** `BethelAppKeys.txt` supplied the project URL + anon key. Written to `.env.local` (git-ignored, never printed to the transcript).
+
+**Live connectivity check**
+
+| Check | Result |
+|---|---|
+| `GET /auth/v1/health` | `200`, GoTrue v2.198.0 |
+| `GET /rest/v1/profiles` | `404 PGRST205` — **migrations are not applied** |
+
+The anon key cannot run DDL, so migrations are still authored-only. Phase 2's database-dependent behaviour is therefore **unverified**.
+
+**Built**
+- `0003_devotionals`: devotionals, categories, tags, media, revisions, bookmarks; generated `tsvector`; partial unique index on date; publication constraints; storage bucket + policies; cron promotion function; `record_audit` helper.
+- Allow-list content renderer (no HTML injection) at `lib/content/render.tsx`, plus plain-text extraction for search/excerpts.
+- Publication maths: `publicationInstant` (Lagos midnight → 23:00 UTC), `isPubliclyVisible`, slugify with diacritic stripping.
+- Services: read by date, archive search/pagination, neighbours, admin list/get/save, status transitions, bookmarks.
+- Public: `/devotional/[date]` reader (scripture block, body, reflection/prayer/application, prev/next, bookmark), `/devotional` archive with search + year + paging, Home wired to today's real devotional.
+- Admin: `/admin/devotionals` list with status filters, `/admin/devotionals/new`, `/admin/devotionals/[id]` with Tiptap editor, scheduling in church time, publish/draft/archive, revision entries.
+- `supabase/bootstrap_admin.sql` for the first Super Admin.
+
+**Tests executed**
+
+| Command | Result |
+|---|---|
+| `npm run typecheck` | pass |
+| `npm run lint` | pass |
+| `npm test` | **44 passed** (17 new: Lagos midnight, date validity, visibility, slugs, schema rejection, renderer XSS) |
+| `npm run build` | success — 22 routes incl. `/devotional`, `/devotional/[date]`, `/admin/devotionals*` |
+| `npx playwright test` | **34 passed** — plus a new assertion that `/profile` and `/admin` redirect to `/login?next=…` |
+
+**Not verified (blocked)** — applying migrations, creating/publishing a devotional end-to-end, editor save round-trip, cron promotion on the real database, RLS behaviour with real JWTs.
+
+**Needs:** the database password (or a Supabase personal access token) to run `supabase db push`; otherwise the church can paste the three migrations into the SQL editor.
+
+---
+
 <!-- Template for future entries
 
 ## YYYY-MM-DD — Phase N: <title>

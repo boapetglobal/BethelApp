@@ -24,6 +24,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // The floating dev indicator ("Compiling…") is noise for a church app demo
+  // and makes the app feel slower than it is. Production has none regardless.
+  devIndicators: false,
   images: {
     // No remote hosts are allowed until real media exists (Phase 2/5).
     // Adding a host is a deliberate, reviewed change.

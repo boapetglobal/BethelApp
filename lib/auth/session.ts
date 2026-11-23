@@ -77,39 +77,44 @@ export async function getAdminAccess(): Promise<AdminAccess> {
   const user = await getCurrentUser();
   if (!user) return { status: "unauthenticated" };
 
-  const { data, error } = await supabase
+  // `admin_users` and `user_roles` both reference profiles; there is no direct
+  // foreign key between them, so PostgREST cannot embed one in the other.
+  // Query them separately.
+  const { data: admin, error: adminError } = await supabase
     .from("admin_users")
-    .select("is_active, user_roles ( roles ( code ) )")
+    .select("is_active")
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (error) {
-    // The table may not exist yet (migrations not applied). Report it plainly.
-    return { status: "error", message: error.message };
+  if (adminError) {
+    return { status: "error", message: adminError.message };
   }
 
-  if (!data || data.is_active !== true) {
+  if (!admin || admin.is_active !== true) {
     return { status: "forbidden", roles: [] };
   }
 
-  const roleRows = (data.user_roles ?? []) as unknown as Array<{
-    roles: { code: string } | Array<{ code: string }> | null;
-  }>;
+  // No relationship inference at all: resolve role ids, then role codes.
+  const { data: links, error: linkError } = await supabase
+    .from("user_roles")
+    .select("role_id")
+    .eq("user_id", user.id);
 
-  const roleCodes: string[] = [];
-  for (const row of roleRows) {
-    const relation = row.roles;
-    if (!relation) continue;
-    if (Array.isArray(relation)) {
-      for (const entry of relation) roleCodes.push(entry.code);
-    } else {
-      roleCodes.push(relation.code);
-    }
-  }
+  if (linkError) return { status: "error", message: linkError.message };
 
-  const roles = roleCodes.filter((code): code is StaffRole =>
-    (STAFF_ROLES as readonly string[]).includes(code),
-  );
+  const roleIds = (links ?? []).map((row) => String(row.role_id));
+  if (roleIds.length === 0) return { status: "forbidden", roles: [] };
+
+  const { data: roleRows, error: roleError } = await supabase
+    .from("roles")
+    .select("code")
+    .in("id", roleIds);
+
+  if (roleError) return { status: "error", message: roleError.message };
+
+  const roles = (roleRows ?? [])
+    .map((row) => String(row.code))
+    .filter((code): code is StaffRole => (STAFF_ROLES as readonly string[]).includes(code));
 
   if (roles.length === 0) return { status: "forbidden", roles: [] };
 

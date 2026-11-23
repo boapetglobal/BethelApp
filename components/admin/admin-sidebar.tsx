@@ -41,7 +41,7 @@ const GROUPS: Array<{ title: string; items: Item[] }> = [
     title: "Media",
     items: [
       { href: "/admin/sermons", label: "Sermons", icon: Megaphone },
-      { href: "/admin/hymns", label: "Hymns", icon: Music4, phase: 5 },
+      { href: "/admin/hymns", label: "Hymns", icon: Music4 },
     ],
   },
   {

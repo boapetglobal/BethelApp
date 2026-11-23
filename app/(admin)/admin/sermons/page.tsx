@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { Badge } from "@/components/ui/badge";
+import { ImageUpload } from "@/components/admin/image-upload";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { FieldError, Label } from "@/components/ui/label";
@@ -111,8 +112,7 @@ export default async function AdminSermonsPage({
               </p>
             </div>
             <div className="sm:col-span-2">
-              <Label htmlFor="thumbnailUrl">Artwork URL (optional)</Label>
-              <Input id="thumbnailUrl" name="thumbnailUrl" placeholder="https://…" />
+              <ImageUpload name="thumbnailUrl" label="Artwork (optional)" />
             </div>
             <div className="sm:col-span-2">
               <Label htmlFor="description">Description</Label>

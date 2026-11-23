@@ -1,0 +1,275 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   BETHEL design tokens — light and dark.
+   Every text colour here is contrast-checked by tests/design-tokens.test.ts.
+   See docs/DESIGN_SYSTEM.md for the measured values and the reasons.
+   ------------------------------------------------------------------ */
+
+/* Explicit choice sets data-theme; "system" is resolved to light/dark before
+   first paint by ThemeScript, which writes data-resolved. All dark styling
+   hangs off data-resolved, so there is exactly one dark token block. */
+@custom-variant dark (&:where([data-resolved="dark"], [data-resolved="dark"] *));
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef2f8;
+  --navy: #071a35;
+  --navy-2: #102a4c;
+
+  /* Accents */
+  --gold: #d4af37;
+  --gold-ink: #8a6d1f;
+  --royal: #2563eb;
+  --royal-ink: #1d4ed8;
+  --teal: #0d9488;
+  --teal-ink: #0f766e;
+
+  /* Text */
+  --text: #111827;
+  --text-2: #5a6879;
+  --text-inverse: #ffffff;
+
+  /* Structure */
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Status */
+  --success: #16a34a;
+  --success-ink: #15803d;
+  --warning: #f59e0b;
+  --warning-ink: #b45309;
+  --danger: #dc2626;
+  --danger-ink: #b91c1c;
+  --info: #0284c7;
+  --info-ink: #0369a1;
+
+  /* Focus */
+  --focus: #2563eb;
+
+  /* Shell geometry — the single source of truth for bottom insets.
+     Pages must never re-implement this; it is what prevents content
+     sliding under the tab bar. */
+  --shell-nav-h: 4.5rem;
+  --shell-bottom: calc(var(--shell-nav-h) + env(safe-area-inset-bottom) + 0.5rem);
+  --shell-rail-w: 15rem;
+
+  --font-scale: 1;
+}
+
+[data-resolved="dark"] {
+  color-scheme: dark;
+
+  --bg: #0b1220;
+  --surface: #111c2e;
+  --surface-2: #16243a;
+  --navy: #071a35;
+  --navy-2: #0b1830;
+
+  --gold: #e5c766;
+  --gold-ink: #e5c766;
+  --royal: #5b8df7;
+  --royal-ink: #7aa2f9;
+  --teal: #2dd4bf;
+  --teal-ink: #5eead4;
+
+  --text: #e8edf5;
+  --text-2: #9aa9bf;
+  --text-inverse: #0b1220;
+
+  --border: #1e2c42;
+  --border-strong: #2a3b55;
+
+  --success: #4ade80;
+  --success-ink: #86efac;
+  --warning: #fbbf24;
+  --warning-ink: #fcd34d;
+  --danger: #f87171;
+  --danger-ink: #fca5a5;
+  --info: #38bdf8;
+  --info-ink: #7dd3fc;
+
+  --focus: #7aa2f9;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-royal: var(--royal);
+  --color-royal-ink: var(--royal-ink);
+  --color-teal: var(--teal);
+  --color-teal-ink: var(--teal-ink);
+
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-inverse: var(--text-inverse);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-success: var(--success);
+  --color-success-ink: var(--success-ink);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-info: var(--info);
+  --color-info-ink: var(--info-ink);
+
+  --color-focus: var(--focus);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-serif: var(--font-literata), Georgia, "Times New Roman", serif;
+  --font-display: var(--font-garamond), Georgia, "Times New Roman", serif;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+
+  --shadow-float: 0 1px 2px rgb(7 26 53 / 0.06), 0 8px 24px rgb(7 26 53 / 0.08);
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-size: calc(1rem * var(--font-scale));
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--gold) 38%, transparent);
+    color: var(--text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* Page container: one place that knows the gutter and the max measure. */
+  .page-x {
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .page-x {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Reading measure. Bible and devotional body text use this. */
+  .measure-reading {
+    max-width: 42rem;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Branded motion. All of it is decorative: the UI is complete
+   without it, which is what makes the reduced-motion path safe.
+   ------------------------------------------------------------------ */
+
+@keyframes bethel-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bethel-logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bethel-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bethel-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-bethel-fade-up {
+  animation: bethel-fade-up 320ms var(--ease-out-soft) both;
+}
+
+.animate-bethel-logo-in {
+  animation: bethel-logo-in 420ms var(--ease-out-soft) both;
+}
+
+.animate-bethel-spin {
+  animation: bethel-spin 900ms linear infinite;
+}
+
+.animate-bethel-pulse {
+  animation: bethel-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,10 @@
+* text=auto eol=lf
+
+# Windows scripts keep CRLF so PowerShell 5.1 parses them reliably.
+*.ps1 text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff2 binary

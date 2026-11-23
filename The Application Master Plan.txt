@@ -1,0 +1,2690 @@
+# OPENCODE MASTER PRODUCT SPECIFICATION
+# BETHEL – CHRIST MISSION AT BETHEL INTERNATIONAL MINISTRY
+
+## PROJECT IDENTITY
+
+**App Name:** BETHEL
+
+**Full Ministry Name:** Christ Mission at Bethel International Ministry
+
+**Ministry Identity:** Jesus Oloruko Aperire
+
+**Church Motto:** Our God Answers Prayers.
+
+**Product Vision:** Build a modern, beautifully designed, mobile-first Christian spiritual companion platform that extends the ministry of Christ Mission at Bethel International Ministry digitally, serving church members, visitors, believers and spiritual seekers around the world.
+
+The application should provide daily devotional content, Bible reading, prayer tools, sermons, audio, hymns, spiritual growth programmes, church announcements, events, testimonies and discipleship resources through one unified digital experience.
+
+This is not a simple church website or a static devotional application. It is a fully integrated Christian digital ministry platform with a mobile application experience, a powerful administrative CMS and a scalable architecture for future ministry expansion.
+
+---
+
+# 1. INSTRUCTIONS TO OPENCODE
+
+You are acting as a senior software architect, product designer, full-stack engineer, database engineer, security engineer and QA engineer.
+
+Your responsibility is to design and progressively build BETHEL, a production-minded Christian digital ministry platform.
+
+Do not treat this specification as permission to implement every feature immediately.
+
+You MUST follow the phased implementation strategy defined in this document.
+
+## CRITICAL DEVELOPMENT RULES
+
+1. Do not implement the entire application in one uncontrolled operation.
+2. Start with PHASE 0 ONLY.
+3. Inspect the existing project and repository before making any changes.
+4. If the repository is empty, establish a suitable architecture and document your plan.
+5. If an existing application is present, preserve working features and avoid unnecessary rewrites.
+6. Never delete working code, database structures, assets or configuration files without documented justification and explicit approval where appropriate.
+7. Do not introduce mock functionality that appears to be real functionality.
+8. Do not mark incomplete features as completed.
+9. Do not use fake data to represent real church information, real members, real sermons or actual prayer requests.
+10. Demo data must be clearly identified and isolated from production data.
+11. Do not expose secrets, API keys, service-role credentials or sensitive user information.
+12. Implement authentication and authorisation at both the frontend and server/backend levels.
+13. Database security must not depend solely on UI restrictions.
+14. Every sensitive database operation must be properly authorised.
+15. Every phase must be tested before proceeding to the next phase.
+16. Maintain a project implementation log.
+17. Maintain a technical documentation directory.
+18. Document all important architectural decisions.
+19. Keep the interface consistent across all pages.
+20. Prioritise usability for members of different ages and technical abilities.
+21. Design mobile-first, then scale intelligently to tablet and desktop.
+22. Do not create unnecessarily complicated architectures.
+23. Build reusable components and modular services.
+24. Use proper loading, empty, error, success and offline states.
+25. Do not make destructive database migrations without appropriate backup and rollback planning.
+26. Do not bypass security rules to make a feature work.
+27. Never use client-side-only permissions for sensitive features.
+28. Do not claim testing passed unless the tests have actually been executed.
+29. Do not silently change the church's identity, doctrine, logo or ministry branding.
+30. When a feature requires licensing, third-party services, credentials or external infrastructure, document the requirement before implementing it.
+
+The application must be built incrementally and professionally.
+
+---
+
+# 2. PRODUCT OBJECTIVES
+
+BETHEL should accomplish the following:
+
+- Make daily devotional content easily accessible.
+- Help users read and study the Bible.
+- Encourage daily prayer.
+- Provide a private prayer journal.
+- Enable appropriate church prayer request submissions.
+- Make sermons and teachings available digitally.
+- Provide an organised hymn and worship library.
+- Encourage Bible reading plans and spiritual growth.
+- Support Christian discipleship and learning.
+- Publish church announcements.
+- Manage church programmes and events.
+- Provide access to livestream services.
+- Enable members to submit testimonies.
+- Support content sharing.
+- Support offline access to permitted content.
+- Provide notifications and reminders.
+- Provide a church administration CMS.
+- Protect sensitive personal and spiritual information.
+- Provide a polished digital ministry experience.
+- Create a platform that can eventually serve users internationally.
+
+---
+
+# 3. BRANDING AND VISUAL IDENTITY
+
+The attached church logo is the primary brand reference.
+
+Use the logo provided in the project context as the visual identity foundation.
+
+The logo represents:
+
+- The globe and international ministry vision.
+- The cross.
+- The dove.
+- The Bible.
+- The church name.
+- The ministry identity.
+- The motto: Our God Answers Prayers.
+
+Do not unnecessarily redesign the church logo.
+
+Instead, develop a coherent digital design system inspired by its visual identity.
+
+## BRAND COLOURS
+
+Use the following colour system:
+
+Primary Navy:
+#071A35
+
+Bethel Gold:
+#D4AF37
+
+Royal Blue:
+#2563EB
+
+Soft Background:
+#F5F7FB
+
+Pure White:
+#FFFFFF
+
+Spiritual Growth Teal:
+#0D9488
+
+Secondary Navy:
+#102A4C
+
+Text Primary:
+#111827
+
+Text Secondary:
+#64748B
+
+Border:
+#E2E8F0
+
+Success:
+#16A34A
+
+Warning:
+#F59E0B
+
+Danger:
+#DC2626
+
+Info:
+#0284C7
+
+Use gold as a meaningful accent, not as an overwhelming background colour.
+
+The overall interface should feel:
+
+- Spiritual.
+- Elegant.
+- Modern.
+- Premium.
+- Warm.
+- Peaceful.
+- Clean.
+- Trustworthy.
+- Accessible.
+- Minimalistic.
+- Responsive.
+
+Avoid:
+
+- Excessive decorative elements.
+- Excessive gold.
+- Crowded layouts.
+- Cheap-looking gradients.
+- Unnecessary animation.
+- Poor typography.
+- Unstructured dashboards.
+- Overly small text.
+- Excessive use of card containers.
+- Inconsistent spacing.
+- Generic template-looking UI.
+
+## LOGO IMPLEMENTATION
+
+Create an asset system supporting:
+
+- Full church logo.
+- App icon.
+- Splash screen logo.
+- Light-background variant.
+- Dark-background variant.
+- Favicon.
+- PWA icon.
+- Admin dashboard logo.
+
+If the supplied logo is unsuitable for certain small sizes, create simplified digital adaptations while preserving the core identity.
+
+Do not alter the original source logo without retaining it.
+
+---
+
+# 4. PRODUCT ARCHITECTURE
+
+BETHEL consists of four primary interfaces.
+
+## A. PUBLIC/MEMBER APP
+
+The primary user-facing application.
+
+It should allow users to:
+
+- Read devotionals.
+- Read the Bible.
+- Pray.
+- Keep personal prayer records.
+- Listen to sermons.
+- Watch videos.
+- Read hymns.
+- Participate in reading plans.
+- View church events.
+- Read announcements.
+- Submit prayer requests.
+- Submit testimonies.
+- Access discipleship courses.
+- Manage preferences.
+- Download permitted content.
+
+## B. CHURCH ADMINISTRATION CMS
+
+A secure web-based administrative dashboard for authorised church administrators and ministry content managers.
+
+It should allow administrators to:
+
+- Manage devotionals.
+- Publish daily content.
+- Schedule content.
+- Manage sermons.
+- Manage audio and video.
+- Manage hymns.
+- Manage Bible reading plans.
+- Manage prayer request submissions.
+- Manage testimonies.
+- Manage events.
+- Manage announcements.
+- Manage notifications.
+- Manage courses.
+- Manage users.
+- Manage administrative roles.
+- Manage church settings.
+- View analytics.
+- Manage media assets.
+
+## C. CONTENT MANAGEMENT SYSTEM
+
+The CMS should be designed as a structured content publishing system.
+
+All content should have appropriate:
+
+- Draft status.
+- Published status.
+- Scheduled status.
+- Archived status.
+- Author.
+- Editor.
+- Creation timestamp.
+- Updated timestamp.
+- Publication timestamp.
+- Revision history where appropriate.
+- Approval workflow where necessary.
+
+Content must not be automatically published without appropriate authorisation.
+
+## D. FUTURE CHURCH OPERATIONS INTEGRATION
+
+The platform should be architected so that future church management features can be integrated without unnecessarily rewriting the spiritual companion application.
+
+Possible future modules:
+
+- Membership management.
+- Branch management.
+- Department management.
+- Volunteer management.
+- Church worker management.
+- Pastoral appointments.
+- Member services.
+- Church directory with privacy controls.
+
+These features are not part of the initial implementation unless approved in the relevant development phase.
+
+---
+
+# 5. TECHNOLOGY STACK
+
+Use the following recommended stack unless the repository audit reveals a strong technical reason to modify it.
+
+Frontend:
+
+- Next.js.
+- App Router.
+- TypeScript.
+- React.
+
+UI:
+
+- Tailwind CSS.
+- shadcn/ui.
+- Lucide icons.
+
+Animation:
+
+- Motion.
+
+Forms:
+
+- React Hook Form.
+- Zod validation.
+
+Backend:
+
+- Supabase.
+
+Database:
+
+- PostgreSQL.
+
+Authentication:
+
+- Supabase Auth.
+
+Security:
+
+- PostgreSQL Row Level Security.
+- Server-side permission checks.
+- Secure server-side service abstractions.
+
+Storage:
+
+- Supabase Storage for suitable assets, or an appropriately documented external media storage provider.
+
+Hosting:
+
+- Vercel or an appropriate production hosting provider.
+
+Application:
+
+- Progressive Web App architecture.
+
+Notifications:
+
+- Web push notification architecture.
+- Provider abstraction where practical.
+
+Payments:
+
+- Paystack integration architecture if future premium functionality is implemented.
+- Payment verification must be server-side.
+
+Audio:
+
+- A dedicated audio delivery architecture.
+
+Video:
+
+- External video hosting or streaming integration where appropriate.
+
+Do not create unnecessary dependencies.
+
+Document any deviations from this stack.
+
+---
+
+# 6. APPLICATION NAVIGATION
+
+The mobile application should use a simple and intuitive bottom navigation system.
+
+Recommended navigation:
+
+1. Home
+2. Bible
+3. Prayer
+4. Media
+5. Profile
+
+The navigation must be responsive and adapt to mobile, tablet and desktop.
+
+Do not overcrowd the bottom navigation.
+
+Events, courses, announcements, hymns, testimonies and other features can be accessed through the Home screen, Media section, dedicated pages or contextual navigation.
+
+---
+
+# 7. MODULE ONE: HOME DASHBOARD
+
+The home screen is the primary entry point.
+
+It should provide a personalised and dynamic spiritual experience.
+
+## HOME SCREEN CONTENT
+
+### A. Greeting
+
+Display:
+
+- Good morning.
+- Good afternoon.
+- Good evening.
+
+The greeting should adapt to the user's local time where available.
+
+If the user is not logged in, display an appropriate welcoming message.
+
+### B. Church Identity
+
+Display:
+
+Christ Mission at Bethel International Ministry.
+
+The app's short identity should remain BETHEL.
+
+### C. Today's Devotional
+
+Display:
+
+- Devotional title.
+- Date.
+- Short excerpt.
+- Scripture reference.
+- Featured artwork where available.
+- Read devotional action.
+
+### D. Verse of the Day
+
+Display:
+
+- Bible verse.
+- Scripture reference.
+- Copy action.
+- Share action.
+- Bookmark action.
+
+Use a properly licensed Bible translation.
+
+### E. Prayer for the Day
+
+Display:
+
+- Prayer title.
+- Prayer content.
+- Scripture reference where appropriate.
+- Prayer action.
+
+Prayer content should be administered through the CMS.
+
+### F. Featured Sermon
+
+Display:
+
+- Sermon title.
+- Speaker.
+- Thumbnail.
+- Date.
+- Audio/video availability.
+- Play or open action.
+
+### G. Church Events
+
+Display upcoming events with:
+
+- Title.
+- Date.
+- Time.
+- Location.
+- Featured artwork.
+- Event details.
+
+### H. Quick Actions
+
+Provide useful shortcuts to:
+
+- Bible.
+- Daily devotional.
+- Prayer journal.
+- Prayer requests.
+- Sermons.
+- Reading plans.
+- Events.
+- Hymns.
+
+### I. Spiritual Growth Progress
+
+For registered users, where applicable:
+
+- Reading streak.
+- Bible reading progress.
+- Current reading plan.
+- Recent activity.
+
+Avoid shame-oriented or manipulative engagement mechanisms.
+
+### J. Home Screen Customisation
+
+Allow administrators to manage the order and visibility of home screen content blocks through the CMS.
+
+Do not allow arbitrary layout destruction.
+
+---
+
+# 8. MODULE TWO: DAILY DEVOTIONAL SYSTEM
+
+Build a complete devotional publishing and reading system.
+
+## DEVOTIONAL READING PAGE
+
+Every devotional should support:
+
+- Title.
+- Date.
+- Scripture reference.
+- Scripture text where permitted.
+- Main devotional content.
+- Reflection.
+- Prayer.
+- Practical application.
+- Author or minister.
+- Featured image.
+- Audio devotional, if available.
+- Tags.
+- Related devotionals.
+
+## USER FEATURES
+
+- Read devotional.
+- Change font size.
+- Bookmark.
+- Share.
+- Copy permitted text.
+- Listen to audio.
+- Save for offline reading where permitted.
+- Navigate to previous devotional.
+- Navigate to next devotional when published.
+- Search devotional archives.
+- Filter by dates.
+- Filter by category.
+- View bookmarked devotionals.
+
+## DEVOTIONAL ARCHIVE
+
+Create a date-based archive.
+
+Users should be able to:
+
+- Browse by calendar.
+- Browse by month.
+- Browse by year.
+- Search devotional content.
+- Navigate to specific dates.
+- Access published historical devotionals.
+
+## DEVOTIONAL ADMINISTRATION
+
+Administrators should be able to:
+
+- Create devotionals.
+- Edit devotionals.
+- Preview devotionals.
+- Save drafts.
+- Schedule publication.
+- Publish.
+- Archive.
+- Upload artwork.
+- Attach audio.
+- Add Bible references.
+- Add categories.
+- Add tags.
+- Manage revisions where appropriate.
+
+## CONTENT SCHEDULING
+
+Scheduled devotionals must be published according to the configured timezone.
+
+The initial church timezone should default to Africa/Lagos, but it must be configurable.
+
+Do not rely on a user's device clock to determine publication eligibility.
+
+Implement publication logic server-side.
+
+---
+
+# 9. MODULE THREE: BIBLE READING SYSTEM
+
+Create a proper Bible reading interface.
+
+## BIBLE STRUCTURE
+
+The system should support:
+
+- Bible versions.
+- Old Testament.
+- New Testament.
+- Bible books.
+- Chapters.
+- Verses.
+
+## BIBLE READER
+
+Features:
+
+- Book selection.
+- Chapter selection.
+- Verse navigation.
+- Previous chapter.
+- Next chapter.
+- Translation selection.
+- Verse highlighting.
+- Bookmarking.
+- Personal notes.
+- Search.
+- Copy.
+- Share.
+- Font-size adjustment.
+- Reading history.
+- Reading plans.
+- Reading progress.
+
+## BIBLE SEARCH
+
+Support search where the available licensed data permits.
+
+Possible search capabilities:
+
+- Search words.
+- Search phrases.
+- Search references.
+- Search within a selected translation.
+- Search results with references.
+- Search result navigation.
+
+Implement efficient database search where possible.
+
+## VERSE INTERACTION
+
+When a user taps a verse, provide a contextual menu:
+
+- Highlight.
+- Bookmark.
+- Copy.
+- Share.
+- Add note.
+- Add to reading plan context where applicable.
+
+## HIGHLIGHTS
+
+Users should be able to:
+
+- Highlight verses.
+- Choose highlight colours.
+- View highlighted verses.
+- Remove highlights.
+
+## PERSONAL NOTES
+
+Users should be able to create private notes associated with Bible references.
+
+Notes must be private by default.
+
+## READING HISTORY
+
+Store the user's reading history where appropriate.
+
+Allow users to return to previously read passages.
+
+## READING PLANS
+
+Create reading plans.
+
+Reading plan features:
+
+- Plan title.
+- Description.
+- Duration.
+- Categories.
+- Daily readings.
+- Scripture references.
+- Progress.
+- Completion status.
+- Start date.
+- Pause/resume if supported.
+- Plan completion.
+
+Initial reading plan examples:
+
+- Bible in One Year.
+- New Testament in 90 Days.
+- 30 Days of Prayer.
+- Foundations of Faith.
+- Psalms and Proverbs.
+- Christian Living.
+
+These are examples of plan categories and must not be populated with copyrighted material without proper permission.
+
+## LICENSING
+
+Do not assume all Bible translations are free to use.
+
+Create a Bible translation metadata and licensing architecture.
+
+Only distribute translations that are properly licensed or legally available for the intended usage.
+
+Do not scrape copyrighted Bible content from unauthorised sources.
+
+---
+
+# 10. MODULE FOUR: PRAYER CENTRE
+
+Create a complete prayer system.
+
+This module should distinguish between private personal prayer records and prayer requests submitted to the church.
+
+## A. PERSONAL PRAYER JOURNAL
+
+Users should be able to:
+
+- Create prayer entries.
+- Edit their own entries.
+- Categorise entries.
+- Add prayer titles.
+- Add prayer content.
+- Add dates.
+- Set reminder preferences.
+- Mark prayers as answered.
+- Add answered prayer notes.
+- Add testimonies associated with prayers.
+- View prayer history.
+- Archive entries.
+
+## PRAYER CATEGORIES
+
+- Personal.
+- Family.
+- Health.
+- Financial.
+- Career.
+- Marriage.
+- Children.
+- Spiritual growth.
+- Church.
+- Nation.
+- Other.
+
+## B. PRIVATE PRAYER JOURNAL SECURITY
+
+Personal prayer journal entries must be private.
+
+Church administrators must not automatically have access to personal prayer journals.
+
+Implement:
+
+- Row Level Security.
+- Ownership validation.
+- Secure API access.
+- No public access.
+- No administrative access unless an explicit, lawful and properly consented mechanism is designed and approved.
+
+Do not expose prayer journal data in analytics.
+
+## C. CHURCH PRAYER REQUESTS
+
+Users may submit prayer requests to the ministry.
+
+Request fields:
+
+- Title.
+- Request content.
+- Category.
+- Submission date.
+- Name preference.
+- Anonymous submission option.
+- Confidentiality preference.
+- Request for pastoral follow-up.
+- Optional contact information.
+- Consent.
+
+## D. PRAYER REQUEST WORKFLOW
+
+Possible statuses:
+
+- Submitted.
+- Received.
+- Assigned, where appropriate.
+- Follow-up required.
+- Resolved.
+- Archived.
+
+Prayer request workflows must respect confidentiality.
+
+## E. ADMINISTRATIVE ACCESS
+
+The prayer team should only access requests assigned to their permissions.
+
+Pastoral and prayer records must be handled with strict privacy controls.
+
+Do not allow unrestricted access by every administrator.
+
+---
+
+# 11. MODULE FIVE: SERMON, AUDIO AND VIDEO LIBRARY
+
+Create a media library.
+
+## MEDIA CATEGORIES
+
+- Sunday services.
+- Bible study.
+- Prayer meetings.
+- Revival.
+- Conferences.
+- Special programmes.
+- Testimonies.
+- Worship.
+- Leadership.
+- Youth teachings.
+- Christian teachings.
+
+## SERMON RECORD
+
+Each sermon should support:
+
+- Title.
+- Speaker.
+- Date.
+- Scripture reference.
+- Category.
+- Description.
+- Thumbnail.
+- Audio.
+- Video.
+- Transcript.
+- Tags.
+- Publication status.
+- Featured status.
+- Related sermons.
+
+## AUDIO PLAYER
+
+Implement a reusable audio player.
+
+Features:
+
+- Play.
+- Pause.
+- Seek.
+- Volume.
+- Playback speed.
+- Duration.
+- Current position.
+- Next.
+- Previous where appropriate.
+- Background audio where supported.
+- Continue listening.
+- Download where authorised.
+
+## MEDIA LIBRARY
+
+Users should be able to:
+
+- Search.
+- Filter by speaker.
+- Filter by date.
+- Filter by category.
+- Filter by topic.
+- Bookmark.
+- Share.
+- Continue listening.
+- Download permitted media.
+
+## VIDEO
+
+Video should preferably use a suitable external streaming provider or video hosting service.
+
+Do not unnecessarily store large video files in the relational database.
+
+## MEDIA ADMINISTRATION
+
+Administrators should be able to:
+
+- Upload media.
+- Add external media URLs.
+- Add thumbnails.
+- Add metadata.
+- Categorise.
+- Tag.
+- Publish.
+- Schedule.
+- Archive.
+- Feature content.
+
+---
+
+# 12. MODULE SIX: HYMNS AND WORSHIP LIBRARY
+
+Create a structured hymn and worship section.
+
+## FEATURES
+
+- Hymn library.
+- Hymn titles.
+- Lyrics.
+- Authors.
+- Categories.
+- Audio.
+- Favourite hymns.
+- Search.
+- Sharing.
+- Worship recordings.
+- Church choir recordings.
+
+Where appropriate, support:
+
+- Hymn number.
+- Scripture association.
+- Language.
+- Composer.
+- Copyright metadata.
+
+## ADMINISTRATION
+
+The church should be able to manage hymns through the CMS.
+
+Copyright and distribution permissions must be respected.
+
+---
+
+# 13. MODULE SEVEN: EVENTS AND PROGRAMMES
+
+Create a church events system.
+
+## EVENT RECORD
+
+Each event should support:
+
+- Title.
+- Description.
+- Event category.
+- Start date.
+- End date.
+- Start time.
+- End time.
+- Venue.
+- Address.
+- Online meeting link.
+- Event flyer.
+- Registration requirements.
+- Registration deadline.
+- Programme schedule.
+- Speaker.
+- Live stream link.
+- Contact information.
+- Published status.
+
+## EVENT CATEGORIES
+
+- Sunday worship.
+- Prayer meetings.
+- Bible study.
+- Revival.
+- Convention.
+- Youth programme.
+- Women's programme.
+- Men's programme.
+- Children's programme.
+- Thanksgiving.
+- Outreach.
+- Other.
+
+## USER FEATURES
+
+- View events.
+- Search events.
+- Register for events where registration is enabled.
+- Receive event reminders.
+- Add events to calendar where supported.
+- View event details.
+- Share events.
+- View livestream link.
+
+## ADMIN FEATURES
+
+- Create events.
+- Edit events.
+- Publish.
+- Schedule.
+- Archive.
+- Manage registrations.
+- Export registration records where authorised.
+- Send event reminders.
+- Manage programme schedules.
+
+---
+
+# 14. MODULE EIGHT: ANNOUNCEMENTS AND NOTIFICATIONS
+
+Create a structured announcement and communication system.
+
+## ANNOUNCEMENTS
+
+Each announcement should support:
+
+- Title.
+- Message.
+- Image.
+- Category.
+- Publication date.
+- Expiration date.
+- Priority.
+- Target audience.
+- Branch targeting where applicable.
+- Department targeting where applicable.
+- Publication status.
+
+## NOTIFICATIONS
+
+Support notification types:
+
+- Daily devotional.
+- Daily Bible verse.
+- Prayer reminders.
+- Church announcements.
+- Upcoming events.
+- Sermon releases.
+- Reading plan reminders.
+- Special programmes.
+
+## NOTIFICATION PREFERENCES
+
+Users should be able to manage optional notifications.
+
+Support:
+
+- Daily devotional reminder.
+- Bible reading reminder.
+- Prayer reminder.
+- Sermon notification.
+- Event reminder.
+- General announcements.
+
+## TARGETING
+
+Where appropriate and authorised, support:
+
+- All app users.
+- Registered members.
+- Specific branches.
+- Departments.
+- Workers.
+- Groups.
+
+Targeting must not expose sensitive membership information.
+
+## NOTIFICATION ADMINISTRATION
+
+Administrators should be able to:
+
+- Create campaigns.
+- Schedule campaigns.
+- Select audiences.
+- Preview messages.
+- Publish campaigns.
+- Track delivery status where the provider supports it.
+
+Avoid duplicate notification delivery.
+
+---
+
+# 15. MODULE NINE: TESTIMONIES
+
+Create a testimony submission and publishing system.
+
+## USER FEATURES
+
+Users should be able to:
+
+- Submit testimony.
+- Add title.
+- Add testimony text.
+- Upload permitted media.
+- Select testimony category.
+- Choose privacy preference.
+- Consent to publication.
+- Submit.
+
+## TESTIMONY STATUS
+
+- Draft.
+- Submitted.
+- Under review.
+- Approved.
+- Published.
+- Rejected.
+- Archived.
+
+## ADMIN FEATURES
+
+- Review submissions.
+- Approve.
+- Reject.
+- Request changes.
+- Edit with appropriate permission.
+- Publish.
+- Archive.
+- Manage categories.
+
+Do not publish testimony without appropriate permission.
+
+---
+
+# 16. MODULE TEN: DISCIPLESHIP AND SPIRITUAL GROWTH
+
+Create a structured learning system.
+
+## COURSES
+
+Courses should support:
+
+- Title.
+- Description.
+- Author.
+- Category.
+- Thumbnail.
+- Modules.
+- Lessons.
+- Audio.
+- Video.
+- Text.
+- Scripture references.
+- Downloadable materials where permitted.
+- Quizzes.
+- Progress tracking.
+- Completion status.
+
+## COURSE EXAMPLES
+
+- Foundations of Christianity.
+- Prayer.
+- Understanding the Bible.
+- Christian Character.
+- Faith.
+- Evangelism.
+- Christian Leadership.
+- Marriage and Family.
+- Spiritual Gifts.
+- Discipleship.
+
+## LESSON STRUCTURE
+
+Each lesson may contain:
+
+- Text.
+- Audio.
+- Video.
+- Scripture.
+- Images.
+- PDF material.
+- Questions.
+- Quiz.
+
+## PROGRESS
+
+Users should be able to:
+
+- Start courses.
+- Continue courses.
+- Track progress.
+- Mark lessons completed.
+- Review completed lessons.
+- Take quizzes.
+
+## ADMINISTRATION
+
+Administrators should be able to:
+
+- Create courses.
+- Create modules.
+- Create lessons.
+- Manage content.
+- Publish courses.
+- Schedule courses.
+- Manage quizzes.
+- View progress analytics.
+
+---
+
+# 17. MODULE ELEVEN: LIVE SERVICES
+
+Create a live ministry streaming section.
+
+## FEATURES
+
+- Upcoming live services.
+- Live service schedule.
+- Live service page.
+- YouTube Live integration.
+- Livestream links.
+- Notification reminders.
+- Replay access where available.
+
+Initially prioritise integration with YouTube Live rather than building an expensive proprietary streaming infrastructure.
+
+The livestream system must support future integration with other providers.
+
+Do not claim that a stream is live unless the stream status is verified or appropriately configured.
+
+---
+
+# 18. MODULE TWELVE: MEMBER PROFILE AND PERSONALISATION
+
+Registration should not be mandatory for every feature.
+
+Guest users should be able to access publicly available content, subject to any legitimate restrictions.
+
+## REGISTERED USER FEATURES
+
+- User profile.
+- Name.
+- Email.
+- Phone, where provided.
+- Profile photo.
+- Preferences.
+- Reading history.
+- Bookmarks.
+- Highlights.
+- Bible reading progress.
+- Prayer journal.
+- Course progress.
+- Event registrations.
+- Download management.
+- Notification settings.
+
+## AUTHENTICATION
+
+Support:
+
+- Email registration.
+- Email verification.
+- Login.
+- Logout.
+- Password recovery.
+- Secure session management.
+- Optional social login, if later approved.
+
+## PROFILE MANAGEMENT
+
+Users should be able to:
+
+- Update profile.
+- Change password.
+- Update preferences.
+- Manage notification settings.
+- View activity.
+- Delete their account, subject to lawful data retention requirements.
+
+---
+
+# 19. MODULE THIRTEEN: FUTURE MEMBER AND CHURCH OPERATIONS
+
+Do not implement this module in the MVP unless specifically authorised.
+
+Design the architecture so future church management features can be added.
+
+Potential features:
+
+- Member registration.
+- Membership profiles.
+- Church branches.
+- Departments.
+- Workers.
+- Volunteer registration.
+- Pastoral appointment requests.
+- Member services.
+- Ministry assignments.
+- Membership reporting.
+
+## PRIVACY
+
+Church membership data must be protected.
+
+Avoid exposing member records to the general app population.
+
+The member directory, if implemented, must have:
+
+- Consent.
+- Visibility controls.
+- Access restrictions.
+- Privacy settings.
+
+---
+
+# 20. ADMINISTRATIVE CMS
+
+Build a secure web-based administration dashboard.
+
+## ADMIN DASHBOARD
+
+The dashboard should display real data from the database.
+
+Possible widgets:
+
+- Total registered app users.
+- Published devotionals.
+- Upcoming events.
+- Published sermons.
+- Prayer request submission count, appropriately aggregated.
+- Course activity.
+- Content activity.
+- Recent administrative activity.
+- Notification campaign status.
+
+Do not use fake numbers in production.
+
+If the database is empty, show an appropriate empty state.
+
+## ADMIN NAVIGATION
+
+Suggested sidebar:
+
+- Overview.
+- Devotionals.
+- Bible Reading Plans.
+- Bible Content.
+- Sermons.
+- Media Library.
+- Hymns.
+- Prayer Requests.
+- Testimonies.
+- Events.
+- Announcements.
+- Notifications.
+- Discipleship.
+- Users.
+- Branches, when implemented.
+- Analytics.
+- Admin Users.
+- Roles and Permissions.
+- Settings.
+- Audit Logs.
+
+Only display modules accessible to the administrator's role.
+
+## CMS CONTENT EDITOR
+
+Create a rich content editor supporting:
+
+- Headings.
+- Paragraphs.
+- Lists.
+- Scripture references.
+- Images.
+- Formatting.
+- Preview.
+- Save draft.
+- Publish.
+- Schedule.
+
+Do not store content in a format that makes future rendering difficult.
+
+Document the chosen editor and content format.
+
+---
+
+# 21. ADMINISTRATIVE ROLES AND PERMISSIONS
+
+Create a proper permission system.
+
+Suggested roles:
+
+## A. SUPER ADMIN
+
+Full platform administration.
+
+Responsibilities:
+
+- Platform configuration.
+- Administrative users.
+- Permissions.
+- System configuration.
+- All authorised content.
+- Security management.
+- Audit logs.
+
+## B. CHURCH ADMIN
+
+Church-level administration.
+
+Responsibilities:
+
+- Church content.
+- Church settings.
+- User management within permitted scope.
+- Events.
+- Announcements.
+- Content management.
+
+## C. DEVOTIONAL EDITOR
+
+Responsibilities:
+
+- Devotional content.
+- Devotional scheduling.
+- Devotional archives.
+- Devotional media.
+
+## D. MEDIA ADMIN
+
+Responsibilities:
+
+- Sermons.
+- Audio.
+- Video.
+- Hymns.
+- Media categories.
+
+## E. PRAYER TEAM
+
+Responsibilities:
+
+- Access to authorised prayer requests.
+- Prayer request management.
+- Appropriate follow-up.
+
+The Prayer Team must not automatically access personal prayer journals.
+
+## F. EVENT ADMIN
+
+Responsibilities:
+
+- Event management.
+- Registrations.
+- Event communication.
+
+## G. DISCIPLESHIP ADMIN
+
+Responsibilities:
+
+- Courses.
+- Lessons.
+- Quizzes.
+- Learning content.
+
+## H. CONTENT REVIEWER
+
+Responsibilities:
+
+- Review submitted content.
+- Approve or reject submissions.
+- Manage designated moderation workflows.
+
+## I. MEMBER
+
+Responsibilities:
+
+- Personal profile.
+- Personal spiritual records.
+- Public content access.
+- Permitted submissions.
+
+## J. GUEST
+
+Responsibilities:
+
+- Access public content.
+- Access public events.
+- Access permitted public media.
+
+Implement role-based access control and permission-based access control.
+
+Permissions should be granular.
+
+Do not rely on role names alone.
+
+---
+
+# 22. DATABASE ARCHITECTURE
+
+Design a relational database in PostgreSQL.
+
+Use appropriate:
+
+- Primary keys.
+- Foreign keys.
+- Indexes.
+- Constraints.
+- Timestamps.
+- Soft deletion where appropriate.
+- Audit trails.
+- Ownership.
+- Data relationships.
+- Migration scripts.
+
+Do not create a giant unstructured database.
+
+## INITIAL TABLE CATEGORIES
+
+### USER TABLES
+
+- profiles.
+- admin_users.
+- roles.
+- permissions.
+- role_permissions.
+- user_roles, where required.
+- user_preferences.
+
+### DEVOTIONAL TABLES
+
+- devotionals.
+- devotional_categories.
+- devotional_tags.
+- devotional_tag_relations.
+- devotional_media.
+- devotional_revisions, where appropriate.
+
+### BIBLE TABLES
+
+- bible_versions.
+- bible_books.
+- bible_chapters, where needed.
+- bible_verses, where licensed.
+- reading_plans.
+- reading_plan_days.
+- user_reading_plans.
+- user_reading_progress.
+- bible_bookmarks.
+- bible_highlights.
+- bible_notes.
+- bible_reading_history.
+
+### PRAYER TABLES
+
+- personal_prayer_entries.
+- prayer_categories.
+- church_prayer_requests.
+- prayer_request_assignments, where appropriate.
+- prayer_request_updates, where appropriate.
+
+### MEDIA TABLES
+
+- sermons.
+- sermon_categories.
+- sermon_tags.
+- sermon_media.
+- media_assets.
+- media_favourites.
+
+### HYMN TABLES
+
+- hymns.
+- hymn_categories.
+- hymn_media.
+
+### EVENT TABLES
+
+- events.
+- event_categories.
+- event_registrations.
+- event_schedules.
+
+### COMMUNICATION TABLES
+
+- announcements.
+- notification_campaigns.
+- notification_recipients, where appropriate.
+- notification_preferences.
+- notification_logs.
+
+### TESTIMONY TABLES
+
+- testimonies.
+- testimony_categories.
+- testimony_media.
+
+### DISCIPLESHIP TABLES
+
+- courses.
+- course_modules.
+- course_lessons.
+- course_quizzes.
+- quiz_questions.
+- quiz_answers.
+- user_course_progress.
+- user_lesson_progress.
+
+### FUTURE CHURCH TABLES
+
+- branches.
+- church_departments.
+- membership_records.
+
+Only implement future church tables when approved.
+
+### SYSTEM TABLES
+
+- app_settings.
+- audit_logs.
+- content_publication_logs.
+- system_activity_logs, where appropriate.
+
+## DATABASE DESIGN RULES
+
+1. Document relationships.
+2. Document data ownership.
+3. Document sensitive records.
+4. Document RLS policies.
+5. Avoid duplicate data.
+6. Use appropriate indexing.
+7. Use database constraints.
+8. Handle timestamps correctly.
+9. Use server-side validation.
+10. Avoid unrestricted queries.
+11. Avoid public access to private records.
+12. Keep database migrations version-controlled.
+
+---
+
+# 23. SECURITY ARCHITECTURE
+
+Security is a priority.
+
+## AUTHENTICATION
+
+Implement:
+
+- Secure authentication.
+- Email verification.
+- Password recovery.
+- Session handling.
+- Logout.
+- Secure access token handling.
+
+## AUTHORISATION
+
+Implement:
+
+- Role-based access control.
+- Permission-based access control.
+- Server-side authorization.
+- RLS.
+- Admin access restrictions.
+
+## ROW LEVEL SECURITY
+
+Enable RLS on tables containing user or sensitive information.
+
+Examples:
+
+- Profiles.
+- Prayer journals.
+- Prayer requests.
+- Bible notes.
+- Bookmarks.
+- Reading progress.
+- Course progress.
+- Event registrations.
+- Admin records.
+- Testimonies where applicable.
+
+## PRIVATE RECORDS
+
+Personal prayer journals must be accessible only to their owners.
+
+Personal notes must be accessible only to their owners.
+
+Private user data must not be exposed through public APIs.
+
+## ADMINISTRATIVE SECURITY
+
+Protect:
+
+- Admin dashboard.
+- Admin API.
+- Content publication.
+- User management.
+- Prayer request access.
+- Audit logs.
+- Settings.
+
+## SECRETS
+
+Never expose:
+
+- Supabase service role keys.
+- API keys.
+- Secret tokens.
+- Private credentials.
+
+Use appropriate server-side secret storage.
+
+## AUDIT LOGS
+
+Record important administrative actions.
+
+Examples:
+
+- Login events where appropriate.
+- Content creation.
+- Content publication.
+- Content deletion.
+- User changes.
+- Permission changes.
+- Prayer request access or workflow actions where appropriate.
+- System configuration changes.
+
+Audit logs should not be casually editable by ordinary administrators.
+
+## SECURITY TESTING
+
+Test:
+
+- Unauthenticated access.
+- Unauthorized access.
+- Cross-user data access.
+- RLS violations.
+- API authorization.
+- Admin permissions.
+- Storage permissions.
+- Sensitive information exposure.
+
+---
+
+# 24. MEDIA STORAGE ARCHITECTURE
+
+Do not store large audio/video files directly in database rows.
+
+Use appropriate storage services.
+
+## STORAGE CATEGORIES
+
+- Church logos.
+- App artwork.
+- Devotional images.
+- Sermon thumbnails.
+- Audio.
+- Video references.
+- Hymn media.
+- Course materials.
+- Testimony media.
+- Event flyers.
+
+## MEDIA MANAGEMENT
+
+Support:
+
+- Upload.
+- Metadata.
+- File type validation.
+- Size validation.
+- Secure storage.
+- Permissions.
+- Deletion workflows.
+- Storage management.
+
+## AUDIO
+
+Audio should be optimised for mobile users and low-bandwidth environments where feasible.
+
+## OFFLINE
+
+Implement offline downloads progressively.
+
+Do not download everything automatically.
+
+Users should have control over:
+
+- Downloaded content.
+- Storage usage.
+- Removal of downloaded files.
+
+---
+
+# 25. OFFLINE AND PWA ARCHITECTURE
+
+Create a proper Progressive Web App.
+
+Support where technically feasible:
+
+- Installable application.
+- App manifest.
+- Icons.
+- Splash experience.
+- Offline access.
+- Cache management.
+- Offline devotional reading.
+- Offline Bible content, subject to licensing.
+- Offline audio, subject to permissions.
+- Network recovery.
+
+## OFFLINE RULES
+
+1. Clearly identify content available offline.
+2. Do not pretend unavailable content is offline.
+3. Implement cache invalidation.
+4. Avoid storing sensitive data unnecessarily.
+5. Avoid caching private prayer requests or sensitive personal records indiscriminately.
+6. Provide storage management.
+7. Handle expired or updated content.
+8. Handle failed downloads.
+
+---
+
+# 26. NOTIFICATION ARCHITECTURE
+
+Create a notification abstraction.
+
+Support:
+
+- Push notifications.
+- Scheduled notifications.
+- Notification preferences.
+- Notification campaign management.
+- Delivery logs where appropriate.
+
+Do not tie the system permanently to one provider without documenting the architecture.
+
+Notification services must be configured properly.
+
+Do not claim notification delivery when the delivery provider has not confirmed it.
+
+---
+
+# 27. PAYMENT AND PREMIUM ARCHITECTURE
+
+The initial app should not require a subscription for basic spiritual content.
+
+If premium functionality is introduced in the future, build it responsibly.
+
+Potential premium content:
+
+- Special courses.
+- Exclusive teaching programmes.
+- Premium study resources.
+- Extended media content.
+
+Do not restrict essential spiritual resources without a clear ministry decision.
+
+## PAYMENT ARCHITECTURE
+
+If Paystack is implemented:
+
+- Verify payments server-side.
+- Verify transaction references.
+- Handle idempotency.
+- Handle webhook security.
+- Track payment status.
+- Handle refunds appropriately.
+- Avoid exposing payment secrets.
+- Do not grant subscription status based solely on frontend payment success.
+
+This module is not part of the MVP unless approved.
+
+---
+
+# 28. ANALYTICS
+
+Create useful and privacy-conscious analytics.
+
+Possible analytics:
+
+- Devotional views.
+- Bible reading activity.
+- Reading plan participation.
+- Sermon engagement.
+- Event engagement.
+- Course progress.
+- App installations where supported.
+- User registration.
+- Content performance.
+
+Avoid:
+
+- Exposing personal prayer journal content.
+- Unnecessary sensitive profiling.
+- Unrestricted administrator access to personal data.
+- Analytics that violate user privacy.
+
+Analytics must be based on actual records.
+
+---
+
+# 29. UI/UX DESIGN REQUIREMENTS
+
+## MOBILE
+
+Design mobile-first.
+
+Support:
+
+- Small Android phones.
+- Larger Android phones.
+- iPhones.
+- Tablets.
+- Desktop browsers.
+
+## TYPOGRAPHY
+
+Use readable fonts.
+
+Recommended font approach:
+
+- Inter or another suitable modern sans-serif for application UI.
+- A highly readable serif or suitable reading font for Bible and devotional content.
+
+Typography should be accessible.
+
+## SPACING
+
+Use a consistent spacing system.
+
+## COMPONENTS
+
+Build reusable:
+
+- Buttons.
+- Cards.
+- Navigation.
+- Dialogs.
+- Forms.
+- Inputs.
+- Selects.
+- Tabs.
+- Dropdowns.
+- Media players.
+- Content cards.
+- Loading skeletons.
+- Toast notifications.
+- Empty states.
+- Error states.
+- Pagination.
+- Search interfaces.
+
+## ANIMATION
+
+Use Motion for appropriate animation.
+
+Examples:
+
+- Splash screen.
+- Page transitions where appropriate.
+- Card interactions.
+- Modal transitions.
+- Loading transitions.
+- Small interface feedback.
+
+Avoid excessive animation.
+
+Respect reduced-motion settings.
+
+## ACCESSIBILITY
+
+Implement:
+
+- Semantic HTML.
+- Keyboard navigation.
+- Screen reader labels.
+- Contrast.
+- Accessible buttons.
+- Focus management.
+- Text scaling.
+- Reduced motion.
+- Accessible forms.
+
+## EMPTY STATES
+
+Every major module must have useful empty states.
+
+Examples:
+
+- No devotional available.
+- No bookmarks.
+- No prayer entries.
+- No sermons.
+- No events.
+- No courses.
+
+Empty states must be helpful rather than confusing.
+
+---
+
+# 30. SPLASH SCREEN AND ONBOARDING
+
+## SPLASH SCREEN
+
+Create a beautiful and lightweight splash screen.
+
+Suggested sequence:
+
+1. Midnight navy background.
+2. Subtle appearance of the Bethel logo.
+3. Cross/globe/dove logo reveal using the original logo asset.
+4. BETHEL wordmark.
+5. Christ Mission at Bethel International Ministry.
+6. Jesus Oloruko Aperire.
+7. Our God Answers Prayers.
+8. Lightweight transition to the app.
+
+Do not recreate or distort the logo unnecessarily.
+
+Avoid excessive animation.
+
+Do not replay the splash animation on every navigation event.
+
+## ONBOARDING
+
+Create onboarding slides introducing:
+
+- Daily Word.
+- Bible.
+- Prayer.
+- Sermons.
+- Spiritual Growth.
+
+Allow:
+
+- Skip.
+- Continue.
+- Get Started.
+
+Do not force users to create an account before accessing public spiritual content.
+
+---
+
+# 31. APP SETTINGS
+
+Create a settings section.
+
+Settings should include:
+
+- Profile.
+- Notifications.
+- Daily reminders.
+- Bible reading preferences.
+- Font size.
+- Theme.
+- Offline content management.
+- Privacy.
+- Account management.
+- About BETHEL.
+- Church information.
+- Terms.
+- Privacy policy.
+- Support.
+
+## THEMES
+
+Support:
+
+- Light.
+- Dark.
+- System default.
+
+Theme changes should persist.
+
+---
+
+# 32. CONTENT QUALITY
+
+The application should not generate or invent church teachings, doctrinal statements, sermons or devotional content without the ministry's approval.
+
+Administrators should be able to publish approved content.
+
+Any sample content used during development must be labelled as demo content.
+
+The application must not misrepresent:
+
+- Church leadership.
+- Church doctrine.
+- Sermons.
+- Prayer content.
+- Testimonies.
+- Bible translation permissions.
+
+---
+
+# 33. TESTING STRATEGY
+
+Every phase must include appropriate testing.
+
+## TEST TYPES
+
+- TypeScript checks.
+- Linting.
+- Unit tests.
+- Integration tests.
+- UI tests.
+- Database tests.
+- RLS tests.
+- Authentication tests.
+- Authorization tests.
+- Responsive tests.
+- PWA tests.
+- Accessibility tests.
+- Performance tests.
+
+## TESTING RULES
+
+Do not report a test as successful if it has not been executed.
+
+Document:
+
+- Tests performed.
+- Test results.
+- Failures.
+- Fixes.
+- Remaining issues.
+
+---
+
+# 34. DOCUMENTATION
+
+Create and maintain:
+
+/docs
+
+Suggested documentation:
+
+- PROJECT_OVERVIEW.md
+- ARCHITECTURE.md
+- DATABASE_SCHEMA.md
+- SECURITY.md
+- PERMISSIONS.md
+- DESIGN_SYSTEM.md
+- PHASE_ROADMAP.md
+- API_DOCUMENTATION.md
+- MEDIA_ARCHITECTURE.md
+- PWA_ARCHITECTURE.md
+- DEPLOYMENT.md
+- TESTING.md
+- CHANGELOG.md
+- DECISIONS.md
+
+Maintain documentation as the project evolves.
+
+---
+
+# 35. IMPLEMENTATION ROADMAP
+
+The implementation must be divided into the following phases.
+
+## PHASE 0: AUDIT, ARCHITECTURE AND PLANNING
+
+This phase must be executed FIRST.
+
+Do not build the actual application features during this phase.
+
+Tasks:
+
+1. Inspect repository.
+2. Inspect existing files.
+3. Inspect existing dependencies.
+4. Inspect existing application architecture.
+5. Identify existing assets.
+6. Identify risks.
+7. Identify available infrastructure.
+8. Document project architecture.
+9. Design database architecture.
+10. Design permission architecture.
+11. Design RLS architecture.
+12. Design app navigation.
+13. Design administrative navigation.
+14. Design the design system.
+15. Plan PWA architecture.
+16. Plan media storage.
+17. Plan notification architecture.
+18. Plan testing.
+19. Plan deployment.
+20. Create phase roadmap.
+
+Deliverables:
+
+- Repository audit.
+- Architecture document.
+- Database plan.
+- Security plan.
+- Permission matrix.
+- RLS strategy.
+- UI design system.
+- App navigation plan.
+- CMS navigation plan.
+- Media storage plan.
+- PWA plan.
+- Testing plan.
+- Deployment plan.
+- Implementation roadmap.
+- Risk register.
+
+Do not proceed to Phase 1 without approval.
+
+## PHASE 1: BRANDING AND APP FOUNDATION
+
+Build:
+
+- App foundation.
+- Design system.
+- Responsive navigation.
+- Splash screen.
+- Onboarding.
+- PWA foundation.
+- Home screen framework.
+- Theme system.
+- App shell.
+- CMS shell.
+- Basic routing.
+
+Test and document.
+
+## PHASE 2: DEVOTIONAL CMS AND READING SYSTEM
+
+Build:
+
+- Devotional database.
+- Devotional CMS.
+- Content editor.
+- Scheduling.
+- Publishing.
+- Devotional reader.
+- Archive.
+- Search.
+- Bookmarks.
+- Sharing.
+- Audio support framework.
+
+Test and document.
+
+## PHASE 3: BIBLE SYSTEM
+
+Build:
+
+- Bible structure.
+- Licensed translation integration.
+- Bible reader.
+- Search.
+- Book/chapter navigation.
+- Bookmarks.
+- Highlights.
+- Notes.
+- Reading history.
+- Reading plans.
+- Progress.
+
+Test and document.
+
+## PHASE 4: PRAYER CENTRE
+
+Build:
+
+- Personal prayer journal.
+- Categories.
+- Prayer reminders.
+- Answered prayers.
+- Church prayer requests.
+- Submission workflow.
+- Privacy controls.
+- Prayer request administration.
+
+Test privacy and security extensively.
+
+## PHASE 5: MEDIA AND WORSHIP
+
+Build:
+
+- Sermon library.
+- Audio player.
+- Video support.
+- Media search.
+- Media CMS.
+- Hymns.
+- Favourite media.
+- Downloads.
+- Continue listening.
+
+Test and document.
+
+## PHASE 6: EVENTS AND COMMUNICATION
+
+Build:
+
+- Events.
+- Event calendar.
+- Registration.
+- Announcements.
+- Notification campaigns.
+- Notification preferences.
+- Scheduling.
+- Live service integration.
+
+Test and document.
+
+## PHASE 7: DISCIPLESHIP
+
+Build:
+
+- Courses.
+- Modules.
+- Lessons.
+- Quizzes.
+- Progress.
+- Course administration.
+
+Test and document.
+
+## PHASE 8: MEMBER FEATURES
+
+Build:
+
+- Profiles.
+- User preferences.
+- Member-specific activity.
+- Testimonies.
+- Personalisation.
+- Account management.
+- Appropriate church integrations.
+
+Test and document.
+
+## PHASE 9: FUTURE CHURCH OPERATIONS
+
+Only proceed when specifically approved.
+
+Build:
+
+- Membership management.
+- Branch management.
+- Department management.
+- Volunteer management.
+- Pastoral appointment features.
+- Member directory with privacy controls.
+
+## PHASE 10: PRODUCTION HARDENING
+
+Perform:
+
+- Security review.
+- RLS review.
+- Authentication review.
+- Authorization review.
+- Accessibility review.
+- Performance review.
+- Responsive review.
+- PWA review.
+- Database review.
+- Backup review.
+- Deployment preparation.
+- Monitoring.
+- Production testing.
+
+---
+
+# 36. PHASE EXECUTION PROTOCOL
+
+Every development phase must follow this sequence.
+
+### STEP 1: REVIEW
+
+Review the approved phase requirements.
+
+### STEP 2: PLAN
+
+Identify:
+
+- Files affected.
+- Database changes.
+- Components.
+- Dependencies.
+- Risks.
+- Security requirements.
+- Tests.
+
+### STEP 3: IMPLEMENT
+
+Implement only the approved scope.
+
+### STEP 4: TEST
+
+Run relevant tests.
+
+### STEP 5: FIX
+
+Resolve identified issues before declaring the phase complete.
+
+### STEP 6: DOCUMENT
+
+Update documentation.
+
+### STEP 7: REPORT
+
+Provide a detailed report.
+
+The report should include:
+
+- Features implemented.
+- Files changed.
+- Database changes.
+- Security changes.
+- Tests executed.
+- Test results.
+- Issues remaining.
+- Dependencies required.
+- Deployment implications.
+- Next phase recommendation.
+
+### STEP 8: WAIT
+
+Do not proceed automatically to the next phase.
+
+Wait for the user's approval.
+
+---
+
+# 37. MVP DEFINITION
+
+The first public release should prioritise the following:
+
+1. Home dashboard.
+2. Daily devotional.
+3. Devotional archive.
+4. Bible reader.
+5. Bible navigation.
+6. Bible search where supported.
+7. Prayer journal.
+8. Church prayer request submission.
+9. Sermon audio library.
+10. Announcements.
+11. Events.
+12. Bookmarks.
+13. Notifications and reminders.
+14. Profile.
+15. Admin CMS.
+16. Secure authentication.
+17. PWA installation.
+18. Responsive design.
+19. Offline devotional reading.
+20. Basic administration analytics.
+
+Do not delay the MVP by building every future feature.
+
+---
+
+# 38. INITIAL PROJECT COMMAND
+
+## EXECUTE PHASE 0 ONLY
+
+Start by auditing the repository and producing the architecture and implementation plan.
+
+Do not implement Phase 1.
+
+Do not begin creating all application screens.
+
+Do not make destructive changes.
+
+Do not replace existing working code.
+
+If the project is empty, document the recommended structure.
+
+If the project already exists, inspect it and recommend the safest path forward.
+
+Your first response after execution must be a professional Phase 0 report containing:
+
+1. Project audit.
+2. Current repository status.
+3. Recommended architecture.
+4. Recommended folder structure.
+5. Database architecture.
+6. Database relationship plan.
+7. Security architecture.
+8. RLS policy strategy.
+9. Role and permission matrix.
+10. Application navigation plan.
+11. CMS navigation plan.
+12. Design system.
+13. Branding implementation plan.
+14. Media architecture.
+15. PWA architecture.
+16. Notification architecture.
+17. Testing strategy.
+18. Deployment strategy.
+19. Risks and mitigations.
+20. Phase-by-phase implementation roadmap.
+21. Any external services or accounts required.
+22. Estimated technical complexity and dependencies.
+
+Wait for my approval before starting Phase 1.
+
+END OF MASTER SPECIFICATION.
+
+# MANDATORY BRAND LOGO ANIMATION AND LOADING EXPERIENCE
+
+## LOGO ANIMATION REQUIREMENT
+
+The original logo of Christ Mission at Bethel International Ministry, supplied by the project owner, MUST be used as the primary visual reference for the application's branded loading animation.
+
+This is a mandatory branding and UI requirement, not an optional enhancement.
+
+The animation must preserve the church's identity and use the original logo as its visual foundation. Do not replace the logo with an unrelated icon or independently invent a new church emblem.
+
+## 1. PRIMARY BRANDED SPLASH EXPERIENCE
+
+Create an elegant branded splash/loading animation for BETHEL.
+
+The animation should use:
+
+- The original Christ Mission at Bethel International Ministry logo.
+- The church's established navy, gold, blue and white colours.
+- The BETHEL app identity.
+- The church motto: Our God Answers Prayers.
+
+### Suggested animation sequence
+
+1. A clean midnight navy background appears.
+2. The church logo softly fades into view.
+3. The logo undergoes a subtle scale and opacity reveal.
+4. A tasteful gold glow or light sweep may briefly accent the logo's outline, without distorting or recolouring the original logo.
+5. The BETHEL app identity appears, if it is not already incorporated into the logo.
+6. The ministry name appears subtly below or alongside the logo where the layout permits.
+7. The motto "Our God Answers Prayers" appears as a finishing element.
+8. A discreet loading indicator appears only if the application is still loading.
+9. The splash experience transitions smoothly into the application.
+
+The animation must be sophisticated, spiritual, peaceful and professional.
+
+Do not use excessive animation, flashing effects, loud visual effects or dramatic motion that makes the app feel like a game.
+
+## 2. PAGE AND MODULE LOADING ANIMATIONS
+
+The branded loading experience should also be integrated intelligently throughout the application.
+
+Implement a reusable BETHEL branded loading component that can be used when:
+
+- A page is loading substantial content.
+- A Bible chapter is being retrieved.
+- A devotional is being loaded.
+- A sermon or audio library is being retrieved.
+- A course or lesson is loading.
+- The application is performing a significant navigation transition.
+- A user is waiting for an authenticated dashboard to load.
+- A meaningful data operation requires a visible loading state.
+
+Where appropriate, the component should display a simplified version of the church logo with a subtle animation.
+
+The loading component should be reusable and configurable.
+
+Possible loading variations:
+
+### A. Full-screen loading
+
+Used for:
+
+- Initial application boot.
+- Authentication state resolution.
+- Major application initialization.
+- Significant transitions where the entire screen must wait.
+
+### B. Section loading
+
+Used for:
+
+- Bible sections.
+- Devotional sections.
+- Media libraries.
+- Courses.
+- Event lists.
+
+This should not block the entire application when only one section is loading.
+
+### C. Inline loading
+
+Used for:
+
+- Buttons.
+- Small content areas.
+- Search.
+- Form submissions.
+- Individual actions.
+
+Inline loading must not unnecessarily display the full church logo or block the entire screen.
+
+## 3. ANIMATION IMPLEMENTATION
+
+Use Motion for React or an appropriate lightweight animation solution.
+
+Implement the animation as reusable components, not duplicated animation code across pages.
+
+Possible reusable components:
+
+- BethelSplashScreen.
+- BethelLoadingScreen.
+- BethelSectionLoader.
+- BethelInlineLoader.
+- BethelLogoReveal.
+
+The actual component naming may be adjusted to suit the architecture.
+
+## 4. LOGO ASSET REQUIREMENTS
+
+The original logo must be retained as an original asset.
+
+Do not destructively edit the original logo.
+
+Prepare appropriate digital variants if necessary:
+
+- Original full logo.
+- Transparent background version, if available.
+- App icon version.
+- Simplified loading logo version.
+- Light background version.
+- Dark background version.
+
+If the logo has a white background, assess whether a suitable transparent version can be prepared without compromising the logo's visual integrity.
+
+Do not recreate the church logo from scratch unless specifically approved.
+
+## 5. PERFORMANCE REQUIREMENTS
+
+The logo animation must not unnecessarily delay the application.
+
+Implement:
+
+- Lightweight animation.
+- Efficient image loading.
+- Appropriate image formats.
+- Responsive rendering.
+- Minimal animation overhead.
+- No unnecessary repeated splash screens.
+- No artificial loading delays.
+
+The application must not show a full-screen logo animation every time a user moves between ordinary pages.
+
+Use the full-screen animation only when justified by the loading or application lifecycle.
+
+For ordinary navigation, use section-level loaders, skeletons or subtle transitions.
+
+## 6. ACCESSIBILITY
+
+Respect reduced-motion preferences.
+
+If a user has reduced motion enabled:
+
+- Use a static logo.
+- Avoid unnecessary transitions.
+- Keep the loading experience clear.
+- Maintain accessibility.
+
+The logo animation must not interfere with screen readers or navigation.
+
+## 7. DESIGN CONSISTENCY
+
+The logo loading experience must be consistent across:
+
+- Mobile application.
+- PWA.
+- Desktop web.
+- Admin dashboard where appropriate.
+
+However, the admin dashboard should not unnecessarily interrupt the user with a full-screen splash animation on every route change.
+
+The application should feel like one coherent branded product.
+
+## 8. ACCEPTANCE CRITERIA
+
+This feature is not complete until:
+
+- The original church logo has been integrated.
+- The branded splash animation works.
+- The logo animation is responsive.
+- Loading components are reusable.
+- Appropriate page-level loading states are implemented.
+- Section-level loading states are implemented where needed.
+- The animation does not unnecessarily block navigation.
+- Reduced-motion support works.
+- Performance has been assessed.
+- The animation has been tested on mobile and desktop.
+
+This requirement must be included in the design system, Phase 1 implementation and Phase 10 production review.
+
+Do not postpone the logo animation as an optional future feature. It is a core brand identity component of BETHEL.

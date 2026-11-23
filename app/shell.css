@@ -1,0 +1,15 @@
+.shell-main {
+  padding-bottom: var(--shell-bottom);
+}
+
+@media (min-width: 1024px) {
+  .shell-main {
+    padding-bottom: 2rem;
+  }
+}
+
+/* Reserved slot for the persistent audio player (Phase 5). It sits directly
+   above the tab bar, inside the shell inset, so it can never cover content. */
+.mini-player-slot:empty {
+  display: none;
+}

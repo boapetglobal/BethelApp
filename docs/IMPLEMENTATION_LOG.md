@@ -1,0 +1,163 @@
+# BETHEL — IMPLEMENTATION LOG
+
+Chronological record of work performed, evidence, and decisions. Per §16 and §17 of the specification. Newest entries at the bottom. Test claims require the command and its output — unexecuted tests are never recorded as passed (§33).
+
+---
+
+## 2026-11-23 — Phase 0: Audit, architecture and planning
+
+**Scope:** audit the supplied specification and assets; produce the Phase 0 deliverables; do not build features (§38).
+
+**Inputs inspected**
+
+| Item | Result |
+|---|---|
+| `G:\BethelApp\The Application Master Plan.txt` | 2,690 lines, UTF-8, complete. Includes an appended mandatory section (lines 2,501–2,690) on the branded splash/loading experience. |
+| `G:\BethelApp\aperireLogo.jpg` | 49,212 B, JPEG, **640 × 640**, 96 dpi, flat `#FFFFFF` background at all sampled edges. Full crest with five embedded text elements. Usable for splash; unsuitable for icons 24–48 px. |
+| Repository | None. No `.git`, no `package.json`, no database, no CI, no content corpus. |
+| Toolchain | Node v26.4.0, npm 11.17.0, Git 2.55.0, Python 3.14.6. `pnpm` not installed. Free space on `G:` ≈ 446 GB. |
+
+**Work performed**
+- Read the entire specification including the appended branding section.
+- Measured the logo dimensions and corner pixels to confirm background and resolution limits.
+- Computed WCAG contrast ratios for all 14 palette values against white, `#F5F7FB` and `#071A35`; identified four tokens unusable as text and two borderline pairs.
+- Verified toolchain availability for the specified stack.
+
+**Outputs (created, nothing overwritten)**
+
+```
+G:\BethelApp\docs\
+├── PHASE_0_REPORT.md       22-section Phase 0 report
+├── PROJECT_OVERVIEW.md     one-page orientation + doc map
+├── ARCHITECTURE.md         stack, folders, rendering, offline, media, search, payments, CI
+├── DATABASE_SCHEMA.md      46 tables, enums, relationships, RLS matrix, migration order
+├── SECURITY.md             threat model, auth, RLS strategy, privacy, audit, release gate
+├── PERMISSIONS.md          permission catalogue + 10-role matrix + invariants
+├── DESIGN_SYSTEM.md        measured tokens, type, components, splash spec, a11y
+├── PHASE_ROADMAP.md        Phases 1–10, exit gates, MVP cut line
+├── DECISIONS.md            14 ADRs
+├── RISK_REGISTER.md        22 risks
+├── OPEN_QUESTIONS.md       28 questions with safe defaults
+└── IMPLEMENTATION_LOG.md   this file
+```
+
+**Measured evidence**
+
+| Check | Command / method | Result |
+|---|---|---|
+| Logo size | `System.Drawing.Image.FromFile` | 640 × 640 |
+| Logo background | `Bitmap.GetPixel` at 9 edge points | `#FFFFFF` at every point |
+| Contrast audit | Python WCAG relative-luminance script | `gold` 2.10:1 on white ✘ · `warning` 2.15:1 ✘ · `success` 3.30:1 ⚠ · `teal` 3.74:1 ⚠ · `info` 4.10:1 ⚠ · `text-2` **4.44:1 on `--bg`** ⚠ · all core text pairs pass |
+| Toolchain | `node/npm/git/python --version` | present; see inputs table |
+
+**Findings that changed the plan**
+1. Freemium contradicts §27 — raised as D-01 with a proposed boundary.
+2. No Bible translation named — D-02; Phase 3 blocked until resolved.
+3. Offline Bible conflicts with most modern licences — licence flags designed into `bible_versions`.
+4. The logo cannot serve as an app icon — D-03, needs an approved text-free mark.
+5. Admin CMS scope (20 sidebar sections) is oversized for MVP — reduced to 8 modules.
+6. Four palette values fail contrast as text — corrected in the token layer, not by changing the brand.
+
+**Known issues / open items**
+- D-01, D-02, D-03, D-04 unanswered (ministry decisions).
+- Logo mark does not exist; interim treatment required for Phase 1 icons.
+- No content backlog exists yet; 30-day launch gate cannot currently be met.
+
+**Not done (by design)**
+- No `git init`, no scaffold, no dependencies installed, no Supabase project, no assets modified. Phase 1 awaits approval (§38).
+
+---
+
+## 2026-11-23 (close-out) — Phase 0: decisions adopted, Bible scope widened
+
+**Ministry instruction:** "I will like to have more Bible versions alongside the KJV and Yoruba, and adopt the decisions in the plan."
+
+**Actions**
+- Recorded **D-01 … D-08 as adopted** (ADR-002, ADR-006, ADR-009, ADR-012, ADR-014 marked accepted).
+- Widened the Bible scope from a single translation to a **multi-version registry**; added `BIBLE_VERSIONS.md`.
+- Added ADR-015 (multi-version roster), ADR-016 (bundled vs proxied storage), ADR-017 (licensed translations are premium).
+- Extended `bible_versions` in `DATABASE_SCHEMA.md` with storage mode, provider, premium flag, import integrity and licence-expiry columns.
+- Rewrote Phase 3 scope in `PHASE_ROADMAP.md` (2–3 weeks → 3 weeks) and its exit gate.
+- Updated `OPEN_QUESTIONS.md` Q1/Q2 (answered) and added Q2a–Q2c (licence procurement).
+- Updated `PROJECT_OVERVIEW.md` and `PHASE_0_REPORT.md` §1.3 and §23/24 for consistency.
+
+**Roster adopted (Phase 3)** — Tier A, bundled, free, no licence risk: KJV, ASV, WEB, YLT, BBE, DARBY, DRA, Yoruba 1900. Tier C, proxied, premium, contract required: NIV, NLT, GNT, YCB first; NKJV, ESV, CSB, NASB, AMP, MSG, CEV, NIrV optional.
+
+**Test evidence:** none — documentation-only phase. No code, schema or assets changed. No licence status asserted as fact; all 20 roster entries marked ⬜ unverified pending written terms.
+
+**Open item carried forward:** licence verification for every Tier A text (including the Yoruba source, which must be checked for intact tone marks) and procurement for Tier C. Both are ministry/procurement tasks, not build tasks, and must start in Phase 1 to land before Phase 3.
+
+**Awaiting:** explicit go-ahead to begin Phase 1.
+
+---
+
+## 2026-11-23 — Phase 1: Branding and app foundation
+
+**Scope:** repository, design system, app shell, splash/loaders, auth screens, PWA shell, admin shell, migrations `0001`–`0002`. No content modules (§38).
+
+**Environment note:** Docker is not installed on this machine, so a local Supabase stack cannot run. Migrations are authored and statically validated, **not executed**. Auth forms call real Supabase APIs but were not exercised end-to-end.
+
+**Files created (high level)**
+- Config: `package.json`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `.prettierrc`, `.env.example`, `playwright.config.ts`, `vitest.config.mts`, `.gitignore`, `README.md`
+- App: root layout + `globals.css` + `shell.css`; `(public)` (home, bible, prayer, media, events, profile, loading), `(auth)` (login, register, verify, forgot, reset, actions), `(admin)/admin` (layout, dashboard); `auth/confirm` route; `offline`, `not-found`, `robots`, `sitemap`, `manifest`
+- Components: 8 UI primitives; brand (logo, splash, loader, theme script/toggle/server, install prompt, SW register, phase placeholder); layout (header, bottom nav, nav rail, mini-player slot); admin sidebar; auth forms
+- Lib: `env`, `utils` (church-time helpers), `permissions` (78 codes, 8 staff roles), `home-blocks`, `auth/session`, `supabase/{client,server,middleware}`, `validation/auth`; `proxy.ts`
+- Assets: `scripts/brand-assets.ps1` derives transparent crest, 5 icon sizes, maskable icon, favicon, splash JPEG from the untouched original
+- Data: `supabase/migrations/20261123000100_init.sql`, `20261123000200_identity_permissions.sql`
+- Tests: `tests/design-tokens.test.ts`, `tests/permissions.test.ts`, `tests/foundation.test.ts`, `tests/e2e/smoke.spec.ts`, `tests/e2e/visual.spec.ts`
+
+**Tests executed (real output)**
+
+| Command | Result |
+|---|---|
+| `npm run typecheck` | pass, no diagnostics |
+| `npm run lint` | pass, 0 errors / 0 warnings |
+| `npm test` | 3 files, **27 tests passed** (contrast, permissions↔SQL parity, RLS enable+force on every table, no destructive SQL, timezone boundaries, redirect safety, home blocks) |
+| `npm run build` | success, 19 routes, 0 build errors |
+| `npx playwright test` | **34 passed** across Pixel 7 (mobile) and 1366×900 (desktop): 10 routes render with zero console errors and zero horizontal overflow, bottom nav clears content, rail/bottom-nav switch at 1024, admin shows the unconfigured state, manifest + SW served, security headers present |
+| Visual capture | `test-results/screens/*.png` — light, dark, splash, login, admin, mobile and desktop |
+
+**Not executed (do not claim otherwise)**
+- `supabase db reset` / `db lint` — no Docker/Postgres available.
+- Sign-up, verification, login, password reset against a live Supabase project.
+- Offline navigation under the service worker (SW is served and registered in production; fallback not exercised).
+- Lighthouse / performance budgets.
+- WCAG audit with real assistive technology (token contrast is machine-checked; screen-reader pass is Phase 10).
+
+**Defects found and fixed during the phase**
+1. Desktop header sat behind the fixed nav rail — moved the rail offset to the shell wrapper.
+2. Header actions were not right-aligned on desktop after the brand was hidden — `ml-auto`.
+3. `Phase N` badges wrapped onto two lines — `whitespace-nowrap`.
+4. Logo background removal inverted red/blue channels — fixed to copy BGRA in place.
+5. Crest on navy read as a white blob — icons now use a deliberate white plate; splash uses a dedicated 55 KB JPEG badge instead of the 773 KB icon.
+6. Header theme toggle was hidden behind the rail (same root cause as 1).
+
+**Known issues carried into Phase 2**
+- No text-free mark yet: icons use the crest on a white plate. Legible at ≥192 px; the ribbon text is illegible at 32 px, which is exactly why D-03 exists.
+- All routes are dynamic because the layout reads the theme cookie and auth state. Acceptable now; caching strategy is revisited when content lands.
+- CSP is not enabled yet (needs nonce + the Tiptap renderer in Phase 2).
+- Fonts come from Google at build time; self-hosting is a Phase 10 hardening item.
+- `motion` and `react-hook-form` are installed for Phase 2 and are currently unused.
+
+**Deviations recorded (ADR-018/019/020)**
+- Splash animation implemented in CSS rather than Motion (no hydration dependency on first paint).
+- Service worker hand-written instead of Serwist (fewer moving parts; revisit if routing grows).
+- Next 16 `proxy.ts` replaces the deprecated `middleware.ts` convention.
+
+**Awaiting:** approval to begin Phase 2 (devotional CMS + reader).
+
+---
+
+<!-- Template for future entries
+
+## YYYY-MM-DD — Phase N: <title>
+**Scope:**
+**Files changed:**
+**Database changes:**
+**Security changes:**
+**Tests executed (command → result):**
+**Failures found / fixed:**
+**Remaining issues:**
+**Next:**
+
+-->

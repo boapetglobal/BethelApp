@@ -58,7 +58,9 @@ export function BethelLoader({
           aria-hidden="true"
           className="absolute -inset-4 rounded-full border-[3px] border-[color-mix(in_srgb,var(--gold)_22%,transparent)] border-t-gold animate-bethel-spin"
         />
-        <Crest size={size} priority={variant === "full"} className="animate-bethel-breathe" />
+        <span className="animate-bethel-breathe inline-flex items-center justify-center rounded-full bg-white p-2 shadow-[0_6px_20px_rgba(7,26,53,0.18)]">
+          <Crest size={size} priority={variant === "full"} />
+        </span>
       </span>
       <span className="text-center">
         <span className="block text-[0.85rem] uppercase tracking-[0.22em] text-gold">

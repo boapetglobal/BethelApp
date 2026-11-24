@@ -1,4 +1,4 @@
-﻿-- verse_count must reflect stored rows, not parsed rows (WEB parsed extra canon).
+-- verse_count must reflect stored rows, not parsed rows.
 update public.bible_versions as v
    set verse_count = (
      select count(*) from public.bible_verses bv

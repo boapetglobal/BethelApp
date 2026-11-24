@@ -35,6 +35,7 @@ export function VerseActions({
 }: Props) {
   const [open, setOpen] = useState(false);
   const [isHighlighted, setHighlighted] = useState(highlighted);
+  const [nextColor, setNextColor] = useState("gold");
   const [isBookmarked, setBookmarked] = useState(bookmarked);
   const [noteText, setNoteText] = useState(note ?? "");
   const [editingNote, setEditingNote] = useState(false);
@@ -71,7 +72,7 @@ export function VerseActions({
                 disabled={pending}
                 onClick={() =>
                   startTransition(async () => {
-                    const result = await toggleHighlight(ref);
+                    const result = await toggleHighlight(ref, nextColor);
                     if (!result.ok) setMessage(result.error);
                     else setHighlighted(Boolean(result.highlighted));
                   })

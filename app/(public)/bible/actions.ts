@@ -23,7 +23,7 @@ async function context() {
   return { supabase, user };
 }
 
-export async function toggleHighlight(ref: VerseRef): Promise<ActionResult> {
+export async function toggleHighlight(ref: VerseRef, color = "gold"): Promise<ActionResult> {
   const { supabase, user } = await context();
   if (!supabase) return { ok: false, code: "not-configured", error: "Not configured." };
   if (!user) return { ok: false, code: "unauthenticated", error: "Sign in to highlight verses." };
@@ -49,7 +49,7 @@ export async function toggleHighlight(ref: VerseRef): Promise<ActionResult> {
     return { ok: true, highlighted: false };
   }
 
-  const { error } = await supabase.from("bible_highlights").insert({ ...match, color: "gold" });
+  const { error } = await supabase.from("bible_highlights").insert({ ...match, color: ["gold", "green", "blue", "rose"].includes(color) ? color : "gold" });
   if (error) return { ok: false, error: "Could not save the highlight." };
   revalidatePath("/bible");
   return { ok: true, highlighted: true };

@@ -142,8 +142,13 @@ Newest last. Statuses: **proposed** · **accepted** · **superseded** · **rejec
 **Decision:** Migrations and scripts connect via `aws-1-eu-west-1.pooler.supabase.com:5432` with the `postgres.<ref>` user. `scripts/apply-migrations.mjs` performs the migration run, because `supabase db push` requires an initialised local project and otherwise reports "up to date" while doing nothing.
 **Consequences:** No Docker and no IPv6 required. Credentials are supplied per-execution via `DATABASE_URL`; nothing is committed.
 
-### ADR-024 — Global canonical book table, version-scoped chapters
-**Status:** accepted 2026-11-23 (Phase 3)
+### ADR-024 — Global canonical book table, version-scoped chapters**Status:** accepted 2026-11-23 (Phase 3)
 **Context:** The earlier schema plan put `version_id` on `bible_books`, which would duplicate 66 rows per translation. Only the text differs between Protestant translations; the canon and ordering are shared.
 **Decision:** `bible_books` is global (osis_code, name, testament, canonical_order, chapter_count). `bible_chapters` and `bible_verses` are version-scoped.
 **Consequences:** Adding a translation costs only its chapters and verses (~31k rows). A Catholic or Orthodox canon will need a `canon` column and a version-to-book availability table before those translations can be imported.
+
+### ADR-025 — Voluntary giving replaces the premium tier
+**Status:** accepted 2026-11-24 (supersedes ADR-009 / D-01)
+**Context:** D-01 proposed a freemium boundary with licensed translations and offline packs behind a subscription. The ministry has concluded that support-the-ministry giving is the better model: members should never meet a paywall in a church app.
+**Decision:** All content is free. No entitlement, no subscription, no gated page. A `/give` page accepts voluntary contributions through Paystack, with no relationship to access.
+**Consequences:** Simpler and safer — no entitlement forgery, no app-store payment conflict, no "you cannot read this" moment. Costs D-01 expected premium to cover (licensed translations, audio hosting) must come from giving or the ministry budget. The Bible reader stays public-domain until a licence is funded. Paystack onboarding is still needed, but only a simple one-off transaction flow: no plans, no recurring billing, no cancellation logic.

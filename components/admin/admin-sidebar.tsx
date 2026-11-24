@@ -56,6 +56,7 @@ const GROUPS: Array<{ title: string; items: Item[] }> = [
     title: "People & Care",
     items: [
       { href: "/admin/prayer-requests", label: "Prayer Requests", icon: Heart },
+      { href: "/admin/testimonies", label: "Testimonies", icon: Megaphone },
       { href: "/admin/members", label: "Members", icon: Users, phase: 8 },
     ],
   },

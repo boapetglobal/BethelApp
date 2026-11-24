@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/session";
 import { BrandLockup } from "@/components/bethel/logo";
 import { ThemeToggleServer } from "@/components/bethel/theme-toggle-server";
+import { CHURCH } from "@/lib/env";
 import { initials } from "@/lib/utils";
 
 export async function AppHeader() {
@@ -12,7 +13,7 @@ export async function AppHeader() {
     <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur-md">
       <div className="page-x mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3">
         <div className="lg:hidden">
-          <BrandLockup size="sm" />
+          <BrandLockup size="sm" subtitle={CHURCH.identity} />
         </div>
 
         <div className="ml-auto flex items-center gap-1">

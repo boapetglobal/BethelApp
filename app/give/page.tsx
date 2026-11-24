@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import Link from "next/link";
+
 import { Notice } from "@/components/ui/notice";
 
 export const metadata: Metadata = { title: "Give" };
@@ -28,6 +30,9 @@ export default async function GivePage({
 
   return (
     <div className="mx-auto max-w-xl space-y-5">
+      <Link href="/" className="inline-flex items-center text-sm font-medium text-royal hover:underline">
+        ? Back to BETHEL
+      </Link>
       <header>
         <h1 className="font-display text-3xl tracking-tight text-text">Give</h1>
         <p className="mt-1 text-sm leading-relaxed text-text-2">
@@ -130,6 +135,9 @@ export default async function GivePage({
         >
           Continue to secure payment
         </button>
+        <Link href="/" className="block text-center text-xs font-medium text-text-2 hover:text-text">
+          Cancel and return home
+        </Link>
         <p className="text-center text-xs text-text-2">
           You will be taken to Paystack. Card details never touch BETHEL.
         </p>

@@ -71,10 +71,12 @@ export function BrandLockup({
   href = "/",
   size = "md",
   withMinistry = false,
+  subtitle,
 }: {
   href?: string;
   size?: "sm" | "md" | "lg";
   withMinistry?: boolean;
+  subtitle?: string;
 }) {
   return (
     <Link
@@ -83,7 +85,14 @@ export function BrandLockup({
       aria-label={`${CHURCH.appName} home`}
     >
       <Crest size={size === "lg" ? 48 : 32} />
-      <Wordmark size={size} withMinistry={withMinistry} />
+      <span className="inline-flex flex-col leading-none">
+        <Wordmark size={size} withMinistry={withMinistry} />
+        {subtitle ? (
+          <span className="mt-1 text-[0.5rem] uppercase tracking-[0.18em] text-text-2">
+            {subtitle}
+          </span>
+        ) : null}
+      </span>
     </Link>
   );
 }

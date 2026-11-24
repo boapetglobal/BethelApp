@@ -53,7 +53,7 @@ for (const file of files) {
   const parts = html.split(/<span class="verse" id="V(\d+)">/);
   const verses = [];
   for (let i = 1; i < parts.length; i += 2) {
-    const text = clean(parts[i + 1] ?? "");
+    const text = clean(parts[i + 1] ?? "").replace(/^\d{1,3}\s+/, "");
     const num = Number(parts[i]);
     if (num > 0 && text) verses.push([num, text]);
   }

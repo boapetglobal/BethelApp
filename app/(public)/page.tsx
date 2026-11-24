@@ -1,230 +1,201 @@
 import Link from "next/link";
-import { BookOpen, CalendarDays, Headphones, HeartHandshake, Megaphone, Play, Sparkles } from "lucide-react";
+import {
+  BookOpen,
+  CalendarDays,
+  GraduationCap,
+  Headphones,
+  HeartHandshake,
+  Megaphone,
+  Music4,
+  Play,
+  Quote,
+  Sparkles,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { DevotionalCard } from "@/components/devotional/devotional-card";
-import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
-import { Crest, Wordmark } from "@/components/bethel/logo";
 import { getCurrentUser } from "@/lib/auth/session";
 import { CHURCH, isSupabaseConfigured } from "@/lib/env";
-import { getPublishedByDate } from "@/lib/services/devotionals";
 import { listActiveAnnouncements } from "@/lib/services/announcements";
+import { getPublishedByDate } from "@/lib/services/devotionals";
 import { getContinueListening } from "@/lib/services/sermons";
-import { CHURCH_TIMEZONE, churchHour, churchToday, greetingForHour } from "@/lib/utils";
+import { churchToday } from "@/lib/utils";
+
+export const dynamic = "force-dynamic";
+
+const QUICK_ACTIONS = [
+  { href: "/bible", label: "Bible", icon: BookOpen },
+  { href: "/prayer", label: "Prayer", icon: HeartHandshake },
+  { href: "/media", label: "Sermons", icon: Headphones },
+  { href: "/events", label: "Events", icon: CalendarDays },
+] as const;
+
+const EXPLORE = [
+  { href: "/hymns", label: "Hymns", icon: Music4, note: "Lyrics & Yoruba hymns" },
+  { href: "/courses", label: "Courses", icon: GraduationCap, note: "Grow as a disciple" },
+  { href: "/announcements", label: "Notices", icon: Megaphone, note: "Church announcements" },
+  { href: "/bible/search", label: "Search", icon: Sparkles, note: "Search the scriptures" },
+] as const;
 
 export default async function HomePage() {
   const user = await getCurrentUser();
-  const hour = churchHour(CHURCH_TIMEZONE);
   const configured = isSupabaseConfigured();
-  const firstName = user?.displayName.trim().split(/\s+/)[0] ?? "";
-  const today = churchToday();
-  const todaysDevotional = configured ? await getPublishedByDate(today) : null;
-  const resume = user ? await getContinueListening(user.id) : null;
-  const announcements = configured ? await listActiveAnnouncements(1) : [];
-  const latestAnnouncement = announcements[0] ?? null;
+  const [devotional, announcements, resume] = await Promise.all([
+    configured ? getPublishedByDate(churchToday()) : Promise.resolve(null),
+    configured ? listActiveAnnouncements(1) : Promise.resolve([]),
+    user ? getContinueListening(user.id) : Promise.resolve(null),
+  ]);
 
-  const quickActions = [
-    { href: "/bible", label: "Bible", icon: BookOpen },
-    { href: "/prayer", label: "Prayer", icon: HeartHandshake },
-    { href: "/media", label: "Sermons", icon: Headphones },
-    { href: "/events", label: "Events", icon: CalendarDays },
-  ];
+  const needsSchema =
+    devotional !== null &&
+    !devotional.ok &&
+    "code" in devotional &&
+    devotional.code === "not-migrated";
+  const today = devotional && devotional.ok ? devotional.data : null;
+  const announcement = announcements[0] ?? null;
 
   return (
-    <div className="space-y-6">
-      {/* Greeting + church identity — §7 A/B. No database required. */}
-      <section className="relative overflow-hidden rounded-[var(--radius-xl)] bg-navy px-5 py-6 text-white sm:px-7 sm:py-8">
-        <div className="flex items-center gap-4">
-          <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-white/95 p-1.5">
-            <Crest size={44} priority />
-          </div>
-          <div className="min-w-0">
-            <h1 className="font-display text-2xl leading-tight sm:text-3xl">
-              {greetingForHour(hour)}
-              {firstName ? `, ${firstName}` : ""}
-            </h1>
-            <p className="mt-1 text-sm text-white/80">
-              {user ? "Welcome back." : `Welcome to ${CHURCH.ministryShort}.`}
-            </p>
-            <p className="mt-0.5 text-xs uppercase tracking-[0.18em] text-gold">
-              {CHURCH.motto}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {!configured || (todaysDevotional && !todaysDevotional.ok && todaysDevotional.code === "not-migrated") ? (
+    <div className="space-y-4 pb-2">
+      {!configured || needsSchema ? (
         <Notice
           tone="setup"
-          title={
-            configured
-              ? "Connected to Supabase — but the schema has not been applied"
-              : "Setup required — the database is not connected yet"
-          }
+          title={configured ? "Database schema not applied" : "Setup required"}
           action={
             <p className="text-sm text-text-2">
-              {configured ? (
-                <>
-                  The project answers, but the tables do not exist yet. Apply{" "}
-                  <code className="rounded bg-surface-2 px-1.5 py-0.5">supabase/migrations</code>{" "}
-                  with <code className="rounded bg-surface-2 px-1.5 py-0.5">supabase db push</code>,
-                  then reload.
-                </>
-              ) : (
-                <>
-                  Copy <code className="rounded bg-surface-2 px-1.5 py-0.5">.env.example</code> to{" "}
-                  <code className="rounded bg-surface-2 px-1.5 py-0.5">.env.local</code>, then add
-                  your project URL and anon key.
-                </>
-              )}{" "}
-              Until then this shell intentionally shows no invented church content.
+              {configured
+                ? "The project answers but the tables are missing. Apply supabase/migrations, then reload."
+                : "Add your Supabase URL and anon key to .env.local, then reload."}{" "}
+              No invented content is shown meanwhile.
             </p>
           }
         >
-          <p>
-            The application shell, design system and navigation are live. Devotionals, the
-            Bible reader and prayer tools appear as their phases land.
-          </p>
+          <p>The shell and design system work; content appears once the database is ready.</p>
         </Notice>
       ) : null}
 
-      {latestAnnouncement ? (
+      {/* Today's devotional — the first thing a member opens the app for. */}
+      {today ? (
+        <Link
+          href={`/devotional/${today.devotionalDate}`}
+          className="block overflow-hidden rounded-[var(--radius-xl)] border border-border bg-surface"
+        >
+          <div className="bg-navy px-5 py-5 text-white">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[0.65rem] uppercase tracking-[0.2em] text-gold">
+                {today.categoryName ?? "Today's devotional"}
+              </p>
+              <Badge tone="gold">Today</Badge>
+            </div>
+            <h1 className="mt-2 line-clamp-3 font-display text-2xl leading-snug sm:text-3xl">
+              {today.title}
+            </h1>
+            {today.scriptureReference ? (
+              <p className="mt-1.5 text-xs font-medium text-white/70">{today.scriptureReference}</p>
+            ) : null}
+          </div>
+          <div className="px-5 py-4">
+            {today.excerpt ? (
+              <p className="line-clamp-3 text-sm leading-relaxed text-text-2">{today.excerpt}</p>
+            ) : null}
+            <p className="mt-3 text-sm font-medium text-royal">Read now →</p>
+          </div>
+        </Link>
+      ) : (
+        <Link
+          href="/devotional"
+          className="flex items-center gap-3 rounded-[var(--radius-xl)] border border-dashed border-border-strong bg-surface p-4"
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-2">
+            <Quote aria-hidden="true" className="size-4" />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-sm font-medium text-text">No devotional for today yet</span>
+            <span className="block text-xs text-text-2">Browse the archive meanwhile</span>
+          </span>
+        </Link>
+      )}
+
+      {announcement ? (
         <Link
           href="/announcements"
-          className="flex items-start gap-3 rounded-[var(--radius-lg)] border border-[color-mix(in_srgb,var(--warning)_45%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] p-3"
+          className="flex items-start gap-3 rounded-[var(--radius-xl)] border border-[color-mix(in_srgb,var(--warning)_45%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] p-3.5"
         >
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-warning-ink">
             <Megaphone aria-hidden="true" className="size-4" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-medium text-text">{latestAnnouncement.title}</span>
+            <span className="block text-sm font-medium text-text">{announcement.title}</span>
             <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-text-2">
-              {latestAnnouncement.message}
+              {announcement.message}
             </span>
           </span>
-          <span className="text-xs font-medium text-royal">All notices</span>
         </Link>
       ) : null}
 
       {resume ? (
-        <section aria-labelledby="resume-heading" className="space-y-3">
-          <SectionHeading id="resume-heading" title="Continue listening" />
-          <Link
-            href={`/media/${resume.slug}?t=${resume.position}`}
-            className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-border bg-surface p-3 transition-colors hover:border-border-strong"
-          >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-royal text-white">
-              <Play aria-hidden="true" className="size-4" />
+        <Link
+          href={`/media/${resume.slug}?t=${resume.position}`}
+          className="flex items-center gap-3 rounded-[var(--radius-xl)] border border-border bg-surface p-3.5"
+        >
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-royal text-white">
+            <Play aria-hidden="true" className="size-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[0.65rem] uppercase tracking-[0.16em] text-text-2">
+              Continue listening
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-text">{resume.title}</span>
-              <span className="block text-xs text-text-2">
-                {resume.speaker ? `${resume.speaker} · ` : ""}
-                resume at {Math.floor(resume.position / 60)} min
-              </span>
+            <span className="mt-0.5 block truncate text-sm font-medium text-text">{resume.title}</span>
+            <span className="block text-xs text-text-2">
+              {resume.speaker ? `${resume.speaker} · ` : ""}resume at {Math.floor(resume.position / 60)} min
             </span>
-          </Link>
-        </section>
+          </span>
+        </Link>
       ) : null}
 
-      {/* Today's Devotional — Phase 2 */}
-      <section aria-labelledby="devotional-heading" className="space-y-3">
-        <SectionHeading id="devotional-heading" title="Today's Devotional" />
-        {todaysDevotional === null ? (
-          <EmptyState
-            icon={<Sparkles aria-hidden="true" className="size-5" />}
-            title="No devotional published yet"
-            description="Once the devotional editor publishes, today's word appears here — with the date resolved in Africa/Lagos, not from your device clock."
-          />
-        ) : !todaysDevotional.ok ? (
-          <Notice tone="warning" title="Today's devotional could not be loaded">
-            <p>{todaysDevotional.error}</p>
-          </Notice>
-        ) : !todaysDevotional.data ? (
-          <EmptyState
-            icon={<Sparkles aria-hidden="true" className="size-5" />}
-            title="Nothing published for today"
-            description="The church has not published a devotional for this date yet. Yesterday's are in the archive."
-          />
-        ) : (
-          <DevotionalCard devotional={todaysDevotional.data} />
-        )}
+      {/* Quick actions — four large targets, thumb-reachable. */}
+      <section aria-label="Quick actions" className="grid grid-cols-2 gap-3">
+        {QUICK_ACTIONS.map((action) => {
+          const Icon = action.icon;
+          return (
+            <Link
+              key={action.href}
+              href={action.href}
+              className="flex min-h-[5.5rem] flex-col justify-between rounded-[var(--radius-xl)] border border-border bg-surface p-4 transition-colors hover:border-border-strong"
+            >
+              <Icon aria-hidden="true" className="size-5 text-royal" />
+              <span className="text-sm font-medium text-text">{action.label}</span>
+            </Link>
+          );
+        })}
       </section>
 
-      {/* Verse of the Day — Phase 2 */}
-      <section aria-labelledby="verse-heading" className="space-y-3">
-        <SectionHeading id="verse-heading" title="Verse of the Day" badge="Phase 2" />
-        <EmptyState
-          compact
-          title="Awaiting a licensed translation"
-          description="Scripture text is not shown until a Bible version with verified licence terms is configured. Nothing is paraphrased or invented."
-        />
-      </section>
-
-      {/* Quick actions — real navigation, no placeholder links */}
-      <section aria-labelledby="actions-heading" className="space-y-3">
-        <SectionHeading id="actions-heading" title="Quick Actions" />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {quickActions.map((action) => {
-            const Icon = action.icon;
+      <section aria-labelledby="explore-heading" className="space-y-3">
+        <h2 id="explore-heading" className="text-sm font-semibold uppercase tracking-[0.14em] text-text-2">
+          Explore
+        </h2>
+        <div className="grid grid-cols-2 gap-3">
+          {EXPLORE.map((item) => {
+            const Icon = item.icon;
             return (
               <Link
-                key={action.href}
-                href={action.href}
-                className="flex min-h-20 flex-col items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-border bg-surface px-3 py-4 text-sm font-medium text-text transition-colors hover:bg-surface-2"
+                key={item.href}
+                href={item.href}
+                className="rounded-[var(--radius-xl)] border border-border bg-surface p-3.5 transition-colors hover:border-border-strong"
               >
-                <Icon aria-hidden="true" className="size-5 text-royal" />
-                {action.label}
+                <Icon aria-hidden="true" className="size-4 text-text-2" />
+                <p className="mt-2 text-sm font-medium text-text">{item.label}</p>
+                <p className="text-[0.7rem] leading-snug text-text-2">{item.note}</p>
               </Link>
             );
           })}
         </div>
       </section>
 
-      {/* Roadmap honesty block — removed once phases land */}
-      <section aria-labelledby="coming-heading" className="space-y-3">
-        <SectionHeading id="coming-heading" title="Being built" />
-        <ul className="divide-y divide-border overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface">
-          {[
-            { phase: 2, label: "Daily devotional, archive and publishing CMS" },
-            { phase: 3, label: "Bible reader with multiple translations" },
-            { phase: 4, label: "Private prayer journal and church prayer requests" },
-            { phase: 5, label: "Sermon audio, hymns and downloads" },
-            { phase: 6, label: "Events, announcements and notifications" },
-          ].map((item) => (
-            <li key={item.phase} className="flex items-center justify-between gap-3 px-4 py-3">
-              <span className="text-sm text-text">{item.label}</span>
-              <Badge tone="phase">Phase {item.phase}</Badge>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <footer className="pb-4 pt-2 text-center">
-        <Wordmark size="sm" className="items-center opacity-70" />
-        <p className="mt-2 text-xs text-text-2">{CHURCH.ministry}</p>
-        <p className="text-xs text-text-2">{CHURCH.identity}</p>
+      <footer className="pb-2 pt-3 text-center">
+        <p className="text-[0.65rem] uppercase tracking-[0.22em] text-gold">{CHURCH.identity}</p>
+        <p className="mt-1 text-xs text-text-2">{CHURCH.motto}</p>
+        <p className="mt-2 text-[0.65rem] text-text-2">{CHURCH.ministry}</p>
       </footer>
-    </div>
-  );
-}
-
-function SectionHeading({
-  id,
-  title,
-  badge,
-}: {
-  id: string;
-  title: string;
-  badge?: string;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <h2 id={id} className="text-lg font-semibold tracking-tight text-text">
-        {title}
-      </h2>
-      {badge ? <Badge tone="phase">{badge}</Badge> : null}
     </div>
   );
 }

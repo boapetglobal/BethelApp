@@ -39,15 +39,15 @@ export function BethelLoader({
     );
   }
 
-  const size = variant === "full" ? 72 : 40;
+  const size = variant === "full" ? 120 : 96;
 
   return (
     <div
       role="status"
       aria-live="polite"
       className={cn(
-        "flex flex-col items-center justify-center gap-4",
-        variant === "full" ? "min-h-dvh bg-bg px-6" : "py-14",
+        "flex flex-col items-center justify-center gap-5",
+        variant === "full" ? "min-h-dvh bg-bg px-6" : "min-h-[65dvh] py-16",
         className,
       )}
     >
@@ -55,7 +55,7 @@ export function BethelLoader({
         {/* Gold arc tracks around the crest rather than a generic spinner. */}
         <span
           aria-hidden="true"
-          className="absolute -inset-2 rounded-full border-2 border-[color-mix(in_srgb,var(--gold)_22%,transparent)] border-t-gold animate-bethel-spin"
+          className="absolute -inset-3 rounded-full border-[3px] border-[color-mix(in_srgb,var(--gold)_22%,transparent)] border-t-gold animate-bethel-spin"
         />
         <Crest size={size} priority={variant === "full"} className="animate-bethel-breathe" />
       </span>

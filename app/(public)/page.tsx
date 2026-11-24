@@ -2,13 +2,17 @@ import Link from "next/link";
 import {
   BookOpen,
   CalendarDays,
+  GraduationCap,
   Headphones,
   HeartHandshake,
   Megaphone,
+  Music4,
   Play,
   Quote,
+  Search,
 } from "lucide-react";
 
+import { Crest } from "@/components/bethel/logo";
 import { Badge } from "@/components/ui/badge";
 import { Notice } from "@/components/ui/notice";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -16,7 +20,7 @@ import { CHURCH, isSupabaseConfigured } from "@/lib/env";
 import { listActiveAnnouncements } from "@/lib/services/announcements";
 import { getPublishedByDate } from "@/lib/services/devotionals";
 import { getContinueListening } from "@/lib/services/sermons";
-import { churchToday } from "@/lib/utils";
+import { CHURCH_TIMEZONE, churchHour, churchToday, greetingForHour } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -27,9 +31,18 @@ const QUICK_ACTIONS = [
   { href: "/events", label: "Events", icon: CalendarDays },
 ] as const;
 
+const EXPLORE = [
+  { href: "/hymns", label: "Hymns", icon: Music4 },
+  { href: "/courses", label: "Courses", icon: GraduationCap },
+  { href: "/announcements", label: "Notices", icon: Megaphone },
+  { href: "/bible/search", label: "Search", icon: Search },
+] as const;
+
 export default async function HomePage() {
   const user = await getCurrentUser();
   const configured = isSupabaseConfigured();
+  const hour = churchHour(CHURCH_TIMEZONE);
+  const firstName = user?.displayName.trim().split(/\s+/)[0] ?? "";
   const [devotional, announcements, resume] = await Promise.all([
     configured ? getPublishedByDate(churchToday()) : Promise.resolve(null),
     configured ? listActiveAnnouncements(1) : Promise.resolve([]),
@@ -58,6 +71,19 @@ export default async function HomePage() {
           <p>No invented content is shown meanwhile.</p>
         </Notice>
       ) : null}
+
+      <section className="flex items-center gap-3 rounded-[var(--radius-lg)] bg-navy px-3.5 py-2.5 text-white">
+        <Crest size={30} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-[0.95rem] leading-tight">
+            {greetingForHour(hour)}
+            {firstName ? `, ${firstName}` : ""}
+          </p>
+          <p className="mt-0.5 truncate text-[0.6rem] uppercase tracking-[0.16em] text-gold">
+            {CHURCH.motto}
+          </p>
+        </div>
+      </section>
 
       {/* Today's devotional — compact card, the app's daily reason to open. */}
       {today ? (
@@ -138,6 +164,22 @@ export default async function HomePage() {
             >
               <Icon aria-hidden="true" className="size-4 text-royal" />
               <span className="text-[0.68rem] font-medium text-text">{action.label}</span>
+            </Link>
+          );
+        })}
+      </section>
+
+      <section aria-label="Explore" className="grid grid-cols-4 gap-2">
+        {EXPLORE.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="flex min-h-[3.75rem] flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-border bg-surface px-1 py-1.5 transition-colors hover:border-border-strong"
+            >
+              <Icon aria-hidden="true" className="size-4 text-text-2" />
+              <span className="text-[0.65rem] text-text-2">{item.label}</span>
             </Link>
           );
         })}

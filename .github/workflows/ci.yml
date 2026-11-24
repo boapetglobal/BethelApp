@@ -72,10 +72,9 @@ jobs:
         run: npm audit --audit-level=high
 
   rls:
-    name: Prayer RLS deny-suite (manual, staging only)
-    # Destructive by design: it creates and removes throwaway users and rows.
-    # Never run it against production on a schedule; dispatch it deliberately.
-    if: github.event_name == 'workflow_dispatch'
+    name: Prayer RLS deny-suite (staging)
+    # Destructive by design: creates and removes throwaway users and rows.
+    # It targets the staging project only, via STAGING_* secrets.
     runs-on: ubuntu-latest
     environment: staging
     steps:

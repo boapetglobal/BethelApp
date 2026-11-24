@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -70,12 +71,12 @@ export default async function GiveCallbackPage({
         </p>
       )}
 
-      <a
+      <Link
         href="/"
         className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] bg-royal px-4 text-sm font-medium text-white hover:bg-royal-ink"
       >
         Back to BETHEL
-      </a>
+      </Link>
     </div>
   );
 }

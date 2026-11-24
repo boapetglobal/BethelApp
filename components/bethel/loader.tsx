@@ -40,7 +40,7 @@ export function BethelLoader({
     );
   }
 
-  const size = variant === "full" ? 120 : 96;
+  const size = variant === "full" ? 168 : 132;
 
   return (
     <div
@@ -56,15 +56,15 @@ export function BethelLoader({
         {/* Gold arc tracks around the crest rather than a generic spinner. */}
         <span
           aria-hidden="true"
-          className="absolute -inset-3 rounded-full border-[3px] border-[color-mix(in_srgb,var(--gold)_22%,transparent)] border-t-gold animate-bethel-spin"
+          className="absolute -inset-4 rounded-full border-[3px] border-[color-mix(in_srgb,var(--gold)_22%,transparent)] border-t-gold animate-bethel-spin"
         />
         <Crest size={size} priority={variant === "full"} className="animate-bethel-breathe" />
       </span>
       <span className="text-center">
-        <span className="block text-[0.7rem] uppercase tracking-[0.26em] text-gold">
+        <span className="block text-[0.85rem] uppercase tracking-[0.22em] text-gold">
           {CHURCH.identity}
         </span>
-        <span className="mt-1.5 block text-sm text-text-2">{CHURCH.motto}</span>
+        <span className="mt-2 block text-base text-text-2">{CHURCH.motto}</span>
       </span>
     </div>
   );

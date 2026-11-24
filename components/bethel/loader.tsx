@@ -4,9 +4,15 @@ import { cn } from "@/lib/utils";
 type Variant = "full" | "section" | "inline";
 
 /**
- * The single loading component for the whole app (§2,501–2,690).
- * Variants exist so a section refresh never takes over the screen, and so a
- * button submit never shows the crest.
+ * The single branded loading component (§2,501–2,690).
+ *
+ * - `full`    — cold start / auth resolution. Logo with a gold arc.
+ * - `section` — page or list loading. Same logo, smaller; never blocks nav.
+ * - `inline`  — buttons, search, submit. Spinner only: the full logo would be
+ *               absurd inside a 40px button.
+ *
+ * All motion is CSS and dies under `prefers-reduced-motion` (global rule), so
+ * assistive and low-power devices get a static mark.
  */
 export function BethelLoader({
   variant = "section",
@@ -33,45 +39,33 @@ export function BethelLoader({
     );
   }
 
-  if (variant === "full") {
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        className={cn(
-          "flex min-h-dvh flex-col items-center justify-center gap-4 bg-bg px-6",
-          className,
-        )}
-      >
-        <Crest size={72} priority />
-        <LoadingLabel label={label} />
-      </div>
-    );
-  }
+  const size = variant === "full" ? 72 : 40;
 
   return (
     <div
       role="status"
       aria-live="polite"
       className={cn(
-        "flex flex-col items-center justify-center gap-3 py-14",
+        "flex flex-col items-center justify-center gap-4",
+        variant === "full" ? "min-h-dvh bg-bg px-6" : "py-14",
         className,
       )}
     >
-      <Crest size={40} />
-      <LoadingLabel label={label} />
+      <span className="relative inline-flex items-center justify-center">
+        {/* Gold arc tracks around the crest rather than a generic spinner. */}
+        <span
+          aria-hidden="true"
+          className="absolute -inset-2 rounded-full border-2 border-[color-mix(in_srgb,var(--gold)_22%,transparent)] border-t-gold animate-bethel-spin"
+        />
+        <Crest size={size} priority={variant === "full"} className="animate-bethel-breathe" />
+      </span>
+      <span className="flex items-center gap-2 text-sm text-text-2">
+        <span
+          aria-hidden="true"
+          className="size-2 rounded-full bg-gold animate-bethel-pulse"
+        />
+        {label ?? "Loading"}
+      </span>
     </div>
-  );
-}
-
-function LoadingLabel({ label }: { label?: string }) {
-  return (
-    <span className="flex items-center gap-2 text-sm text-text-2">
-      <span
-        aria-hidden="true"
-        className="size-3.5 rounded-full border-2 border-gold border-t-transparent animate-bethel-spin"
-      />
-      {label ?? "Loading"}
-    </span>
   );
 }

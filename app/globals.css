@@ -297,8 +297,19 @@
   }
 }
 
-@keyframes bethel-spin {
-  to {
+@keyframes bethel-breathe {
+  0%,
+  100% {
+    transform: scale(0.97);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+}
+
+@keyframes bethel-spin {  to {
     transform: rotate(360deg);
   }
 }
@@ -323,6 +334,10 @@
 
 .animate-bethel-spin {
   animation: bethel-spin 900ms linear infinite;
+}
+
+.animate-bethel-breathe {
+  animation: bethel-breathe 2.2s ease-in-out infinite;
 }
 
 .animate-bethel-pulse {

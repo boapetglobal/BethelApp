@@ -1,4 +1,5 @@
 import { Crest } from "@/components/bethel/logo";
+import { CHURCH } from "@/lib/env";
 import { cn } from "@/lib/utils";
 
 type Variant = "full" | "section" | "inline";
@@ -59,12 +60,11 @@ export function BethelLoader({
         />
         <Crest size={size} priority={variant === "full"} className="animate-bethel-breathe" />
       </span>
-      <span className="flex items-center gap-2 text-sm text-text-2">
-        <span
-          aria-hidden="true"
-          className="size-2 rounded-full bg-gold animate-bethel-pulse"
-        />
-        {label ?? "Loading"}
+      <span className="text-center">
+        <span className="block text-[0.7rem] uppercase tracking-[0.26em] text-gold">
+          {CHURCH.identity}
+        </span>
+        <span className="mt-1.5 block text-sm text-text-2">{CHURCH.motto}</span>
       </span>
     </div>
   );

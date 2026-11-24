@@ -2,14 +2,11 @@ import Link from "next/link";
 import {
   BookOpen,
   CalendarDays,
-  GraduationCap,
   Headphones,
   HeartHandshake,
   Megaphone,
-  Music4,
   Play,
   Quote,
-  Sparkles,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -30,13 +27,6 @@ const QUICK_ACTIONS = [
   { href: "/events", label: "Events", icon: CalendarDays },
 ] as const;
 
-const EXPLORE = [
-  { href: "/hymns", label: "Hymns", icon: Music4, note: "Lyrics & Yoruba hymns" },
-  { href: "/courses", label: "Courses", icon: GraduationCap, note: "Grow as a disciple" },
-  { href: "/announcements", label: "Notices", icon: Megaphone, note: "Church announcements" },
-  { href: "/bible/search", label: "Search", icon: Sparkles, note: "Search the scriptures" },
-] as const;
-
 export default async function HomePage() {
   const user = await getCurrentUser();
   const configured = isSupabaseConfigured();
@@ -47,15 +37,12 @@ export default async function HomePage() {
   ]);
 
   const needsSchema =
-    devotional !== null &&
-    !devotional.ok &&
-    "code" in devotional &&
-    devotional.code === "not-migrated";
+    devotional !== null && !devotional.ok && "code" in devotional && devotional.code === "not-migrated";
   const today = devotional && devotional.ok ? devotional.data : null;
   const announcement = announcements[0] ?? null;
 
   return (
-    <div className="space-y-4 pb-2">
+    <div className="space-y-3 pb-1">
       {!configured || needsSchema ? (
         <Notice
           tone="setup"
@@ -63,54 +50,48 @@ export default async function HomePage() {
           action={
             <p className="text-sm text-text-2">
               {configured
-                ? "The project answers but the tables are missing. Apply supabase/migrations, then reload."
-                : "Add your Supabase URL and anon key to .env.local, then reload."}{" "}
-              No invented content is shown meanwhile.
+                ? "Apply supabase/migrations, then reload."
+                : "Add your Supabase URL and anon key to .env.local, then reload."}
             </p>
           }
         >
-          <p>The shell and design system work; content appears once the database is ready.</p>
+          <p>No invented content is shown meanwhile.</p>
         </Notice>
       ) : null}
 
-      {/* Today's devotional — the first thing a member opens the app for. */}
+      {/* Today's devotional — compact card, the app's daily reason to open. */}
       {today ? (
         <Link
           href={`/devotional/${today.devotionalDate}`}
-          className="block overflow-hidden rounded-[var(--radius-xl)] border border-border bg-surface"
+          className="block overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface"
         >
-          <div className="bg-navy px-5 py-5 text-white">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-[0.65rem] uppercase tracking-[0.2em] text-gold">
+          <div className="bg-navy px-4 py-3.5 text-white">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[0.6rem] uppercase tracking-[0.18em] text-gold">
                 {today.categoryName ?? "Today's devotional"}
               </p>
               <Badge tone="gold">Today</Badge>
             </div>
-            <h1 className="mt-2 line-clamp-3 font-display text-2xl leading-snug sm:text-3xl">
-              {today.title}
-            </h1>
+            <h1 className="mt-1.5 line-clamp-2 font-display text-xl leading-snug">{today.title}</h1>
             {today.scriptureReference ? (
-              <p className="mt-1.5 text-xs font-medium text-white/70">{today.scriptureReference}</p>
+              <p className="mt-1 text-[0.7rem] font-medium text-white/70">{today.scriptureReference}</p>
             ) : null}
           </div>
-          <div className="px-5 py-4">
+          <div className="px-4 py-3">
             {today.excerpt ? (
-              <p className="line-clamp-3 text-sm leading-relaxed text-text-2">{today.excerpt}</p>
+              <p className="line-clamp-2 text-xs leading-relaxed text-text-2">{today.excerpt}</p>
             ) : null}
-            <p className="mt-3 text-sm font-medium text-royal">Read now →</p>
+            <p className="mt-2 text-xs font-medium text-royal">Read now →</p>
           </div>
         </Link>
       ) : (
         <Link
           href="/devotional"
-          className="flex items-center gap-3 rounded-[var(--radius-xl)] border border-dashed border-border-strong bg-surface p-4"
+          className="flex items-center gap-2.5 rounded-[var(--radius-lg)] border border-dashed border-border-strong bg-surface px-3.5 py-3"
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-2">
-            <Quote aria-hidden="true" className="size-4" />
-          </span>
-          <span className="min-w-0">
-            <span className="block text-sm font-medium text-text">No devotional for today yet</span>
-            <span className="block text-xs text-text-2">Browse the archive meanwhile</span>
+          <Quote aria-hidden="true" className="size-4 shrink-0 text-text-2" />
+          <span className="text-xs text-text-2">
+            <span className="font-medium text-text">No devotional today</span> — browse the archive
           </span>
         </Link>
       )}
@@ -118,16 +99,12 @@ export default async function HomePage() {
       {announcement ? (
         <Link
           href="/announcements"
-          className="flex items-start gap-3 rounded-[var(--radius-xl)] border border-[color-mix(in_srgb,var(--warning)_45%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] p-3.5"
+          className="flex items-center gap-2.5 rounded-[var(--radius-lg)] border border-[color-mix(in_srgb,var(--warning)_45%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] px-3.5 py-2.5"
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-warning-ink">
-            <Megaphone aria-hidden="true" className="size-4" />
-          </span>
+          <Megaphone aria-hidden="true" className="size-4 shrink-0 text-warning-ink" />
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-medium text-text">{announcement.title}</span>
-            <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-text-2">
-              {announcement.message}
-            </span>
+            <span className="block truncate text-xs font-medium text-text">{announcement.title}</span>
+            <span className="block truncate text-[0.7rem] text-text-2">{announcement.message}</span>
           </span>
         </Link>
       ) : null}
@@ -135,66 +112,40 @@ export default async function HomePage() {
       {resume ? (
         <Link
           href={`/media/${resume.slug}?t=${resume.position}`}
-          className="flex items-center gap-3 rounded-[var(--radius-xl)] border border-border bg-surface p-3.5"
+          className="flex items-center gap-2.5 rounded-[var(--radius-lg)] border border-border bg-surface px-3 py-2.5"
         >
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-royal text-white">
-            <Play aria-hidden="true" className="size-4" />
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-royal text-white">
+            <Play aria-hidden="true" className="size-3.5" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[0.65rem] uppercase tracking-[0.16em] text-text-2">
-              Continue listening
-            </span>
-            <span className="mt-0.5 block truncate text-sm font-medium text-text">{resume.title}</span>
-            <span className="block text-xs text-text-2">
-              {resume.speaker ? `${resume.speaker} · ` : ""}resume at {Math.floor(resume.position / 60)} min
+            <span className="block truncate text-xs font-medium text-text">{resume.title}</span>
+            <span className="block text-[0.7rem] text-text-2">
+              Continue · {Math.floor(resume.position / 60)} min in
             </span>
           </span>
         </Link>
       ) : null}
 
-      {/* Quick actions — four large targets, thumb-reachable. */}
-      <section aria-label="Quick actions" className="grid grid-cols-2 gap-3">
+      {/* Four compact targets — thumb-reachable, one row. */}
+      <section aria-label="Quick actions" className="grid grid-cols-4 gap-2">
         {QUICK_ACTIONS.map((action) => {
           const Icon = action.icon;
           return (
             <Link
               key={action.href}
               href={action.href}
-              className="flex min-h-[5.5rem] flex-col justify-between rounded-[var(--radius-xl)] border border-border bg-surface p-4 transition-colors hover:border-border-strong"
+              className="flex min-h-[4.25rem] flex-col items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-border bg-surface px-1 py-2 transition-colors hover:border-border-strong"
             >
-              <Icon aria-hidden="true" className="size-5 text-royal" />
-              <span className="text-sm font-medium text-text">{action.label}</span>
+              <Icon aria-hidden="true" className="size-4 text-royal" />
+              <span className="text-[0.68rem] font-medium text-text">{action.label}</span>
             </Link>
           );
         })}
       </section>
 
-      <section aria-labelledby="explore-heading" className="space-y-3">
-        <h2 id="explore-heading" className="text-sm font-semibold uppercase tracking-[0.14em] text-text-2">
-          Explore
-        </h2>
-        <div className="grid grid-cols-2 gap-3">
-          {EXPLORE.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="rounded-[var(--radius-xl)] border border-border bg-surface p-3.5 transition-colors hover:border-border-strong"
-              >
-                <Icon aria-hidden="true" className="size-4 text-text-2" />
-                <p className="mt-2 text-sm font-medium text-text">{item.label}</p>
-                <p className="text-[0.7rem] leading-snug text-text-2">{item.note}</p>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      <footer className="pb-2 pt-3 text-center">
-        <p className="text-[0.65rem] uppercase tracking-[0.22em] text-gold">{CHURCH.identity}</p>
-        <p className="mt-1 text-xs text-text-2">{CHURCH.motto}</p>
-        <p className="mt-2 text-[0.65rem] text-text-2">{CHURCH.ministry}</p>
+      <footer className="pb-1 pt-1 text-center">
+        <p className="text-[0.6rem] uppercase tracking-[0.2em] text-gold">{CHURCH.identity}</p>
+        <p className="mt-0.5 text-[0.7rem] text-text-2">{CHURCH.motto}</p>
       </footer>
     </div>
   );

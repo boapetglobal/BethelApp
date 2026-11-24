@@ -36,7 +36,13 @@ const decode = (s) =>
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'");
 
-const clean = (html) => decode(html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+const stripNotes = (html) =>
+  html
+    .replace(/<a\b[^>]*class="(?:notemark|xref|cf)"[^>]*>[\s\S]*?<\/a>/gi, " ")
+    .replace(/<span\b[^>]*class="popup"[^>]*>[\s\S]*?<\/span>/gi, " ");
+
+const clean = (html) =>
+  decode(stripNotes(html).replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 
 const files = readdirSync(dir).filter((f) => /^[1-9A-Z]{3}\d{2,3}\.htm$/.test(f));
 const chapters = new Map();

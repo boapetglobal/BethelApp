@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Profile" };
 const ROWS = [
   { label: "Bookmarks", description: "Saved devotionals and verses", icon: BookMarked, phase: 2 },
   { label: "Downloads", description: "Offline content and storage", icon: Download, phase: 5 },
-  { label: "Settings", description: "Notifications, reading and appearance", icon: Settings, phase: 8 },
+  { label: "Settings", description: "Name, phone and appearance", icon: Settings, phase: null },
   { label: "Privacy", description: "Export or delete your data", icon: ShieldCheck, phase: 8 },
 ];
 
@@ -73,10 +73,19 @@ export default async function ProfilePage() {
                 <Icon aria-hidden="true" className="size-4" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-text">{row.label}</p>
-                <p className="text-xs text-text-2">{row.description}</p>
+                {row.phase ? (
+                  <>
+                    <p className="text-sm font-medium text-text">{row.label}</p>
+                    <p className="text-xs text-text-2">{row.description}</p>
+                  </>
+                ) : (
+                  <Link href="/profile/settings" className="block">
+                    <p className="text-sm font-medium text-text">{row.label}</p>
+                    <p className="text-xs text-text-2">{row.description}</p>
+                  </Link>
+                )}
               </div>
-              <Badge tone="phase">Phase {row.phase}</Badge>
+              {row.phase ? <Badge tone="phase">Phase {row.phase}</Badge> : null}
               <ChevronRight aria-hidden="true" className="size-4 text-text-2" />
             </li>
           );

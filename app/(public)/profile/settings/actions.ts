@@ -48,3 +48,49 @@ export async function updateProfile(
   revalidatePath("/profile/settings");
   return { status: "success", message: "Profile updated." };
 }
+
+export async function deleteAccountAction(formData: FormData): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+
+  if (String(formData.get("confirm") ?? "").trim() !== "DELETE") {
+    redirect("/profile/settings?error=confirm");
+  }
+
+  const supabase = await createClient();
+  if (!supabase) redirect("/profile/settings?error=config");
+
+  const uid = user.id;
+
+  // Remove records the member owns. Prayer requests are anonymised rather than
+  // deleted because the church has a legitimate record of its own pastoral work;
+  // published testimonies and giving records have retention obligations.
+  await Promise.all([
+    supabase.from("personal_prayer_entries").delete().eq("user_id", uid),
+    supabase.from("bible_notes").delete().eq("user_id", uid),
+    supabase.from("bible_highlights").delete().eq("user_id", uid),
+    supabase.from("bible_bookmarks").delete().eq("user_id", uid),
+    supabase.from("bible_reading_history").delete().eq("user_id", uid),
+    supabase.from("user_lesson_progress").delete().eq("user_id", uid),
+    supabase.from("media_progress").delete().eq("user_id", uid),
+    supabase.from("devotional_bookmarks").delete().eq("user_id", uid),
+    supabase
+      .from("church_prayer_requests")
+      .update({ is_anonymous: true, contact_name: null, contact_email: null, contact_phone: null })
+      .eq("submitted_by", uid),
+  ]);
+
+  await supabase
+    .from("profiles")
+    .update({
+      display_name: "Deleted member",
+      email: null,
+      phone: null,
+      avatar_url: null,
+      deleted_at: new Date().toISOString(),
+    })
+    .eq("id", uid);
+
+  await supabase.auth.signOut();
+  redirect("/?deleted=1");
+}

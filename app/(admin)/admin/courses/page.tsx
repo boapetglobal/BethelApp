@@ -108,7 +108,12 @@ export default async function AdminCoursesPage({
           {courses.map((course) => (
             <li key={course.id} className="flex flex-wrap items-center gap-3 px-4 py-3.5">
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-text">{course.title}</p>
+                <Link
+                  href={`/admin/courses/${course.id}`}
+                  className="text-sm font-medium text-text hover:text-royal-ink"
+                >
+                  {course.title}
+                </Link>
                 <p className="text-xs text-text-2">
                   {course.lessonCount} {course.lessonCount === 1 ? "lesson" : "lessons"} · {course.level}
                 </p>

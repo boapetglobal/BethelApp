@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { SettingsForm } from "@/components/profile/settings-form";
+import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { requireUser } from "@/lib/auth/session";
+import { deleteAccountAction } from "./actions";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Account settings" };
@@ -46,12 +48,41 @@ export default async function SettingsPage() {
         </p>
       </section>
 
-      <Notice tone="info" title="Data and privacy">
-        <p>
-          Your prayer journal and Bible notes are private to you. Account export and deletion arrive
-          with the privacy tools; until then, contact the church office to request either.
+      <section className="space-y-3 rounded-[var(--radius-lg)] border border-border bg-surface p-4">
+        <h2 className="text-sm font-semibold text-text">Your data</h2>
+        <p className="text-sm text-text-2">
+          Download everything you own: journal, Bible notes and highlights, bookmarks, reading
+          history, course progress, your prayer requests and testimonies.
         </p>
-      </Notice>
+        <a
+          href="/profile/settings/export"
+          className="inline-flex min-h-11 items-center rounded-[var(--radius-md)] border border-border-strong px-4 text-sm text-text hover:bg-surface-2"
+        >
+          Download my data (JSON)
+        </a>
+      </section>
+
+      <section className="space-y-3 rounded-[var(--radius-lg)] border border-[color-mix(in_srgb,var(--danger)_35%,transparent)] bg-surface p-4">
+        <h2 className="text-sm font-semibold text-danger-ink">Delete account</h2>
+        <p className="text-sm leading-relaxed text-text-2">
+          This removes your prayer journal, Bible notes and highlights, bookmarks, progress and
+          reading history, and anonymises you on any prayer request you submitted. Your sign-in
+          record is retained until the church office completes the deletion, because published
+          testimonies and giving records have lawful retention requirements.
+        </p>
+        <form action={deleteAccountAction} className="space-y-2">
+          <label htmlFor="confirm" className="block text-sm text-text">
+            Type <span className="font-semibold">DELETE</span> to confirm
+          </label>
+          <Input id="confirm" name="confirm" required autoComplete="off" />
+          <button
+            type="submit"
+            className="min-h-11 rounded-[var(--radius-md)] bg-danger px-4 text-sm font-medium text-white hover:bg-danger-ink"
+          >
+            Delete my account
+          </button>
+        </form>
+      </section>
     </div>
   );
 }

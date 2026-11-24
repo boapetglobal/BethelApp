@@ -72,17 +72,26 @@ export default async function HomePage() {
         </Notice>
       ) : null}
 
-      <section className="flex items-center gap-3 rounded-[var(--radius-lg)] bg-navy px-3.5 py-2.5 text-white">
-        <Crest size={30} />
+      <section className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-border bg-surface px-3.5 py-2.5">
         <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-[0.95rem] leading-tight">
+          <p className="truncate font-display text-[0.95rem] leading-tight text-text">
             {greetingForHour(hour)}
             {firstName ? `, ${firstName}` : ""}
           </p>
-          <p className="mt-0.5 truncate text-[0.6rem] uppercase tracking-[0.16em] text-gold">
+          <p className="mt-0.5 truncate text-[0.6rem] uppercase tracking-[0.16em] text-text-2">
             {CHURCH.motto}
           </p>
         </div>
+        {user?.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={user.avatarUrl}
+            alt=""
+            className="size-[46px] shrink-0 rounded-full object-cover"
+          />
+        ) : (
+          <Crest size={46} />
+        )}
       </section>
 
       {/* Today's devotional — compact card, the app's daily reason to open. */}

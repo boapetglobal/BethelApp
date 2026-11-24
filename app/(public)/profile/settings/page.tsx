@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AvatarUpload } from "@/components/profile/avatar-upload";
 import { SettingsForm } from "@/components/profile/settings-form";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
@@ -16,7 +17,7 @@ export default async function SettingsPage() {
 
   const supabase = await createClient();
   const { data: profile } = supabase
-    ? await supabase.from("profiles").select("display_name, phone").eq("id", user.id).maybeSingle()
+    ? await supabase.from("profiles").select("display_name, phone, avatar_url").eq("id", user.id).maybeSingle()
     : { data: null };
 
   return (
@@ -33,6 +34,11 @@ export default async function SettingsPage() {
           Your email address is used for sign-in and cannot be changed here.
         </p>
       </header>
+
+      <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-4">
+        <h2 className="mb-3 text-sm font-semibold text-text">Your photo</h2>
+        <AvatarUpload initialUrl={(profile?.avatar_url as string | null) ?? null} />
+      </div>
 
       <SettingsForm
         initialName={profile?.display_name ?? user.displayName}

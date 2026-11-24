@@ -86,6 +86,19 @@ export default async function ProfilePage() {
         </Notice>
       )}
 
+      <section className="flex items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[color-mix(in_srgb,var(--gold)_45%,transparent)] bg-[color-mix(in_srgb,var(--gold)_10%,transparent)] p-3.5">
+        <div>
+          <p className="text-sm font-medium text-text">Support the Ministry</p>
+          <p className="text-xs text-text-2">Giving keeps every part of this app free.</p>
+        </div>
+        <Link
+          href="/give"
+          className="inline-flex min-h-9 shrink-0 items-center rounded-full bg-royal px-3 text-xs font-medium text-white hover:bg-royal-ink"
+        >
+          Give
+        </Link>
+      </section>
+
       <nav aria-label="Profile sections">
         <ul className="divide-y divide-border overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface">
           {ROWS.map((row) => {

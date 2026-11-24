@@ -94,3 +94,23 @@ export async function deleteAccountAction(formData: FormData): Promise<void> {
   await supabase.auth.signOut();
   redirect("/?deleted=1");
 }
+
+export async function updateAvatar(url: string): Promise<{ ok: boolean; error?: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Sign in again." };
+
+  const supabase = await createClient();
+  if (!supabase) return { ok: false, error: "Not configured." };
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ avatar_url: url })
+    .eq("id", user.id);
+
+  if (error) return { ok: false, error: "Could not save your photo." };
+
+  revalidatePath("/");
+  revalidatePath("/profile");
+  revalidatePath("/profile/settings");
+  return { ok: true };
+}

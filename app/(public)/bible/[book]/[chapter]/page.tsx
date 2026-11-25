@@ -111,7 +111,7 @@ export default async function ChapterPage({
               note={personal.notes.get(verse.number) ?? null}
               signedIn={Boolean(user)}
             >
-              <p className="text-pretty">
+              <p id={`v${verse.number}`} className="scroll-mt-20 text-pretty">
                 <sup className="mr-1.5 align-super font-sans text-[0.7em] font-semibold text-text-2">
                   {verse.number}
                 </sup>

@@ -126,7 +126,7 @@ export default async function DevotionalPage({ params }: { params: Params }) {
 
       {devotional.reflection ? (
         <section className="measure-reading space-y-2">
-          <h2 className="font-display text-2xl text-text">Reflection</h2>
+          <h2 className="font-display text-2xl text-text">Declaration</h2>
           <p className="text-[0.98rem] leading-relaxed text-text-2">{devotional.reflection}</p>
         </section>
       ) : null}

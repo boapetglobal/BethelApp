@@ -44,40 +44,6 @@ export default async function MediaPage({
 
   return (
     <div className="space-y-5">
-      {SOCIAL_LINKS.length > 0 ? (
-        <section
-          aria-labelledby="watch-heading"
-          className="rounded-[var(--radius-lg)] border border-border bg-surface p-4"
-        >
-          <h2
-            id="watch-heading"
-            className="text-xs font-semibold uppercase tracking-[0.14em] text-text-2"
-          >
-            Watch and follow
-          </h2>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {SOCIAL_LINKS.map((link) => (
-              <a
-                key={link.key}
-                href={SOCIAL[link.key]}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={
-                  link.key === "youtube"
-                    ? "inline-flex min-h-10 items-center rounded-full bg-[#FF0000] px-4 text-sm font-medium text-white hover:opacity-90"
-                    : "inline-flex min-h-10 items-center rounded-full border border-border-strong px-3 text-sm text-text-2 hover:text-text"
-                }
-              >
-                {link.key === "youtube" ? "▶ Watch on YouTube" : link.label}
-              </a>
-            ))}
-          </div>
-          <p className="mt-2 text-xs text-text-2">
-            Full services and teachings are published on our channel.
-          </p>
-        </section>
-      ) : null}
-
       <header className="space-y-3">
         <h1 className="font-display text-3xl tracking-tight text-text">Media</h1>
         <p className="text-sm text-text-2">Sermons and teachings from the ministry.</p>
@@ -149,6 +115,27 @@ export default async function MediaPage({
           </div>
           <YouTubePlayer videos={videos} />
         </section>
+      ) : null}
+
+      {SOCIAL_LINKS.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[0.6rem] uppercase tracking-[0.14em] text-text-2">Follow</span>
+          {SOCIAL_LINKS.map((link) => (
+            <a
+              key={link.key}
+              href={SOCIAL[link.key]}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={
+                link.key === "youtube"
+                  ? "inline-flex min-h-7 items-center rounded-full bg-[#FF0000] px-2.5 text-[0.65rem] font-medium text-white hover:opacity-90"
+                  : "inline-flex min-h-7 items-center rounded-full border border-border-strong px-2.5 text-[0.65rem] text-text-2 hover:text-text"
+              }
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
       ) : null}
 
       {sermons.length === 0 ? (

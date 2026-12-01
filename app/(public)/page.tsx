@@ -23,6 +23,8 @@ import { listActiveAnnouncements } from "@/lib/services/announcements";
 import { getPublishedByDate } from "@/lib/services/devotionals";
 import { getContinueListening } from "@/lib/services/sermons";
 import { SOCIAL } from "@/lib/social";
+import { latestVideos } from "@/lib/youtube";
+import { YouTubePlayer } from "@/components/youtube/youtube-player";
 import { CHURCH_TIMEZONE, churchHour, churchToday, greetingForHour } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -52,10 +54,11 @@ export default async function HomePage() {
   const configured = isSupabaseConfigured();
   const hour = churchHour(CHURCH_TIMEZONE);
   const firstName = user?.displayName.trim().split(/\s+/)[0] ?? "";
-  const [devotional, announcements, resume] = await Promise.all([
+  const [devotional, announcements, resume, videos] = await Promise.all([
     configured ? getPublishedByDate(churchToday()) : Promise.resolve(null),
     configured ? listActiveAnnouncements(1) : Promise.resolve([]),
     user ? getContinueListening(user.id) : Promise.resolve(null),
+    latestVideos(2),
   ]);
 
   const needsSchema =
@@ -203,21 +206,13 @@ export default async function HomePage() {
         })}
       </section>
 
-      {SOCIAL.youtube ? (
-        <a
-          href={SOCIAL.youtube}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-2.5 rounded-[var(--radius-lg)] border border-border bg-surface px-3.5 py-2.5"
-        >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#FF0000] text-[0.6rem] font-bold text-white">
-            ▶
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-xs font-medium text-text">Watch on YouTube</span>
-            <span className="block text-[0.7rem] text-text-2">Services and teachings</span>
-          </span>
-        </a>
+      {videos.length > 0 ? (
+        <section aria-labelledby="yt-heading" className="space-y-2">
+          <h2 id="yt-heading" className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-text-2">
+            Watch
+          </h2>
+          <YouTubePlayer videos={videos} compact />
+        </section>
       ) : null}
 
       <section aria-label="Church life" className="grid grid-cols-3 gap-2">

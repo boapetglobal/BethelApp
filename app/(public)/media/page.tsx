@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { listSermons } from "@/lib/services/sermons";
 import { SOCIAL, SOCIAL_LINKS } from "@/lib/social";
 import { latestVideos } from "@/lib/youtube";
+import { YouTubePlayer } from "@/components/youtube/youtube-player";
 import { formatListDate } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Media" };
@@ -39,7 +40,7 @@ export default async function MediaPage({
   const category = params.category ?? "";
   const query = (params.q ?? "").trim().slice(0, 60);
   const sermons = await listSermons({ category, query });
-  const videos = await latestVideos(4);
+  const videos = await latestVideos(12);
 
   return (
     <div className="space-y-5">
@@ -63,28 +64,8 @@ export default async function MediaPage({
               </a>
             ) : null}
           </div>
-          <ul className="grid grid-cols-2 gap-2">
-            {videos.map((video) => (
-              <li key={video.id}>
-                <a
-                  href={`https://www.youtube.com/watch?v=${video.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-video w-full rounded-[var(--radius-md)] object-cover"
-                  />
-                  <p className="mt-1 line-clamp-2 text-xs leading-snug text-text">{video.title}</p>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <YouTubePlayer videos={videos} />
+
         </section>
       ) : null}
 

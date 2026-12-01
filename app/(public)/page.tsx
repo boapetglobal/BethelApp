@@ -206,15 +206,6 @@ export default async function HomePage() {
         })}
       </section>
 
-      {videos.length > 0 ? (
-        <section aria-labelledby="yt-heading" className="space-y-2">
-          <h2 id="yt-heading" className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-text-2">
-            Watch
-          </h2>
-          <YouTubePlayer videos={videos} compact />
-        </section>
-      ) : null}
-
       <section aria-label="Church life" className="grid grid-cols-3 gap-2">
         {CHURCH_LIFE.map((item) => {
           const Icon = item.icon;
@@ -232,6 +223,15 @@ export default async function HomePage() {
           );
         })}
       </section>
+
+      {videos.length > 0 ? (
+        <section aria-labelledby="yt-heading" className="space-y-2">
+          <h2 id="yt-heading" className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-text-2">
+            Watch
+          </h2>
+          <YouTubePlayer videos={videos} compact />
+        </section>
+      ) : null}
 
       <footer className="pb-1 pt-1 text-center">
         <p className="text-[0.6rem] uppercase tracking-[0.2em] text-gold">{CHURCH.identity}</p>

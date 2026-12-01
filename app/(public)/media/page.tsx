@@ -14,10 +14,19 @@ const CATEGORIES = [
   { slug: "", label: "All" },
   { slug: "sunday", label: "Sunday" },
   { slug: "bible_study", label: "Bible study" },
-  { slug: "prayer", label: "Prayer" },`n  { slug: "sunday_school", label: "Sunday school" },
+  { slug: "sunday_school", label: "Sunday school" },
+  { slug: "prayer", label: "Prayer" },
   { slug: "revival", label: "Revival" },
   { slug: "youth", label: "Youth" },
 ];
+
+function categoryHref(slug: string, query: string): string {
+  const params = new URLSearchParams();
+  if (slug) params.set("category", slug);
+  if (query) params.set("q", query);
+  const suffix = params.toString();
+  return suffix ? `/media?${suffix}` : "/media";
+}
 
 export default async function MediaPage({
   searchParams,
@@ -66,11 +75,11 @@ export default async function MediaPage({
           {CATEGORIES.map((item) => (
             <Link
               key={item.slug || "all"}
-              href={item.slug ? `/media?category=${item.slug}${query ? `&q=${encodeURIComponent(query)}` : ""}` : `/media${query ? `?q=${encodeURIComponent(query)}` : ""}`}
+              href={categoryHref(item.slug, query)}
               aria-current={category === item.slug ? "page" : undefined}
               className={`rounded-full border px-3 py-1 text-sm ${
                 category === item.slug
-                  ? "border-royal text-royal-ink"
+                  ? "border-royal bg-[color-mix(in_srgb,var(--royal)_10%,transparent)] text-royal-ink"
                   : "border-border-strong text-text-2 hover:text-text"
               }`}
             >
@@ -121,7 +130,7 @@ export default async function MediaPage({
                   </div>
                   <p className="mt-1 line-clamp-2 text-sm font-medium text-text">{sermon.title}</p>
                   <p className="text-xs text-text-2">
-                    {sermon.speaker ? `${sermon.speaker}` : "Speaker not listed"}
+                    {sermon.speaker ?? "Speaker not listed"}
                     {sermon.scriptureReference ? ` · ${sermon.scriptureReference}` : ""}
                   </p>
                 </div>

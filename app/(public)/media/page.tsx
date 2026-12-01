@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { listSermons } from "@/lib/services/sermons";
 import { SOCIAL, SOCIAL_LINKS } from "@/lib/social";
+import { latestVideos } from "@/lib/youtube";
 import { formatListDate } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Media" };
@@ -38,9 +39,55 @@ export default async function MediaPage({
   const category = params.category ?? "";
   const query = (params.q ?? "").trim().slice(0, 60);
   const sermons = await listSermons({ category, query });
+  const videos = await latestVideos(4);
 
   return (
     <div className="space-y-5">
+      {videos.length > 0 ? (
+        <section aria-labelledby="videos-heading" className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2
+              id="videos-heading"
+              className="text-xs font-semibold uppercase tracking-[0.14em] text-text-2"
+            >
+              Latest from YouTube
+            </h2>
+            {SOCIAL.youtube ? (
+              <a
+                href={SOCIAL.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-medium text-royal hover:underline"
+              >
+                Channel →
+              </a>
+            ) : null}
+          </div>
+          <ul className="grid grid-cols-2 gap-2">
+            {videos.map((video) => (
+              <li key={video.id}>
+                <a
+                  href={`https://www.youtube.com/watch?v=${video.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-video w-full rounded-[var(--radius-md)] object-cover"
+                  />
+                  <p className="mt-1 line-clamp-2 text-xs leading-snug text-text">{video.title}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {SOCIAL_LINKS.length > 0 ? (
         <section
           aria-labelledby="watch-heading"

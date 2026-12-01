@@ -44,31 +44,6 @@ export default async function MediaPage({
 
   return (
     <div className="space-y-5">
-      {videos.length > 0 ? (
-        <section aria-labelledby="videos-heading" className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <h2
-              id="videos-heading"
-              className="text-xs font-semibold uppercase tracking-[0.14em] text-text-2"
-            >
-              Latest from YouTube
-            </h2>
-            {SOCIAL.youtube ? (
-              <a
-                href={SOCIAL.youtube}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-medium text-royal hover:underline"
-              >
-                Channel →
-              </a>
-            ) : null}
-          </div>
-          <YouTubePlayer videos={videos} />
-
-        </section>
-      ) : null}
-
       {SOCIAL_LINKS.length > 0 ? (
         <section
           aria-labelledby="watch-heading"
@@ -151,6 +126,30 @@ export default async function MediaPage({
           ))}
         </div>
       </header>
+
+      {videos.length > 0 ? (
+        <section aria-labelledby="videos-heading" className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2
+              id="videos-heading"
+              className="text-xs font-semibold uppercase tracking-[0.14em] text-text-2"
+            >
+              Latest from YouTube
+            </h2>
+            {SOCIAL.youtube ? (
+              <a
+                href={SOCIAL.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-medium text-royal hover:underline"
+              >
+                Channel →
+              </a>
+            ) : null}
+          </div>
+          <YouTubePlayer videos={videos} />
+        </section>
+      ) : null}
 
       {sermons.length === 0 ? (
         <EmptyState

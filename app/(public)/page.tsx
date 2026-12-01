@@ -22,6 +22,7 @@ import { CHURCH, isSupabaseConfigured } from "@/lib/env";
 import { listActiveAnnouncements } from "@/lib/services/announcements";
 import { getPublishedByDate } from "@/lib/services/devotionals";
 import { getContinueListening } from "@/lib/services/sermons";
+import { SOCIAL } from "@/lib/social";
 import { CHURCH_TIMEZONE, churchHour, churchToday, greetingForHour } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -201,6 +202,23 @@ export default async function HomePage() {
           );
         })}
       </section>
+
+      {SOCIAL.youtube ? (
+        <a
+          href={SOCIAL.youtube}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-2.5 rounded-[var(--radius-lg)] border border-border bg-surface px-3.5 py-2.5"
+        >
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#FF0000] text-[0.6rem] font-bold text-white">
+            ▶
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-medium text-text">Watch on YouTube</span>
+            <span className="block text-[0.7rem] text-text-2">Services and teachings</span>
+          </span>
+        </a>
+      ) : null}
 
       <section aria-label="Church life" className="grid grid-cols-3 gap-2">
         {CHURCH_LIFE.map((item) => {

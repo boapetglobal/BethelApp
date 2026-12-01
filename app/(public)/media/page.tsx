@@ -14,7 +14,7 @@ const CATEGORIES = [
   { slug: "", label: "All" },
   { slug: "sunday", label: "Sunday" },
   { slug: "bible_study", label: "Bible study" },
-  { slug: "prayer", label: "Prayer" },
+  { slug: "prayer", label: "Prayer" },`n  { slug: "sunday_school", label: "Sunday school" },
   { slug: "revival", label: "Revival" },
   { slug: "youth", label: "Youth" },
 ];

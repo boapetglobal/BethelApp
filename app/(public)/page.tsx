@@ -8,8 +8,10 @@ import {
   Megaphone,
   Music4,
   Play,
-  Quote,
+    Quote,
   Search,
+  Sparkles,
+  Users,
 } from "lucide-react";
 
 import { Crest } from "@/components/bethel/logo";
@@ -33,9 +35,15 @@ const QUICK_ACTIONS = [
 
 const EXPLORE = [
   { href: "/hymns", label: "Hymns", icon: Music4 },
-  { href: "/courses", label: "Courses", icon: GraduationCap },
-  { href: "/announcements", label: "Notices", icon: Megaphone },
+  { href: "/academy", label: "Academy", icon: GraduationCap },
+  { href: "/departments", label: "Departments", icon: Users },
   { href: "/bible/search", label: "Search", icon: Search },
+] as const;
+
+const CHURCH_LIFE = [
+  { href: "/media?category=bible_study", label: "Bible Study", icon: BookOpen },
+  { href: "/media?category=sunday_school", label: "Sunday School", icon: Sparkles },
+  { href: "/announcements", label: "Notices", icon: Megaphone },
 ] as const;
 
 export default async function HomePage() {
@@ -189,6 +197,24 @@ export default async function HomePage() {
             >
               <Icon aria-hidden="true" className="size-4 text-text-2" />
               <span className="text-[0.65rem] text-text-2">{item.label}</span>
+            </Link>
+          );
+        })}
+      </section>
+
+      <section aria-label="Church life" className="grid grid-cols-3 gap-2">
+        {CHURCH_LIFE.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-border bg-surface px-1 py-2 transition-colors hover:border-border-strong"
+            >
+              <Icon aria-hidden="true" className="size-4 text-royal" />
+              <span className="text-center text-[0.62rem] font-medium leading-tight text-text">
+                {item.label}
+              </span>
             </Link>
           );
         })}

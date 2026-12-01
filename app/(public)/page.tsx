@@ -112,19 +112,19 @@ export default async function HomePage() {
           href={`/devotional/${today.devotionalDate}`}
           className="block overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface"
         >
-          <div className="bg-navy px-4 py-3.5 text-white">
+          <div className="bg-navy px-3.5 py-2 text-white">
             <div className="flex items-center justify-between gap-2">
               <p className="text-[0.6rem] uppercase tracking-[0.18em] text-gold">
                 {today.categoryName ?? "Today's devotional"}
               </p>
               <Badge tone="gold">Today</Badge>
             </div>
-            <h1 className="mt-1.5 line-clamp-2 font-display text-xl leading-snug">{today.title}</h1>
+            <h1 className="mt-0.5 line-clamp-1 font-display text-base leading-snug">{today.title}</h1>
             {today.scriptureReference ? (
               <p className="mt-1 text-[0.7rem] font-medium text-white/70">{today.scriptureReference}</p>
             ) : null}
           </div>
-          <div className="px-4 py-3">
+          <div className="hidden">
             {today.excerpt ? (
               <p className="line-clamp-2 text-xs leading-relaxed text-text-2">{today.excerpt}</p>
             ) : null}

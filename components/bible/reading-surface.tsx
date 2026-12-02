@@ -53,13 +53,13 @@ export function ReadingSurface({
 
   return (
     <>
-      <div className="mb-3 flex items-center justify-end gap-2">
+      <div className="mb-2 flex items-center justify-end gap-1.5">
         <div className="flex items-center overflow-hidden rounded-full border border-border-strong">
           <button
             type="button"
             onClick={() => change(-1)}
             aria-label="Decrease text size"
-            className="min-h-9 min-w-9 px-2 text-sm text-text-2 hover:bg-surface-2"
+            className="min-h-8 min-w-8 px-1.5 text-xs text-text-2 hover:bg-surface-2"
           >
             A−
           </button>
@@ -70,7 +70,7 @@ export function ReadingSurface({
             type="button"
             onClick={() => change(1)}
             aria-label="Increase text size"
-            className="min-h-9 min-w-9 px-2 text-sm text-text-2 hover:bg-surface-2"
+            className="min-h-8 min-w-8 px-1.5 text-xs text-text-2 hover:bg-surface-2"
           >
             A+
           </button>
@@ -88,7 +88,7 @@ export function ReadingSurface({
                 setCopied(false);
               }
             }}
-            className="min-h-9 rounded-full border border-border-strong px-3 text-xs text-text-2 hover:bg-surface-2"
+            className="min-h-8 rounded-full border border-border-strong px-2.5 text-[0.65rem] text-text-2 hover:bg-surface-2"
           >
             {copied ? "Copied" : "Copy chapter"}
           </button>

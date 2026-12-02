@@ -25,7 +25,7 @@ export function VersionSwitcher({
           href={`${path}?v=${version.code}`}
           aria-current={version.code === currentCode ? "true" : undefined}
           title={version.name}
-          className={`rounded-full border px-3 py-1 text-sm ${
+          className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs ${
             version.code === currentCode
               ? "border-royal bg-[color-mix(in_srgb,var(--royal)_10%,transparent)] text-royal-ink"
               : "border-border-strong text-text-2 hover:text-text"

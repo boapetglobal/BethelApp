@@ -36,9 +36,6 @@ export default async function BiblePage({
     <div className="space-y-6">
       <header className="space-y-3">
         <h1 className="font-display text-3xl tracking-tight text-text">Bible</h1>
-        <p className="text-sm text-text-2">
-          {version.name}. Choose a book, then a chapter.
-        </p>
         <VersionSwitcher versions={versions} currentCode={version.code} path="/bible" />
         <Link
           href={`/bible/search?v=${version.code}`}

@@ -57,7 +57,6 @@ export default async function BookPage({
         </span>
         <div className="min-w-0">
           <p className="truncate font-display text-2xl leading-tight">{found.name}</p>
-          <p className="text-xs text-white/70">Select a chapter to read</p>
         </div>
         <span className="ml-auto shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.14em] text-white/80">
           {version.abbreviation}

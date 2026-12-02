@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 /**
@@ -29,7 +30,14 @@ export function ChapterStrip({
       aria-label="Chapters"
       className="sticky top-14 z-20 -mx-5 border-b border-border bg-bg/95 px-5 py-2 backdrop-blur-md sm:-mx-8 sm:px-8"
     >
-      <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <Link
+          href={bookPath}
+          aria-label="Back to chapters"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border-strong text-text-2 hover:bg-surface-2"
+        >
+          <ArrowLeft aria-hidden="true" className="size-4" />
+        </Link>
         <Link
           href={bookPath}
           className="inline-flex h-9 shrink-0 items-center rounded-full border border-border-strong px-3 text-xs font-medium text-text-2 hover:bg-surface-2"

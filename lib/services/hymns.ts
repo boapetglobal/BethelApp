@@ -8,6 +8,7 @@ export type Hymn = {
   number: number | null;
   title: string;
   author: string | null;
+  language: string;
   categoryName: string | null;
   lyrics: string;
   scriptureReference: string | null;
@@ -17,7 +18,7 @@ export type Hymn = {
 
 type Row = Record<string, unknown>;
 
-const SELECT = `id, slug, number, title, author, lyrics, scripture_reference, copyright_note, status,
+const SELECT = `id, slug, number, title, author, language, lyrics, scripture_reference, copyright_note, status,
   hymn_categories ( name )`;
 
 function toHymn(row: Row): Hymn {
@@ -29,6 +30,7 @@ function toHymn(row: Row): Hymn {
     number: row.number === null || row.number === undefined ? null : Number(row.number),
     title: String(row.title),
     author: (row.author as string | null) ?? null,
+    language: String(row.language ?? "en"),
     categoryName: category?.name ?? null,
     lyrics: String(row.lyrics),
     scriptureReference: (row.scripture_reference as string | null) ?? null,
@@ -37,7 +39,7 @@ function toHymn(row: Row): Hymn {
   };
 }
 
-export async function listHymns(query?: string): Promise<Hymn[]> {
+export async function listHymns(query?: string, language?: "en" | "yo"): Promise<Hymn[]> {
   const supabase = await createClient();
   if (!supabase) return [];
 
@@ -49,9 +51,14 @@ export async function listHymns(query?: string): Promise<Hymn[]> {
     .order("title", { ascending: true })
     .limit(200);
 
+  if (language) request = request.eq("language", language);
+
   if (query?.trim()) {
     const term = query.trim().replace(/[%,]/g, " ").slice(0, 60);
-    request = request.or(`title.ilike.%${term}%,lyrics.ilike.%${term}%,author.ilike.%${term}%`);
+    const number = /^\d{1,3}$/.test(term) ? `,number.eq.${Number(term)}` : "";
+    request = request.or(
+      `title.ilike.%${term}%,lyrics.ilike.%${term}%,author.ilike.%${term}%${number}`,
+    );
   }
 
   const { data } = await request;

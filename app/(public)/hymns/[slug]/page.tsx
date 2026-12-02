@@ -19,6 +19,9 @@ export default async function HymnPage({ params }: { params: Params }) {
   const hymn = await getHymn(slug);
   if (!hymn) notFound();
 
+  const language = hymn.language === "yo" ? "Yoruba" : "English";
+  const meta = [hymn.author, hymn.categoryName, hymn.scriptureReference].filter(Boolean).join(" · ");
+
   return (
     <article className="space-y-5">
       <nav aria-label="Breadcrumb" className="text-sm text-text-2">
@@ -28,22 +31,14 @@ export default async function HymnPage({ params }: { params: Params }) {
       </nav>
 
       <header className="space-y-1">
-        {hymn.number ? (
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-text-2">
-            Hymn {hymn.number}
-          </p>
-        ) : null}
-        <h1 className="font-display text-3xl leading-tight tracking-tight text-text">{hymn.title}</h1>
-        <p className="text-sm text-text-2">
-          {hymn.author ?? "Author not listed"}
-          {hymn.categoryName ? ` · ${hymn.categoryName}` : ""}
+        <p className="text-xs font-medium uppercase tracking-[0.14em] text-text-2">
+          {hymn.number ? `Hymn ${hymn.number} · ${language}` : language}
         </p>
-        {hymn.scriptureReference ? (
-          <p className="text-sm text-royal">{hymn.scriptureReference}</p>
-        ) : null}
+        <h1 className="font-display text-2xl leading-tight tracking-tight text-text">{hymn.title}</h1>
+        {meta ? <p className="text-sm text-text-2">{meta}</p> : null}
       </header>
 
-      <div className="reading whitespace-pre-line">{hymn.lyrics}</div>
+      <div className="reading whitespace-pre-line text-pretty">{hymn.lyrics}</div>
 
       {hymn.copyrightNote ? (
         <p className="border-t border-border pt-4 text-xs leading-relaxed text-text-2">

@@ -124,9 +124,9 @@ export default async function HomePage() {
               <p className="mt-1 text-[0.7rem] font-medium text-white/70">{today.scriptureReference}</p>
             ) : null}
           </div>
-          <div className="hidden">
+          <div className="px-3.5 pb-2">
             {today.excerpt ? (
-              <p className="line-clamp-2 text-xs leading-relaxed text-text-2">{today.excerpt}</p>
+              <p className="line-clamp-1 text-[0.72rem] leading-snug text-text-2">{today.excerpt}</p>
             ) : null}
             <p className="mt-2 text-xs font-medium text-royal">Read now →</p>
           </div>
@@ -200,7 +200,7 @@ export default async function HomePage() {
               className="flex min-h-[3.75rem] flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-border bg-surface px-1 py-1.5 transition-colors hover:border-border-strong"
             >
               <Icon aria-hidden="true" className="size-4 text-text-2" />
-              <span className="text-[0.65rem] text-text-2">{item.label}</span>
+              <span className="text-[0.65rem] font-medium text-text">{item.label}</span>
             </Link>
           );
         })}

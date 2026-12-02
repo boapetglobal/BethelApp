@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BrushCleaning, HandHeart, Megaphone, Mic2, MonitorCog, Music4, ShieldCheck, Sparkles } from "lucide-react";
+import { BrushCleaning, Gift, HandHeart, Megaphone, Mic2, MonitorCog, Music4, ShieldCheck, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = { title: "Departments" };
 export const revalidate = 3600;
@@ -14,6 +14,7 @@ const DEPARTMENTS = [
   { name: "Youth", note: "Teens and young adults", icon: Mic2 },
   { name: "Technical", note: "Power, lighting and equipment", icon: MonitorCog },
   { name: "Cleaning", note: "Sanctuary and facility care", icon: BrushCleaning },
+  { name: "Welfare", note: "Care for members in need", icon: Gift },
   { name: "Evangelism", note: "Outreach and follow-up", icon: Megaphone },
 ] as const;
 

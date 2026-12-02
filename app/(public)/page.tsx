@@ -178,7 +178,7 @@ export default async function HomePage() {
             <Link
               key={action.href}
               href={action.href}
-              className="flex min-h-[4.25rem] flex-col items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-border bg-surface px-1 py-2 transition-colors hover:border-border-strong"
+              className="flex min-h-[3.25rem] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] border border-border bg-surface px-1 py-1.5 transition-colors hover:border-border-strong"
             >
               <Icon aria-hidden="true" className="size-4 text-royal" />
               <span className="text-[0.68rem] font-medium text-text">{action.label}</span>
@@ -194,7 +194,7 @@ export default async function HomePage() {
             <Link
               key={item.href}
               href={item.href}
-              className="flex min-h-[3.75rem] flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-border bg-surface px-1 py-1.5 transition-colors hover:border-border-strong"
+              className="flex min-h-[3rem] flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-border bg-surface px-1 py-1.5 transition-colors hover:border-border-strong"
             >
               <Icon aria-hidden="true" className="size-4 text-text-2" />
               <span className="text-[0.65rem] font-medium text-text">{item.label}</span>
@@ -210,7 +210,7 @@ export default async function HomePage() {
             <Link
               key={item.href}
               href={item.href}
-              className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-border bg-surface px-1 py-2 transition-colors hover:border-border-strong"
+              className="flex min-h-[3rem] flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-border bg-surface px-1 py-2 transition-colors hover:border-border-strong"
             >
               <Icon aria-hidden="true" className="size-4 text-royal" />
               <span className="text-center text-[0.62rem] font-medium leading-tight text-text">

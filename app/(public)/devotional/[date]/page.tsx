@@ -81,31 +81,31 @@ export default async function DevotionalPage({ params }: { params: Params }) {
 
   return (
     <article className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Link href="/devotional" className="text-xs font-medium text-royal hover:underline">
-          ← Archive
-        </Link>
-        {isToday ? <Badge tone="success">Today</Badge> : null}
-        {devotional.categoryName ? <Badge tone="neutral">{devotional.categoryName}</Badge> : null}
-        <span className="ml-auto">
-          <BookmarkButton
-            devotionalId={devotional.id}
-            initialBookmarked={bookmarked}
-            signedIn={Boolean(user)}
-          />
-        </span>
-      </div>
+      <div className="sticky top-14 z-20 -mx-5 border-b border-border bg-bg/95 px-5 py-2 backdrop-blur-md sm:-mx-8 sm:px-8">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/devotional" className="text-xs font-medium text-royal hover:underline">
+            ← Archive
+          </Link>
+          {isToday ? <Badge tone="success">Today</Badge> : null}
+          {devotional.categoryName ? <Badge tone="neutral">{devotional.categoryName}</Badge> : null}
+          <span className="ml-auto">
+            <BookmarkButton
+              devotionalId={devotional.id}
+              initialBookmarked={bookmarked}
+              signedIn={Boolean(user)}
+            />
+          </span>
+        </div>
 
-      <header className="space-y-1">
-        <h1 className="font-display text-xl leading-snug tracking-tight text-text">
+        <h1 className="mt-1 line-clamp-1 font-display text-lg leading-snug tracking-tight text-text">
           {devotional.title}
         </h1>
-        <p className="text-[0.7rem] leading-relaxed text-text-2">
+        <p className="text-[0.65rem] leading-relaxed text-text-2">
           {formatLongDate(date)}
           {devotional.scriptureReference ? ` · ${devotional.scriptureReference}` : ""}
           {devotional.authorName ? ` · ${devotional.authorName}` : ""}
         </p>
-      </header>
+      </div>
 
       {devotional.scriptureText ? (
         <blockquote className="rounded-[var(--radius-md)] border-l-[3px] border-gold bg-surface px-4 py-3">

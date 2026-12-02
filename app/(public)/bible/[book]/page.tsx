@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft, BookOpen } from "lucide-react";
 
 import { VersionSwitcher } from "@/components/bible/version-switcher";
 import { getBook, listVersions, pickVersion } from "@/lib/services/bible";
@@ -14,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { book } = await params;
   const found = await getBook(book);
-  return { title: found ? found.name : "Bible" };
+  return { title: found ? `${found.name} — chapters` : "Bible" };
 }
 
 export default async function BookPage({
@@ -35,39 +36,53 @@ export default async function BookPage({
   const chapters = Array.from({ length: found.chapterCount }, (_, index) => index + 1);
 
   return (
-    <div className="space-y-6">
-      <nav aria-label="Breadcrumb" className="text-sm text-text-2">
-        <Link href={`/bible?v=${version.code}`} className="font-medium text-royal hover:underline">
-          Bible
+    <div className="space-y-4">
+      <header className="flex items-center gap-3">
+        <Link
+          href={`/bible?v=${version.code}`}
+          aria-label="Back to the book list"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-text-2 hover:bg-surface-2"
+        >
+          <ArrowLeft aria-hidden="true" className="size-4" />
         </Link>
-        <span aria-hidden="true"> / </span>
-        <span className="text-text">{found.name}</span>
-      </nav>
-
-      <header className="space-y-3">
-        <h1 className="font-display text-3xl tracking-tight text-text">{found.name}</h1>
-        <p className="text-sm text-text-2">
-          {found.chapterCount} chapters in the {version.name}.
-        </p>
-        <VersionSwitcher
-          versions={versions}
-          currentCode={version.code}
-          path={`/bible/${found.osis.toLowerCase()}`}
-        />
+        <div className="min-w-0">
+          <h1 className="truncate font-display text-xl leading-tight text-text">{found.name}</h1>
+          <p className="text-xs text-text-2">Chapters</p>
+        </div>
       </header>
 
-      <ul className="grid grid-cols-5 gap-2 sm:grid-cols-8 lg:grid-cols-10">
+      <section className="flex items-center gap-3 rounded-[var(--radius-lg)] bg-navy px-4 py-3.5 text-white">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-white/10 text-gold">
+          <BookOpen aria-hidden="true" className="size-5" />
+        </span>
+        <div className="min-w-0">
+          <p className="truncate font-display text-2xl leading-tight">{found.name}</p>
+          <p className="text-xs text-white/70">Select a chapter to read</p>
+        </div>
+        <span className="ml-auto shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.14em] text-white/80">
+          {version.abbreviation}
+        </span>
+      </section>
+
+      <ul className="grid grid-cols-4 gap-2">
         {chapters.map((chapter) => (
           <li key={chapter}>
             <Link
               href={`/bible/${found.osis.toLowerCase()}/${chapter}?v=${version.code}`}
-              className="flex min-h-11 items-center justify-center rounded-[var(--radius-md)] border border-border bg-surface text-sm tabular-nums text-text transition-colors hover:border-border-strong hover:bg-surface-2"
+              className="flex min-h-[4.25rem] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] border border-border bg-surface transition-colors hover:border-border-strong hover:bg-surface-2"
             >
-              {chapter}
+              <span className="text-lg font-semibold tabular-nums text-text">{chapter}</span>
+              <span className="text-[0.6rem] uppercase tracking-[0.1em] text-text-2">Chapter</span>
             </Link>
           </li>
         ))}
       </ul>
+
+      <VersionSwitcher
+        versions={versions}
+        currentCode={version.code}
+        path={`/bible/${found.osis.toLowerCase()}`}
+      />
     </div>
   );
 }

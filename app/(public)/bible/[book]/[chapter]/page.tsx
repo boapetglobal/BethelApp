@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
+import { ChapterStrip } from "@/components/bible/chapter-strip";
 import { ReadingSurface } from "@/components/bible/reading-surface";
 import { VerseActions } from "@/components/bible/verse-actions";
 import { VersionSwitcher } from "@/components/bible/version-switcher";
@@ -88,6 +89,13 @@ export default async function ChapterPage({
         <span aria-hidden="true"> / </span>
         <span className="text-text">{number}</span>
       </nav>
+
+      <ChapterStrip
+        bookPath={`/bible/${found.osis.toLowerCase()}`}
+        chapterCount={found.chapterCount}
+        current={number}
+        versionCode={version.code}
+      />
 
       <header className="space-y-3">
         <h1 className="font-display text-3xl tracking-tight text-text">

@@ -156,8 +156,13 @@ export default async function ChapterPage({
         )}
       </nav>
 
-      <p className="text-xs leading-relaxed text-text-2">
-        {version.attributionHtml ?? `${version.name} — public domain.`}
+      <p className="text-xs">
+        <Link
+          href={`/bible/${found.osis.toLowerCase()}?v=${version.code}`}
+          className="text-text-2 underline underline-offset-2"
+        >
+          Source &amp; licence
+        </Link>
       </p>
     </article>
   );

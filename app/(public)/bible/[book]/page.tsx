@@ -82,6 +82,10 @@ export default async function BookPage({
         currentCode={version.code}
         path={`/bible/${found.osis.toLowerCase()}`}
       />
+
+      <p className="border-t border-border pt-3 text-xs leading-relaxed text-text-2">
+        {version.attributionHtml ?? `${version.name} — public domain.`}
+      </p>
     </div>
   );
 }

@@ -100,7 +100,7 @@ export default async function DevotionalPage({ params }: { params: Params }) {
         <h1 className="mt-1 line-clamp-1 font-display text-lg leading-snug tracking-tight text-text">
           {devotional.title}
         </h1>
-        <p className="text-[0.65rem] leading-relaxed text-text-2">
+        <p className="truncate whitespace-nowrap text-[0.65rem] leading-relaxed text-text-2">
           {devotional.authorName ? `By: ${devotional.authorName} · ` : ""}
           Date: {formatLongDate(date)}
           {devotional.scriptureReference ? ` · Text: ${devotional.scriptureReference}` : ""}

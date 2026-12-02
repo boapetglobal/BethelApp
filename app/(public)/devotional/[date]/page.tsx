@@ -108,33 +108,33 @@ export default async function DevotionalPage({ params }: { params: Params }) {
       </div>
 
       {devotional.scriptureText ? (
-        <blockquote className="rounded-[var(--radius-md)] border-l-[3px] border-gold bg-surface px-4 py-3">
+        <blockquote className="rounded-[var(--radius-md)] border border-gold/40 bg-surface px-4 py-3 text-center">
           <p className="font-serif text-[0.98rem] leading-relaxed text-text">
             {devotional.scriptureText}
           </p>
         </blockquote>
       ) : null}
 
-      <div className="measure-reading mx-auto">
+      <div className="measure-reading mx-auto text-center [&_ol]:text-left [&_ul]:text-left">
         <ContentRenderer document={devotional.contentJson} />
       </div>
 
       {devotional.reflection ? (
-        <section className="measure-reading mx-auto space-y-2">
+        <section className="measure-reading mx-auto space-y-2 text-center">
           <h2 className="font-display text-2xl text-text">Declaration</h2>
           <p className="text-[0.98rem] leading-relaxed text-text-2">{devotional.reflection}</p>
         </section>
       ) : null}
 
       {devotional.prayer ? (
-        <section className="measure-reading mx-auto space-y-2">
+        <section className="measure-reading mx-auto space-y-2 text-center">
           <h2 className="font-display text-2xl text-text">Prayer</h2>
           <p className="text-[0.98rem] leading-relaxed text-text-2">{devotional.prayer}</p>
         </section>
       ) : null}
 
       {devotional.application ? (
-        <section className="measure-reading mx-auto space-y-2">
+        <section className="measure-reading mx-auto space-y-2 text-center">
           <h2 className="font-display text-2xl text-text">Apply it</h2>
           <p className="text-[0.98rem] leading-relaxed text-text-2">{devotional.application}</p>
         </section>

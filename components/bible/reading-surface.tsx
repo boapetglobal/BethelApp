@@ -100,7 +100,11 @@ export function ReadingSurface({
         ) : null}
       </div>
 
-      <div ref={surface} className="reading measure-reading mx-auto" style={{ ["--font-scale" as string]: String(scale) }}>
+      <div
+        ref={surface}
+        className="reading measure-reading mx-auto text-center"
+        style={{ ["--font-scale" as string]: String(scale) }}
+      >
         {children}
       </div>
     </>

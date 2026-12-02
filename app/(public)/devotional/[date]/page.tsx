@@ -115,26 +115,26 @@ export default async function DevotionalPage({ params }: { params: Params }) {
         </blockquote>
       ) : null}
 
-      <div className="measure-reading">
+      <div className="measure-reading mx-auto">
         <ContentRenderer document={devotional.contentJson} />
       </div>
 
       {devotional.reflection ? (
-        <section className="measure-reading space-y-2">
+        <section className="measure-reading mx-auto space-y-2">
           <h2 className="font-display text-2xl text-text">Declaration</h2>
           <p className="text-[0.98rem] leading-relaxed text-text-2">{devotional.reflection}</p>
         </section>
       ) : null}
 
       {devotional.prayer ? (
-        <section className="measure-reading space-y-2">
+        <section className="measure-reading mx-auto space-y-2">
           <h2 className="font-display text-2xl text-text">Prayer</h2>
           <p className="text-[0.98rem] leading-relaxed text-text-2">{devotional.prayer}</p>
         </section>
       ) : null}
 
       {devotional.application ? (
-        <section className="measure-reading space-y-2">
+        <section className="measure-reading mx-auto space-y-2">
           <h2 className="font-display text-2xl text-text">Apply it</h2>
           <p className="text-[0.98rem] leading-relaxed text-text-2">{devotional.application}</p>
         </section>

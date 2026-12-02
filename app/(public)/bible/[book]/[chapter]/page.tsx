@@ -104,7 +104,7 @@ export default async function ChapterPage({
         <VersionSwitcher versions={versions} currentCode={version.code} path={path} />
       </header>
 
-      <ReadingSurface copyText={copyText} canCopy={version.allowCopy}>
+      <ReadingSurface copyText={copyText} canCopy={version.allowCopy} label={`${found.name} ${number}`}>
         <div className="space-y-3">
           {data.verses.map((verse) => (
             <VerseActions

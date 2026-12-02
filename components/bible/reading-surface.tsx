@@ -13,10 +13,12 @@ export function ReadingSurface({
   children,
   copyText,
   canCopy,
+  label,
 }: {
   children: ReactNode;
   copyText: string;
   canCopy: boolean;
+  label?: string;
 }) {
   const [scale, setScale] = useState(1);
   const [copied, setCopied] = useState(false);
@@ -53,7 +55,10 @@ export function ReadingSurface({
 
   return (
     <>
-      <div className="mb-2 flex items-center justify-end gap-1.5">
+      <div className="sticky top-[6.75rem] z-10 -mx-5 mb-2 flex items-center gap-1.5 bg-bg/95 px-5 py-1.5 backdrop-blur-md sm:-mx-8 sm:px-8">
+        {label ? (
+          <span className="mr-auto truncate text-xs font-medium text-text">{label}</span>
+        ) : null}
         <div className="flex items-center overflow-hidden rounded-full border border-border-strong">
           <button
             type="button"

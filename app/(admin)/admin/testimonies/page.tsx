@@ -35,7 +35,7 @@ export default async function AdminTestimoniesPage({
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="font-display text-3xl tracking-tight text-text">Testimonies</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Testimonies</h1>
         <p className="mt-1 text-sm text-text-2">
           Nothing is public until you publish it. Consent is recorded against each submission.
         </p>

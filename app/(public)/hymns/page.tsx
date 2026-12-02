@@ -20,7 +20,7 @@ export default async function HymnsPage({
   return (
     <div className="space-y-5">
       <header className="space-y-3">
-        <h1 className="font-display text-3xl tracking-tight text-text">Hymns</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Hymns</h1>
         <p className="text-sm text-text-2">Lyrics for worship, including Yoruba hymns.</p>
 
         <form action="/hymns" method="get" role="search" className="flex gap-2">

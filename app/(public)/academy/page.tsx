@@ -9,7 +9,7 @@ export default function AcademyPage() {
   return (
     <div className="space-y-4">
       <header>
-        <h1 className="font-display text-3xl tracking-tight text-text">Academy</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Academy</h1>
         <p className="mt-1 text-sm text-text-2">
           Structured teaching for new believers, growing disciples and leaders.
         </p>

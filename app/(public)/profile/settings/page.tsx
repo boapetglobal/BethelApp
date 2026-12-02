@@ -29,7 +29,7 @@ export default async function SettingsPage() {
       </nav>
 
       <header>
-        <h1 className="font-display text-3xl tracking-tight text-text">Account settings</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Account settings</h1>
         <p className="mt-1 text-sm text-text-2">
           Your email address is used for sign-in and cannot be changed here.
         </p>

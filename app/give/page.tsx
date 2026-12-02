@@ -34,7 +34,7 @@ export default async function GivePage({
         ? Back to BETHEL
       </Link>
       <header>
-        <h1 className="font-display text-3xl tracking-tight text-text">Give</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Give</h1>
         <p className="mt-1 text-sm leading-relaxed text-text-2">
           Supporting the ministry keeps everything here free — devotional, Bible, sermons and
           courses. Nothing is locked behind a payment.

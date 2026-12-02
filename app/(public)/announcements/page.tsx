@@ -15,7 +15,7 @@ export default async function AnnouncementsPage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="font-display text-3xl tracking-tight text-text">Announcements</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Announcements</h1>
         <p className="mt-1 text-sm text-text-2">What the church needs you to know this week.</p>
       </header>
 

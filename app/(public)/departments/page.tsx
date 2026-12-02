@@ -22,7 +22,7 @@ export default function DepartmentsPage() {
   return (
     <div className="space-y-4">
       <header>
-        <h1 className="font-display text-3xl tracking-tight text-text">Departments</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Departments</h1>
         <p className="mt-1 text-sm text-text-2">
           The teams that serve the house. To join one, speak with the department lead after service.
         </p>

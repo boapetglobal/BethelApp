@@ -9,7 +9,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-display text-3xl tracking-tight text-text">Set a new password</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Set a new password</h1>
         <p className="mt-1.5 text-sm text-text-2">
           Choose something you have not used before. You will be signed out of other sessions.
         </p>

@@ -14,7 +14,7 @@ export default function OfflinePage() {
         <CloudOff aria-hidden="true" className="size-5" />
       </div>
       <div>
-        <h1 className="font-display text-3xl tracking-tight text-text">You are offline</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">You are offline</h1>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-text-2">
           That page needs a connection. Anything you have already read today is still
           available from the home screen.

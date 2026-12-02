@@ -68,7 +68,7 @@ export default async function AdminPrayerRequestPage({
           {request.isAnonymous ? <Badge tone="phase">Anonymous</Badge> : null}
           {request.wantsFollowUp ? <Badge tone="royal">Wants follow-up</Badge> : null}
         </div>
-        <h1 className="font-display text-3xl tracking-tight text-text">{request.title}</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">{request.title}</h1>
         <p className="text-sm text-text-2">
           {formatLongDate(request.createdAt)}
           {request.categoryName ? ` · ${request.categoryName}` : ""}

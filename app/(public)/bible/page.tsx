@@ -35,14 +35,36 @@ export default async function BiblePage({
   return (
     <div className="space-y-6">
       <header className="space-y-3">
-        <h1 className="font-display text-3xl tracking-tight text-text">Bible</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Bible</h1>
         <VersionSwitcher versions={versions} currentCode={version.code} path="/bible" />
-        <Link
-          href={`/bible/search?v=${version.code}`}
-          className="inline-flex min-h-9 items-center rounded-full border border-border-strong px-3 text-sm text-text-2 hover:text-text"
+
+        <form
+          action="/bible/search"
+          method="get"
+          className="rounded-[var(--radius-xl)] bg-navy px-4 py-5 text-center"
         >
-          Search scripture
-        </Link>
+          <h2 className="font-display text-xl leading-tight text-white">What&apos;s on your heart?</h2>
+          <div className="mt-3 flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5">
+            <label htmlFor="bible-search" className="sr-only">
+              Search the Bible
+            </label>
+            <input
+              id="bible-search"
+              name="q"
+              type="search"
+              placeholder="Ask the Bible…"
+              className="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-white placeholder:text-white/60 focus:outline-none"
+            />
+            <input type="hidden" name="v" value={version.code} />
+            <button
+              type="submit"
+              aria-label="Search"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gold text-lg font-semibold leading-none text-navy"
+            >
+              →
+            </button>
+          </div>
+        </form>
       </header>
 
       {[

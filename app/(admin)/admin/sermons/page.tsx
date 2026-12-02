@@ -50,7 +50,7 @@ export default async function AdminSermonsPage({
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="font-display text-3xl tracking-tight text-text">Sermons</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Sermons</h1>
         <p className="mt-1 text-sm text-text-2">
           Add the audio link, save as a draft, then publish. Only published sermons appear in the
           app.

@@ -21,7 +21,7 @@ export default async function CoursesPage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="font-display text-3xl tracking-tight text-text">Discipleship</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Discipleship</h1>
         <p className="mt-1 text-sm text-text-2">
           Short courses for new believers and growing disciples.
         </p>

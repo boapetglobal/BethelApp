@@ -38,7 +38,7 @@ export default async function AdminOverviewPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl tracking-tight text-text">Dashboard</h1>
+          <h1 className="font-display text-2xl tracking-tight text-text">Dashboard</h1>
           <p className="mt-1 text-sm text-text-2">
             Real data only. Empty modules say so.
           </p>

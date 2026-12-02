@@ -14,7 +14,7 @@ export default function VerifyPage() {
       </div>
 
       <header>
-        <h1 className="font-display text-3xl tracking-tight text-text">Check your email</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Check your email</h1>
         <p className="mt-1.5 text-sm text-text-2">
           We sent you a verification link. Open it on this device to finish setting up your
           account.

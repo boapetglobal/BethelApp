@@ -98,7 +98,7 @@ export default async function ChapterPage({
       />
 
       <header className="space-y-3">
-        <h1 className="font-display text-3xl tracking-tight text-text">
+        <h1 className="font-display text-2xl tracking-tight text-text">
           {found.name} {number}
         </h1>
         <VersionSwitcher versions={versions} currentCode={version.code} path={path} />

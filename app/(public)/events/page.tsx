@@ -23,7 +23,7 @@ export default async function EventsPage({
   return (
     <div className="space-y-5">
       <header className="space-y-2">
-        <h1 className="font-display text-3xl tracking-tight text-text">Events</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Events</h1>
         <p className="text-sm text-text-2">Services, programmes and special meetings.</p>
 
         <div className="flex gap-2">

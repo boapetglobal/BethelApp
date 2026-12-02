@@ -44,7 +44,7 @@ export default async function AdminAnnouncementsPage({
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="font-display text-3xl tracking-tight text-text">Announcements</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Announcements</h1>
         <p className="mt-1 text-sm text-text-2">
           Published notices appear on the public page and as a banner on Home.
         </p>

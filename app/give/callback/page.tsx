@@ -50,7 +50,7 @@ export default async function GiveCallbackPage({
 
   return (
     <div className="mx-auto max-w-md space-y-4 py-10 text-center">
-      <h1 className="font-display text-3xl tracking-tight text-text">
+      <h1 className="font-display text-2xl tracking-tight text-text">
         {verified ? "Thank you" : "We could not confirm that payment"}
       </h1>
 

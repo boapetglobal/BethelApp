@@ -43,7 +43,7 @@ export default async function AdminCoursesPage({
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="font-display text-3xl tracking-tight text-text">Courses</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Courses</h1>
         <p className="mt-1 text-sm text-text-2">
           Create the course, then add lessons. Only published courses appear in the app.
         </p>

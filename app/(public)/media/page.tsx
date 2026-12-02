@@ -45,7 +45,7 @@ export default async function MediaPage({
   return (
     <div className="space-y-5">
       <header className="space-y-3">
-        <h1 className="font-display text-3xl tracking-tight text-text">Media</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Media</h1>
         <p className="text-sm text-text-2">Sermons and teachings from the ministry.</p>
 
         <form action="/media" method="get" role="search" className="flex gap-2">

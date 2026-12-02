@@ -37,7 +37,7 @@ export default async function ArchivePage({
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-display text-3xl tracking-tight text-text">Devotional archive</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Devotional archive</h1>
         <p className="mt-1 text-sm text-text-2">
           Every published devotional, newest first. Dates are the church calendar, not your device
           clock.

@@ -30,8 +30,6 @@ import { CHURCH_TIMEZONE, churchHour, churchToday, greetingForHour } from "@/lib
 export const dynamic = "force-dynamic";
 
 const QUICK_ACTIONS = [
-  { href: "/bible", label: "Bible", icon: BookOpen },
-  { href: "/prayer", label: "Prayer", icon: HeartHandshake },
   { href: "/media", label: "Sermons", icon: Headphones },
   { href: "/events", label: "Events", icon: CalendarDays },
 ] as const;
@@ -40,7 +38,6 @@ const EXPLORE = [
   { href: "/hymns", label: "Hymns", icon: Music4 },
   { href: "/academy", label: "Academy", icon: GraduationCap },
   { href: "/departments", label: "Departments", icon: Users },
-  { href: "/bible/search", label: "Search", icon: Search },
 ] as const;
 
 const CHURCH_LIFE = [
@@ -174,7 +171,7 @@ export default async function HomePage() {
       ) : null}
 
       {/* Four compact targets — thumb-reachable, one row. */}
-      <section aria-label="Quick actions" className="grid grid-cols-4 gap-2">
+      <section aria-label="Quick actions" className="grid grid-cols-2 gap-2">
         {QUICK_ACTIONS.map((action) => {
           const Icon = action.icon;
           return (
@@ -190,7 +187,7 @@ export default async function HomePage() {
         })}
       </section>
 
-      <section aria-label="Explore" className="grid grid-cols-4 gap-2">
+      <section aria-label="Explore" className="grid grid-cols-3 gap-2">
         {EXPLORE.map((item) => {
           const Icon = item.icon;
           return (

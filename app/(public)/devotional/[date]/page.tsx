@@ -56,7 +56,7 @@ export default async function DevotionalPage({ params }: { params: Params }) {
   if (!result.data) {
     return (
       <div className="space-y-4">
-        <h1 className="font-display text-3xl tracking-tight text-text">No devotional for this date</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">No devotional for this date</h1>
         <p className="text-sm text-text-2">
           Nothing has been published for {formatLongDate(date)}. The archive lists everything that
           has.

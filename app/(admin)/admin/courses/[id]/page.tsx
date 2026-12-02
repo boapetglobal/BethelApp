@@ -70,7 +70,7 @@ export default async function AdminCourseLessonsPage({
           <Badge tone={course.status === "published" ? "success" : "phase"}>{course.status}</Badge>
           <span className="text-xs text-text-2">{course.level}</span>
         </div>
-        <h1 className="font-display text-3xl tracking-tight text-text">{course.title}</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">{course.title}</h1>
         <p className="text-sm text-text-2">{list.length} lessons</p>
       </header>
 

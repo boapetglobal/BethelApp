@@ -43,7 +43,7 @@ export default async function PrayerPage() {
   return (
     <div className="space-y-7">
       <header>
-        <h1 className="font-display text-3xl tracking-tight text-text">Prayer</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Prayer</h1>
         <p className="mt-1 text-sm text-text-2">
           A private journal, and a confidential way to ask the church to pray with you.
         </p>

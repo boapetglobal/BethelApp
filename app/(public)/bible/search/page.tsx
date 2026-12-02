@@ -38,7 +38,7 @@ export default async function BibleSearchPage({
           <span aria-hidden="true"> / </span>
           <span className="text-text">Search</span>
         </nav>
-        <h1 className="font-display text-3xl tracking-tight text-text">Search {version.abbreviation}</h1>
+        <h1 className="font-display text-2xl tracking-tight text-text">Search {version.abbreviation}</h1>
       </header>
 
       <form action="/bible/search" method="get" role="search" className="flex gap-2">

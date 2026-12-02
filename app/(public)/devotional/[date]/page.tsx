@@ -80,41 +80,36 @@ export default async function DevotionalPage({ params }: { params: Params }) {
   const isToday = date === churchToday();
 
   return (
-    <article className="space-y-6">
+    <article className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Link href="/devotional" className="text-sm font-medium text-royal hover:underline">
+        <Link href="/devotional" className="text-xs font-medium text-royal hover:underline">
           ← Archive
         </Link>
         {isToday ? <Badge tone="success">Today</Badge> : null}
         {devotional.categoryName ? <Badge tone="neutral">{devotional.categoryName}</Badge> : null}
-      </div>
-
-      <header className="space-y-3">
-        <p className="text-xs font-medium uppercase tracking-[0.16em] text-text-2">
-          {formatLongDate(date)}
-        </p>
-        <h1 className="font-display text-3xl leading-tight tracking-tight text-text sm:text-4xl">
-          {devotional.title}
-        </h1>
-        {devotional.scriptureReference ? (
-          <p className="text-sm font-medium text-royal">{devotional.scriptureReference}</p>
-        ) : null}
-        {devotional.authorName ? (
-          <p className="text-sm text-text-2">By {devotional.authorName}</p>
-        ) : null}
-
-        <div className="flex items-center gap-2">
+        <span className="ml-auto">
           <BookmarkButton
             devotionalId={devotional.id}
             initialBookmarked={bookmarked}
             signedIn={Boolean(user)}
           />
-        </div>
+        </span>
+      </div>
+
+      <header className="space-y-1">
+        <h1 className="font-display text-xl leading-snug tracking-tight text-text">
+          {devotional.title}
+        </h1>
+        <p className="text-[0.7rem] leading-relaxed text-text-2">
+          {formatLongDate(date)}
+          {devotional.scriptureReference ? ` · ${devotional.scriptureReference}` : ""}
+          {devotional.authorName ? ` · ${devotional.authorName}` : ""}
+        </p>
       </header>
 
       {devotional.scriptureText ? (
-        <blockquote className="rounded-[var(--radius-lg)] border-l-4 border-gold bg-surface px-5 py-4">
-          <p className="font-serif text-[1.02rem] leading-relaxed text-text">
+        <blockquote className="rounded-[var(--radius-md)] border-l-[3px] border-gold bg-surface px-4 py-3">
+          <p className="font-serif text-[0.98rem] leading-relaxed text-text">
             {devotional.scriptureText}
           </p>
         </blockquote>

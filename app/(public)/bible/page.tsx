@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BookOpen } from "lucide-react";
 
 import { VersionSwitcher } from "@/components/bible/version-switcher";
 import { Notice } from "@/components/ui/notice";
@@ -65,6 +66,17 @@ export default async function BiblePage({
             </button>
           </div>
         </form>
+
+        <Link
+          href="/reading-plans"
+          className="flex items-center justify-between gap-2 rounded-[var(--radius-lg)] border border-border bg-surface px-3.5 py-2.5 text-sm text-text transition-colors hover:border-border-strong hover:bg-surface-2"
+        >
+          <span className="flex items-center gap-2">
+            <BookOpen aria-hidden="true" className="size-4 text-royal" />
+            Reading plans
+          </span>
+          <span className="text-xs text-text-2">Guided journeys →</span>
+        </Link>
       </header>
 
       {[

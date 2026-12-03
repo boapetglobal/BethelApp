@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookMarked, ChevronRight, LogOut, Settings, ShieldCheck, UsersRound } from "lucide-react";
+import { BookMarked, BookOpen, ChevronRight, LogOut, Settings, ShieldCheck, UsersRound } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Notice } from "@/components/ui/notice";
@@ -25,6 +25,12 @@ const ROWS = [
     description: "Saved devotionals",
     icon: BookMarked,
     href: "/profile/bookmarks",
+  },
+  {
+    label: "Reading plans",
+    description: "Guided journeys and your progress",
+    icon: BookOpen,
+    href: "/reading-plans",
   },
   {
     label: "Account settings",

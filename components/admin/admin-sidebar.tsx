@@ -30,10 +30,6 @@ type Item = {
 
 const GROUPS: Array<{ title: string; items: Item[] }> = [
   {
-    title: "Overview",
-    items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard, needs: [] }],
-  },
-  {
     title: "Content",
     items: [
       { href: "/admin/devotionals", label: "Devotionals", icon: FileText, needs: ["devotional:read"] },
@@ -118,9 +114,7 @@ export function AdminSidebar({ permissions }: { permissions: readonly Permission
       group.items.some(
         (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
       ),
-    )?.title ??
-    groups[0]?.title ??
-    null;
+    )?.title ?? null;
 
   const [openGroup, setOpenGroup] = useState<string | null>(activeGroup);
 
@@ -131,13 +125,29 @@ export function AdminSidebar({ permissions }: { permissions: readonly Permission
 
   return (
     <aside className="flex w-full flex-col border-b border-border bg-surface lg:h-dvh lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r">
-      <div className="px-4 py-4">
+      <div className="border-b border-border px-4 py-4">
         <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-text-2">
           BETHEL Admin
         </p>
       </div>
 
-      <nav aria-label="Administration" className="flex-1 overflow-y-auto px-2 pb-4">
+      <div className="sticky top-0 z-10 border-b border-border bg-surface px-2 py-2">
+        <Link
+          href="/admin"
+          aria-current={pathname === "/admin" ? "page" : undefined}
+          className={cn(
+            "flex min-h-9 items-center gap-2.5 rounded-[var(--radius-sm)] px-2 text-sm",
+            pathname === "/admin"
+              ? "bg-[color-mix(in_srgb,var(--royal)_10%,transparent)] font-medium text-royal-ink"
+              : "text-text-2 hover:bg-surface-2 hover:text-text",
+          )}
+        >
+          <LayoutDashboard aria-hidden={true} className="size-4" />
+          Dashboard
+        </Link>
+      </div>
+
+      <nav aria-label="Administration" className="flex-1 overflow-y-auto px-2 pb-4 pt-2">
         {groups.map((group) => {
           const open = openGroup === group.title;
           const id = groupId(group.title);

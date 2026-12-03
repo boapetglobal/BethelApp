@@ -7,6 +7,7 @@ import { Notice } from "@/components/ui/notice";
 import { signOut } from "@/app/(auth)/actions";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isSupabaseConfigured } from "@/lib/env";
+import { getChurchProfile } from "@/lib/services/settings";
 import { initials } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -40,7 +41,7 @@ const ROWS = [
 ] as const;
 
 export default async function ProfilePage() {
-  const user = await getCurrentUser();
+  const [user, profile] = await Promise.all([getCurrentUser(), getChurchProfile()]);
   const configured = isSupabaseConfigured();
 
   return (
@@ -133,6 +134,18 @@ export default async function ProfilePage() {
       <p className="px-1 text-xs leading-relaxed text-text-2">
         Your prayer journal and Bible notes are private to you. No administrator can read them.
       </p>
+
+      {profile.supportEmail ? (
+        <p className="px-1 text-xs text-text-2">
+          Need help?{" "}
+          <a
+            href={`mailto:${profile.supportEmail}`}
+            className="font-medium text-royal hover:underline"
+          >
+            {profile.supportEmail}
+          </a>
+        </p>
+      ) : null}
     </div>
   );
 }

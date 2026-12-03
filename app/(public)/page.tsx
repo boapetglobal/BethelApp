@@ -18,10 +18,11 @@ import { Crest } from "@/components/bethel/logo";
 import { Badge } from "@/components/ui/badge";
 import { Notice } from "@/components/ui/notice";
 import { getCurrentUser } from "@/lib/auth/session";
-import { CHURCH, isSupabaseConfigured } from "@/lib/env";
+import { isSupabaseConfigured } from "@/lib/env";
 import { listActiveAnnouncements } from "@/lib/services/announcements";
 import { getPublishedByDate } from "@/lib/services/devotionals";
 import { getContinueListening } from "@/lib/services/sermons";
+import { getChurchProfile, getHomeSections } from "@/lib/services/settings";
 import { SOCIAL } from "@/lib/social";
 import { latestVideos } from "@/lib/youtube";
 import { YouTubePlayer } from "@/components/youtube/youtube-player";
@@ -51,11 +52,13 @@ export default async function HomePage() {
   const configured = isSupabaseConfigured();
   const hour = churchHour(CHURCH_TIMEZONE);
   const firstName = user?.displayName.trim().split(/\s+/)[0] ?? "";
-  const [devotional, announcements, resume, videos] = await Promise.all([
+  const [devotional, announcements, resume, videos, profile, sections] = await Promise.all([
     configured ? getPublishedByDate(churchToday()) : Promise.resolve(null),
     configured ? listActiveAnnouncements(1) : Promise.resolve([]),
     user ? getContinueListening(user.id) : Promise.resolve(null),
     latestVideos(2),
+    getChurchProfile(),
+    getHomeSections(),
   ]);
 
   const needsSchema =
@@ -81,14 +84,15 @@ export default async function HomePage() {
         </Notice>
       ) : null}
 
-      <section className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-border bg-surface px-3.5 py-2.5">
+      {sections.greeting ? (
+        <section className="flex items-center gap-3 rounded-[var(--radius-lg)] border border-border bg-surface px-3.5 py-2.5">
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-[0.95rem] leading-tight text-text">
             {greetingForHour(hour)}
             {firstName ? `, ${firstName}` : ""}
           </p>
           <p className="mt-0.5 truncate text-[0.6rem] uppercase tracking-[0.16em] text-text-2">
-            {CHURCH.motto}
+            {profile.motto}
           </p>
         </div>
         {user?.avatarUrl ? (
@@ -101,10 +105,12 @@ export default async function HomePage() {
         ) : (
           <Crest size={46} />
         )}
-      </section>
+        </section>
+      ) : null}
 
       {/* Today's devotional — compact card, the app's daily reason to open. */}
-      {today ? (
+      {sections.devotional ? (
+        today ? (
         <Link
           href={`/devotional/${today.devotionalDate}`}
           className="block overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface"
@@ -138,9 +144,10 @@ export default async function HomePage() {
             <span className="font-medium text-text">No devotional today</span> — browse the archive
           </span>
         </Link>
-      )}
+        )
+      ) : null}
 
-      {announcement ? (
+      {sections.announcement && announcement ? (
         <Link
           href="/announcements"
           className="flex items-center gap-2.5 rounded-[var(--radius-lg)] border border-[color-mix(in_srgb,var(--warning)_45%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] px-3.5 py-2.5"
@@ -153,7 +160,7 @@ export default async function HomePage() {
         </Link>
       ) : null}
 
-      {resume ? (
+      {sections.continue && resume ? (
         <Link
           href={`/media/${resume.slug}?t=${resume.position}`}
           className="flex items-center gap-2.5 rounded-[var(--radius-lg)] border border-border bg-surface px-3 py-2.5"
@@ -171,7 +178,8 @@ export default async function HomePage() {
       ) : null}
 
       {/* Four compact targets — thumb-reachable, one row. */}
-      <section aria-label="Quick actions" className="grid grid-cols-2 gap-2">
+      {sections.quick_actions ? (
+        <section aria-label="Quick actions" className="grid grid-cols-2 gap-2">
         {QUICK_ACTIONS.map((action) => {
           const Icon = action.icon;
           return (
@@ -186,8 +194,10 @@ export default async function HomePage() {
           );
         })}
       </section>
+      ) : null}
 
-      <section aria-label="Explore" className="grid grid-cols-3 gap-2">
+      {sections.explore ? (
+        <section aria-label="Explore" className="grid grid-cols-3 gap-2">
         {EXPLORE.map((item) => {
           const Icon = item.icon;
           return (
@@ -202,8 +212,10 @@ export default async function HomePage() {
           );
         })}
       </section>
+      ) : null}
 
-      <section aria-label="Church life" className="grid grid-cols-3 gap-2">
+      {sections.church_life ? (
+        <section aria-label="Church life" className="grid grid-cols-3 gap-2">
         {CHURCH_LIFE.map((item) => {
           const Icon = item.icon;
           return (
@@ -220,8 +232,9 @@ export default async function HomePage() {
           );
         })}
       </section>
+      ) : null}
 
-      {videos.length > 0 ? (
+      {sections.watch && videos.length > 0 ? (
         <section aria-labelledby="yt-heading" className="space-y-2">
           <h2 id="yt-heading" className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-text-2">
             Watch
@@ -231,8 +244,8 @@ export default async function HomePage() {
       ) : null}
 
       <footer className="pb-1 pt-1 text-center">
-        <p className="text-[0.6rem] uppercase tracking-[0.2em] text-gold">{CHURCH.identity}</p>
-        <p className="mt-0.5 text-[0.7rem] text-text-2">{CHURCH.motto}</p>
+        <p className="text-[0.6rem] uppercase tracking-[0.2em] text-gold">{profile.identity}</p>
+        <p className="mt-0.5 text-[0.7rem] text-text-2">{profile.motto}</p>
       </footer>
     </div>
   );

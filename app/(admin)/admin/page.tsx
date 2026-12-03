@@ -73,13 +73,13 @@ export default async function AdminOverviewPage() {
 
   const overview = await getAdminOverview();
 
-  const stats = [
+  const statCandidates: Array<Stat | null> = [
     access.permissions.has("member:read")
       ? {
           label: "Registered members",
           value: overview.members,
           icon: Users,
-          href: null,
+          href: "/admin/members",
         }
       : null,
     access.permissions.has("devotional:read")
@@ -106,9 +106,10 @@ export default async function AdminOverviewPage() {
           href: "/admin/events",
         }
       : null,
-  ].filter((stat): stat is Stat => stat !== null);
+  ];
+  const stats = statCandidates.filter((stat): stat is Stat => stat !== null);
 
-  const queues = [
+  const queueCandidates: Array<Queue | null> = [
     access.permissions.has("department:approve")
       ? {
           label: "Department requests",
@@ -128,6 +129,13 @@ export default async function AdminOverviewPage() {
           label: "Devotional drafts",
           value: overview.draftDevotionals,
           href: "/admin/devotionals",
+        }
+      : null,
+    access.permissions.has("bible_plan:update")
+      ? {
+          label: "Reading plan drafts",
+          value: overview.draftReadingPlans,
+          href: "/admin/reading-plans",
         }
       : null,
     access.permissions.has("testimony:review")
@@ -151,8 +159,10 @@ export default async function AdminOverviewPage() {
           href: "/admin/events",
         }
       : null,
-  ]
-    .filter((queue): queue is Queue => queue !== null && (queue.value ?? 0) > 0);
+  ];
+  const queues = queueCandidates.filter(
+    (queue): queue is Queue => queue !== null && (queue.value ?? 0) > 0,
+  );
 
   const attentionTotal = queues.reduce((total, queue) => total + (queue.value ?? 0), 0);
   const canReadAudit = access.permissions.has("audit:read");

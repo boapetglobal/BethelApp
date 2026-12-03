@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BookOpen,
   CalendarDays,
   FileText,
   GraduationCap,
@@ -10,6 +11,8 @@ import {
   LayoutDashboard,
   Megaphone,
   Music4,
+  ShieldCheck,
+  Users,
   UsersRound,
 } from "lucide-react";
 
@@ -28,7 +31,10 @@ const GROUPS: Array<{ title: string; items: Item[] }> = [
   },
   {
     title: "Content",
-    items: [{ href: "/admin/devotionals", label: "Devotionals", icon: FileText }],
+    items: [
+      { href: "/admin/devotionals", label: "Devotionals", icon: FileText },
+      { href: "/admin/reading-plans", label: "Reading Plans", icon: BookOpen },
+    ],
   },
   {
     title: "Media",
@@ -49,9 +55,14 @@ const GROUPS: Array<{ title: string; items: Item[] }> = [
   {
     title: "People & Care",
     items: [
+      { href: "/admin/members", label: "Members", icon: Users },
       { href: "/admin/prayer-requests", label: "Prayer Requests", icon: Heart },
       { href: "/admin/testimonies", label: "Testimonies", icon: Megaphone },
     ],
+  },
+  {
+    title: "System",
+    items: [{ href: "/admin/settings", label: "Settings", icon: ShieldCheck }],
   },
 ];
 

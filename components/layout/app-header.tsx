@@ -4,11 +4,11 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { BrandLockup } from "@/components/bethel/logo";
 import { BackButton } from "@/components/layout/back-button";
 import { ThemeToggleServer } from "@/components/bethel/theme-toggle-server";
-import { CHURCH } from "@/lib/env";
+import { getChurchProfile } from "@/lib/services/settings";
 import { initials } from "@/lib/utils";
 
 export async function AppHeader() {
-  const user = await getCurrentUser();
+  const [user, profile] = await Promise.all([getCurrentUser(), getChurchProfile()]);
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur-md">
@@ -16,7 +16,7 @@ export async function AppHeader() {
         <div className="flex min-w-0 items-center gap-2">
           <BackButton />
           <div className="lg:hidden">
-            <BrandLockup size="sm" subtitle={CHURCH.identity} />
+            <BrandLockup size="sm" subtitle={profile.identity} />
           </div>
         </div>
 

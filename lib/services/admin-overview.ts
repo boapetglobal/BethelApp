@@ -19,6 +19,7 @@ export type AdminOverview = {
   testimoniesPending: number | null;
   prayerOpen: number | null;
   departmentRequests: number | null;
+  draftReadingPlans: number | null;
   draftEvents: number | null;
   activity: AdminActivity[];
 };
@@ -33,6 +34,7 @@ const EMPTY: AdminOverview = {
   testimoniesPending: null,
   prayerOpen: null,
   departmentRequests: null,
+  draftReadingPlans: null,
   draftEvents: null,
   activity: [],
 };
@@ -59,6 +61,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     testimoniesPending,
     prayerOpen,
     departmentRequests,
+    draftReadingPlans,
     draftEvents,
     activity,
   ] = await Promise.all([
@@ -91,6 +94,10 @@ export async function getAdminOverview(): Promise<AdminOverview> {
       .from("department_members")
       .select("*", { count: "exact", head: true })
       .eq("status", "pending"),
+    supabase
+      .from("reading_plans")
+      .select("*", { count: "exact", head: true })
+      .eq("status", "draft"),
     supabase.from("events").select("*", { count: "exact", head: true }).eq("status", "draft"),
     supabase
       .from("audit_logs")
@@ -109,6 +116,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     testimoniesPending: toCount(testimoniesPending),
     prayerOpen: toCount(prayerOpen),
     departmentRequests: toCount(departmentRequests),
+    draftReadingPlans: toCount(draftReadingPlans),
     draftEvents: toCount(draftEvents),
     activity: activity.error
       ? []

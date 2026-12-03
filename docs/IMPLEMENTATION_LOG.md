@@ -313,6 +313,20 @@ Fix: reference the argument positionally (`$1`), which cannot collide with a col
 
 ---
 
+## 2026-12-03 - Admin modules: Members, Settings, Reading Plans
+
+**Members (`/admin/members`):** Real directory with search and pagination, built on `admin_member_directory()`/`admin_member_detail()` so `profiles` stays owner-only. Contact fields are returned only to roles holding `member:read_contact`; church admins see "Contact hidden". Detail shows account dates, departments and staff roles. Super admins can grant/revoke roles through SECURITY DEFINER RPCs, which also activate/deactivate the `admin_users` gate and write to the audit log. The last super admin cannot revoke themselves.
+
+**Settings (`/admin/settings`):** Edits the identity line, motto and optional support email, used by the app header, home greeting/footer and the profile help link. A home-layout editor toggles eight real sections (greeting, devotional, announcement, continue, quick actions, explore, church life, watch) via `app_settings.home_sections`; the home page now honours them. Timezone is read-only because the scheduler is deployed with `NEXT_PUBLIC_CHURCH_TIMEZONE`.
+
+**Reading Plans (`/reading-plans` and `/admin/reading-plans`):** New tables `reading_plans`, `reading_plan_days`, `reading_plan_progress` with RLS. Members see published plans with progress bars and mark days complete; progress is owner-only and another member cannot write it. Admins create plans, edit details, add/edit/delete days and publish only when at least one day exists. No plans were seeded — the church writes its own content.
+
+**Verification:** `npx tsc --noEmit` passes; RLS suite **30/30** (member/setting/contact/role/reading-plan boundaries all attacked); settings and reading-plan migrations applied.
+
+**Remaining:** reading-plan days are text references (no embedded reader link); progress has no streaks/reminders; member roles are the eight staff roles only.
+
+---
+
 <!-- Template for future entries
 
 ## YYYY-MM-DD — Phase N: <title>

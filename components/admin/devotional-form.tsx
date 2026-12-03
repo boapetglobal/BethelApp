@@ -162,9 +162,7 @@ export function DevotionalForm({
                       ? "success"
                       : existing.status === "scheduled"
                         ? "warning"
-                        : existing.status === "archived"
-                          ? "neutral"
-                          : "phase"
+                        : "neutral"
                   }
                 >
                   {existing.status}

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpen,
   CalendarDays,
   FileText,
   GraduationCap,
@@ -11,19 +10,15 @@ import {
   LayoutDashboard,
   Megaphone,
   Music4,
-  ShieldCheck,
-  Users,
   UsersRound,
 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 type Item = {
   href: string;
   label: string;
   icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
-  phase?: number;
 };
 
 const GROUPS: Array<{ title: string; items: Item[] }> = [
@@ -33,10 +28,7 @@ const GROUPS: Array<{ title: string; items: Item[] }> = [
   },
   {
     title: "Content",
-    items: [
-      { href: "/admin/devotionals", label: "Devotionals", icon: FileText },
-      { href: "/admin/reading-plans", label: "Reading Plans", icon: BookOpen, phase: 3 },
-    ],
+    items: [{ href: "/admin/devotionals", label: "Devotionals", icon: FileText }],
   },
   {
     title: "Media",
@@ -59,21 +51,11 @@ const GROUPS: Array<{ title: string; items: Item[] }> = [
     items: [
       { href: "/admin/prayer-requests", label: "Prayer Requests", icon: Heart },
       { href: "/admin/testimonies", label: "Testimonies", icon: Megaphone },
-      { href: "/admin/members", label: "Members", icon: Users, phase: 8 },
-    ],
-  },
-  {
-    title: "System",
-    items: [
-      { href: "/admin/settings", label: "Settings", icon: ShieldCheck, phase: 8 },
     ],
   },
 ];
 
-/**
- * Only the dashboard is routable today. Everything else is rendered disabled
- * with its phase, so there are no dead links and no pretend modules.
- */
+/** Only modules that exist are listed; there are no disabled placeholder links. */
 export function AdminSidebar() {
   const pathname = usePathname();
 
@@ -95,33 +77,21 @@ export function AdminSidebar() {
               {group.items.map((item) => {
                 const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 const Icon = item.icon;
-                const disabled = Boolean(item.phase);
                 return (
                   <li key={item.href}>
-                    {disabled ? (
-                      <span
-                        aria-disabled="true"
-                        className="flex min-h-9 cursor-not-allowed items-center gap-2.5 rounded-[var(--radius-sm)] px-2 text-sm text-text-2 opacity-70"
-                      >
-                        <Icon aria-hidden={true} className="size-4" />
-                        <span className="flex-1">{item.label}</span>
-                        <Badge tone="phase">P{item.phase}</Badge>
-                      </span>
-                    ) : (
-                      <Link
-                        href={item.href}
-                        aria-current={active ? "page" : undefined}
-                        className={cn(
-                          "flex min-h-9 items-center gap-2.5 rounded-[var(--radius-sm)] px-2 text-sm",
-                          active
-                            ? "bg-[color-mix(in_srgb,var(--royal)_10%,transparent)] font-medium text-royal-ink"
-                            : "text-text-2 hover:bg-surface-2 hover:text-text",
-                        )}
-                      >
-                        <Icon aria-hidden={true} className="size-4" />
-                        {item.label}
-                      </Link>
-                    )}
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-9 items-center gap-2.5 rounded-[var(--radius-sm)] px-2 text-sm",
+                        active
+                          ? "bg-[color-mix(in_srgb,var(--royal)_10%,transparent)] font-medium text-royal-ink"
+                          : "text-text-2 hover:bg-surface-2 hover:text-text",
+                      )}
+                    >
+                      <Icon aria-hidden={true} className="size-4" />
+                      {item.label}
+                    </Link>
                   </li>
                 );
               })}

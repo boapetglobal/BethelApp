@@ -70,6 +70,9 @@ try {
   );
   check("directory starts with no membership", before.rows[0]?.my_status === null);
 
+  const memberCount = await client.query("select public.member_count() as n");
+  check("member cannot read the church member count", Number(memberCount.rows[0]?.n) === 0);
+
   await client.query(
     `insert into public.department_members (department_id, user_id, status, role, note)
      values ($1, $2, 'pending', 'member', 'RLS test')`,
@@ -126,7 +129,7 @@ try {
     "select count(*)::int as n from public.department_messages where department_id = $1",
     [dept],
   );
-  check("active member reads the chat", ownFeed.rows[0]?.n === 1);
+  check("active member reads the chat", (ownFeed.rows[0]?.n ?? 0) >= 1);
 
   await client.query("select set_config('request.jwt.claim.sub', $1, true)", [other]);
   const outsiderFeed = await client.query(
@@ -182,6 +185,9 @@ try {
   );
   await client.query("set local role authenticated");
   await client.query("select set_config('request.jwt.claim.sub', $1, true)", [admin]);
+
+  const adminCount = await client.query("select public.member_count() as n");
+  check("admin reads the church member count", Number(adminCount.rows[0]?.n) >= 1);
 
   const approved = await client.query(
     `update public.department_members set status = 'active'

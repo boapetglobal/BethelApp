@@ -293,9 +293,23 @@ Fix: reference the argument positionally (`$1`), which cannot collide with a col
 
 **Security changes:** `profiles` remains owner-only. Member names are exposed only through the `security definer` `department_directory()`, `department_detail()` and `department_member_list()` functions, each guarded by membership or approval rights. Chat insert requires an active membership; delete allows the author, a department leader, or a moderator.
 
-**Verification:** `npx tsc --noEmit` passes; `npx vitest run tests/permissions.test.ts` passes 9/9; `scripts/verify-departments-rls.mjs` passes **14/14** (throwaway users, single transaction, full rollback): self-approval blocked, pending members cannot post, outsiders read/delete nothing, approvers can act, profile renames update the chat name snapshot, anon sees the directory but no chat rows. Production checks: `/departments` lists all ten, `/departments/choir` renders, and `/profile/departments` + `/admin/departments` redirect guests to login.
+**Verification:** `npx tsc --noEmit` passes; `npx vitest run tests/permissions.test.ts` passes 9/9; `scripts/verify-departments-rls.mjs` passes **16/16** (throwaway users, single transaction, full rollback): self-approval blocked, pending members cannot post, outsiders read/delete nothing, approvers can act, profile renames update the chat name snapshot, the church member count is guarded, anon sees the directory but no chat rows. Production checks: `/departments` lists all ten, `/departments/choir` renders, and `/profile/departments` + `/admin/departments` redirect guests to login.
 
 **Remaining issues:** chat messages are plain text (no attachments, edits or reactions); department leaders cannot approve members yet (approval is church-admin only); no notification when a request is approved; chat throttling is a 1.5-second server-side check, not a full rate limiter.
+
+---
+
+## 2026-12-03 - Admin audit: phase placeholders removed, dashboard is live
+
+**Scope:** Every admin surface was checked for stale "Phase" markers and placeholder copy. The sidebar's disabled P3/P8 entries (Reading Plans, Members, Settings) were removed because those pages do not exist; only routable modules are listed. The dashboard now reads real counts and queues instead of showing Phase badges and null values.
+
+**Files changed:** `app/(admin)/admin/page.tsx`, `components/admin/admin-sidebar.tsx`, `components/admin/devotional-form.tsx`, `lib/services/admin-overview.ts`, `supabase/migrations/20261203000400_member_count.sql`.
+
+**Database changes:** `public.member_count()` (SECURITY DEFINER, returns the true count only to roles holding `member:read`, otherwise 0). `profiles` remains owner-only, so a direct count would have shown only the signed-in admin.
+
+**Dashboard now shows:** registered members, published devotionals, sermons, upcoming events; a "Needs attention" queue for department requests, scheduled/draft devotionals, testimonies awaiting review, open prayer requests and event drafts; and the six most recent audit-log actions. Draft badges use the neutral tone instead of the old dashed "phase" style.
+
+**Verification:** `npx tsc --noEmit` passes; no `Phase` string remains in the admin UI; `/admin` still redirects guests to login; RLS suite 16/16 including the member-count guard.
 
 ---
 

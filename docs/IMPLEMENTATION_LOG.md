@@ -327,6 +327,20 @@ Fix: reference the argument positionally (`$1`), which cannot collide with a col
 
 ---
 
+## 2026-12-03 - Audio testimonies and editable published events
+
+**Audio testimonies:** `testimonies` gained `audio_path`, `audio_duration_seconds` and `audio_mime_type`; `body` is now optional when audio exists, enforced by a content check. Recordings live in the private `testimony-audio` bucket (25 MB cap, audio MIME allow-list). Members record in-browser with MediaRecorder — starting with their name and capped at 3 minutes — or upload a file. Uploads go to `<uid>/…`; playback uses one-hour signed URLs generated server-side only for published rows or reviewers.
+
+**Public and admin surfaces:** the public testimony archive renders players, the review queue plays the recording and shows its length, and the member's status page marks audio submissions. Audio remains invisible until published.
+
+**Event editing:** `/admin/events/[id]` now edits every field of a published event (title, description, category, times, venue, address, online link, registration flag, status), with unpublish and delete actions. Delete asks for confirmation; transitions to published require `event:publish`. Saves and deletions are audited.
+
+**Verification:** `npx tsc --noEmit` passes; database checks confirm audio-only rows insert, over-3-minute rows are rejected, the bucket is private, and all four storage policies exist. Live admin event routes still redirect guests to login.
+
+**Remaining:** audio is capped at 3 minutes (interpreted as a maximum); signed playback links expire after an hour; an abandoned form can leave an uploaded object in storage; no waveform, transcription or editing of a submitted recording.
+
+---
+
 <!-- Template for future entries
 
 ## YYYY-MM-DD — Phase N: <title>

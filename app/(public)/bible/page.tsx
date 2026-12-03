@@ -44,7 +44,10 @@ export default async function BiblePage({
       <h1 className="font-display text-2xl tracking-tight text-text">Bible</h1>
 
       {/* Pins at the red line: the translation switch stays in reach. */}
-      <div className="sticky top-14 z-20 -mx-5 border-b border-border bg-bg/95 px-5 py-2 backdrop-blur-md sm:-mx-8 sm:px-8">
+      <div
+        data-testid="bible-translation-bar"
+        className="sticky top-14 z-20 -mx-5 border-b border-border bg-bg/95 px-5 py-2 backdrop-blur-md sm:-mx-8 sm:px-8"
+      >
         <VersionSwitcher
           versions={versions}
           currentCode={version.code}
@@ -92,25 +95,30 @@ export default async function BiblePage({
         <span className="text-xs text-text-2">Guided journeys →</span>
       </Link>
 
-      <nav
-        aria-label="Testament"
-        className="grid grid-cols-2 gap-1 rounded-full border border-border-strong p-1"
+      <div
+        data-testid="bible-testament-tabs"
+        className="sticky top-[5.95rem] z-10 -mx-5 bg-bg/95 px-5 pb-2 backdrop-blur-md sm:-mx-8 sm:px-8"
       >
-        <Link
-          href={`/bible?t=ot&v=${version.code}`}
-          aria-current={testament === "ot" ? "page" : undefined}
-          className={tabClass(testament === "ot")}
+        <nav
+          aria-label="Testament"
+          className="grid grid-cols-2 gap-1 rounded-full border border-border-strong p-1"
         >
-          Old Testament
-        </Link>
-        <Link
-          href={`/bible?t=nt&v=${version.code}`}
-          aria-current={testament === "nt" ? "page" : undefined}
-          className={tabClass(testament === "nt")}
-        >
-          New Testament
-        </Link>
-      </nav>
+          <Link
+            href={`/bible?t=ot&v=${version.code}`}
+            aria-current={testament === "ot" ? "page" : undefined}
+            className={tabClass(testament === "ot")}
+          >
+            Old Testament
+          </Link>
+          <Link
+            href={`/bible?t=nt&v=${version.code}`}
+            aria-current={testament === "nt" ? "page" : undefined}
+            className={tabClass(testament === "nt")}
+          >
+            New Testament
+          </Link>
+        </nav>
+      </div>
 
       <ul
         aria-label={testament === "nt" ? "New Testament books" : "Old Testament books"}

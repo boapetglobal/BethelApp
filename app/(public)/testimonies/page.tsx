@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { TestimonyFilters } from "@/components/testimonies/testimony-filters";
 import { Notice } from "@/components/ui/notice";
 import { getCurrentUser } from "@/lib/auth/session";
-import { listPublishedTestimonies } from "@/lib/services/testimonies";
+import { listPublishedTestimonies, listTestimonyYears } from "@/lib/services/testimonies";
 import { formatLongDate } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Testimonies" };
@@ -19,47 +20,79 @@ const ERRORS: Record<string, string> = {
 export default async function TestimoniesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ submitted?: string; error?: string }>;
+  searchParams: Promise<{
+    submitted?: string;
+    error?: string;
+    year?: string;
+    month?: string;
+  }>;
 }) {
-  const [items, query, user] = await Promise.all([
-    listPublishedTestimonies(),
-    searchParams,
+  const params = await searchParams;
+
+  const parsedYear = Number(params.year);
+  const year =
+    Number.isInteger(parsedYear) && parsedYear >= 2000 && parsedYear <= 2100
+      ? parsedYear
+      : undefined;
+  const parsedMonth = Number(params.month);
+  const month =
+    year && Number.isInteger(parsedMonth) && parsedMonth >= 1 && parsedMonth <= 12
+      ? parsedMonth
+      : undefined;
+
+  const [items, years, user] = await Promise.all([
+    listPublishedTestimonies({ year, month }),
+    listTestimonyYears(),
     getCurrentUser(),
   ]);
 
+  const yearOptions = [...new Set([...(year ? [year] : []), ...years])].sort((a, b) => b - a);
+  const filtered = Boolean(year);
+
   return (
     <div className="space-y-4">
-      <header>
-        <h1 className="font-display text-2xl tracking-tight text-text">Testimonies</h1>
-        <p className="mt-1 text-sm text-text-2">
+      <header className="space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="font-display text-2xl tracking-tight text-text">Testimonies</h1>
+          <Link
+            href={user ? "/testimonies/submit" : "/login?next=%2Ftestimonies%2Fsubmit"}
+            className="text-xs font-medium text-royal hover:underline"
+          >
+            Share yours
+          </Link>
+        </div>
+        <p className="text-sm text-text-2">
           What God has done among us — published only with the writer&apos;s permission, after review.
         </p>
       </header>
 
-      <Link
-        href={user ? "/testimonies/submit" : "/login?next=%2Ftestimonies%2Fsubmit"}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-md)] bg-royal px-4 text-sm font-medium text-white hover:bg-royal-ink"
-      >
-        Share my testimony
-      </Link>
-      <p className="text-center text-xs text-text-2">
-        Reviewed by the church before it appears here.
-      </p>
-
-      {query.submitted ? (
+      {params.submitted ? (
         <Notice tone="success" title="Thank you">
           <p>Your testimony has been sent for review.</p>
         </Notice>
       ) : null}
-      {query.error ? (
+      {params.error ? (
         <Notice tone="danger" title="Not submitted">
-          <p>{ERRORS[query.error] ?? "Unknown error."}</p>
+          <p>{ERRORS[params.error] ?? "Unknown error."}</p>
         </Notice>
       ) : null}
 
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {yearOptions.length > 0 ? (
+          <TestimonyFilters years={yearOptions} year={year} month={month} />
+        ) : (
+          <span />
+        )}
+        <span className="text-xs tabular-nums text-text-2">
+          {items.length} {items.length === 1 ? "testimony" : "testimonies"}
+        </span>
+      </div>
+
       {items.length === 0 ? (
         <p className="rounded-[var(--radius-lg)] border border-dashed border-border-strong bg-surface p-4 text-sm text-text-2">
-          No testimonies have been published yet.
+          {filtered
+            ? "No testimonies were published in that period."
+            : "No testimonies have been published yet."}
         </p>
       ) : (
         <ul className="space-y-3">

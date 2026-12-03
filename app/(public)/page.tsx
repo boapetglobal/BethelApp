@@ -33,6 +33,7 @@ export const dynamic = "force-dynamic";
 const QUICK_ACTIONS = [
   { href: "/media", label: "Sermons", icon: Headphones },
   { href: "/events", label: "Events", icon: CalendarDays },
+  { href: "/testimonies", label: "Testimonies", icon: Quote },
 ] as const;
 
 const EXPLORE = [
@@ -160,28 +161,6 @@ export default async function HomePage() {
         </Link>
       ) : null}
 
-      {sections.testimony ? (
-        <Link
-          href={
-            user
-              ? "/testimonies/submit"
-              : "/login?next=%2Ftestimonies%2Fsubmit"
-          }
-          className="flex items-center gap-2.5 rounded-[var(--radius-lg)] border border-border bg-surface px-3.5 py-2.5 transition-colors hover:border-border-strong hover:bg-surface-2"
-        >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--gold)_18%,transparent)] text-gold-ink">
-            <Quote aria-hidden="true" className="size-4" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-xs font-medium text-text">Share your testimony</span>
-            <span className="block truncate text-[0.7rem] text-text-2">
-              Tell the church what God has done.
-            </span>
-          </span>
-          <span className="shrink-0 text-[0.65rem] font-medium text-royal">Share →</span>
-        </Link>
-      ) : null}
-
       {sections.continue && resume ? (
         <Link
           href={`/media/${resume.slug}?t=${resume.position}`}
@@ -201,7 +180,7 @@ export default async function HomePage() {
 
       {/* Four compact targets — thumb-reachable, one row. */}
       {sections.quick_actions ? (
-        <section aria-label="Quick actions" className="grid grid-cols-2 gap-2">
+        <section aria-label="Quick actions" className="grid grid-cols-3 gap-2">
         {QUICK_ACTIONS.map((action) => {
           const Icon = action.icon;
           return (

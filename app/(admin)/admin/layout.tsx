@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
+import { AdminFlash } from "@/components/admin/admin-flash";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { BrandLockup } from "@/components/bethel/logo";
 import { ThemeToggleServer } from "@/components/bethel/theme-toggle-server";
@@ -45,6 +47,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </header>
 
         <main id="main" className="flex-1 px-4 py-6 sm:px-6">
+          <Suspense fallback={null}>
+            <AdminFlash />
+          </Suspense>
           {children}
         </main>
       </div>

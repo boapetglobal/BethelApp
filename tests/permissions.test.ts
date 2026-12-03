@@ -13,12 +13,12 @@ import {
   can,
 } from "@/lib/permissions";
 
-const migration = readFileSync(
-  fileURLToPath(
-    new URL("../supabase/migrations/20261123000200_identity_permissions.sql", import.meta.url),
-  ),
-  "utf8",
-);
+const migration = [
+  "../supabase/migrations/20261123000200_identity_permissions.sql",
+  "../supabase/migrations/20261203000100_departments.sql",
+]
+  .map((path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8"))
+  .join("\n");
 
 describe("permission catalogue", () => {
   it("uses the documented resource:action format", () => {

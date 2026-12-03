@@ -76,6 +76,7 @@ course:delete   course:review   quiz:manage     progress:read_aggregate
 
 ### People & system
 ```
+department:manage       department:approve    department:moderate
 member:read         member:read_contact   member:update
 member:delete       role:read             role:grant
 role:revoke         permission:read       permission:assign
@@ -135,6 +136,10 @@ payments:read       payments:refund
 | `course:*` | ✔ | R | — | — | — | — | ✔ | review | read / own progress | read |
 | `quiz:manage` | ✔ | — | — | — | — | — | ✔ | — | — | — |
 | `progress:read_aggregate` | ✔ | ✔ | — | — | — | — | ✔ | — | — | — |
+| `department:manage` | ✔ | ✔ | — | — | — | — | — | — | — | — |
+| `department:approve` | ✔ | ✔ | — | — | — | — | — | — | — | — |
+| `department:moderate` | ✔ | ✔ | — | — | — | — | — | — | — | — |
+| department membership | — | — | — | — | — | — | — | — | own request/leave | read list |
 | `member:read` | ✔ | S | — | — | — | S | — | — | own | — |
 | `member:read_contact` | ✔ | S | — | — | — | — | — | — | own | — |
 | `member:update/delete` | ✔ | S | — | — | — | — | — | — | own | — |

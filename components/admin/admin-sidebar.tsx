@@ -13,6 +13,7 @@ import {
   Music4,
   ShieldCheck,
   Users,
+  UsersRound,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -50,6 +51,7 @@ const GROUPS: Array<{ title: string; items: Item[] }> = [
       { href: "/admin/events", label: "Events", icon: CalendarDays },
       { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
       { href: "/admin/courses", label: "Discipleship", icon: GraduationCap },
+      { href: "/admin/departments", label: "Departments", icon: UsersRound },
     ],
   },
   {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookMarked, ChevronRight, LogOut, Settings, ShieldCheck } from "lucide-react";
+import { BookMarked, ChevronRight, LogOut, Settings, ShieldCheck, UsersRound } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Notice } from "@/components/ui/notice";
@@ -13,6 +13,12 @@ export const metadata: Metadata = { title: "Profile" };
 export const dynamic = "force-dynamic";
 
 const ROWS = [
+  {
+    label: "My departments",
+    description: "Teams you belong to and requests",
+    icon: UsersRound,
+    href: "/profile/departments",
+  },
   {
     label: "Bookmarks",
     description: "Saved devotionals",

@@ -283,6 +283,22 @@ Fix: reference the argument positionally (`$1`), which cannot collide with a col
 
 ---
 
+## 2026-12-03 - Phase 6: Departments, membership and department chat
+
+**Scope:** Ten department pages seeded from the previous static list; members request to join from the app; church admins approve, decline, suspend, restore, remove, and assign leaders; each department has a members-only chat with realtime updates and a polling fallback.
+
+**Files changed:** `app/(public)/departments/*`, `app/(public)/profile/departments/page.tsx`, `app/(admin)/admin/departments/*`, `components/departments/*`, `lib/services/departments.ts`, `lib/permissions.ts`, `components/admin/admin-sidebar.tsx`, `docs/PERMISSIONS.md`.
+
+**Database changes:** `20261203000100_departments.sql` (tables, RLS, RPCs, realtime publication, seed), `20261203000200_department_member_note.sql` (join note visible to approvers). New permissions `department:manage`, `department:approve`, `department:moderate`, granted to `super_admin` and `church_admin`.
+
+**Security changes:** `profiles` remains owner-only. Member names are exposed only through the `security definer` `department_directory()`, `department_detail()` and `department_member_list()` functions, each guarded by membership or approval rights. Chat insert requires an active membership; delete allows the author, a department leader, or a moderator.
+
+**Verification:** `npx tsc --noEmit` passes; `npx vitest run tests/permissions.test.ts` passes 9/9; production build and page checks recorded with the deployment.
+
+**Remaining issues:** chat messages are plain text (no attachments, edits or reactions); department leaders cannot approve members yet (approval is church-admin only); no notification when a request is approved.
+
+---
+
 <!-- Template for future entries
 
 ## YYYY-MM-DD — Phase N: <title>

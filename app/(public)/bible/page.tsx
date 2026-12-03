@@ -43,7 +43,7 @@ export default async function BiblePage({
     <div className="space-y-5">
       <h1 className="font-display text-2xl tracking-tight text-text">Bible</h1>
 
-      {/* Pins at the red line: translation and testament switch stay in reach. */}
+      {/* Pins at the red line: the translation switch stays in reach. */}
       <div className="sticky top-14 z-20 -mx-5 border-b border-border bg-bg/95 px-5 py-2 backdrop-blur-md sm:-mx-8 sm:px-8">
         <VersionSwitcher
           versions={versions}
@@ -51,26 +51,6 @@ export default async function BiblePage({
           path="/bible"
           extraQuery={testament === "nt" ? { t: "nt" } : {}}
         />
-
-        <nav
-          aria-label="Testament"
-          className="mt-2 grid grid-cols-2 gap-1 rounded-full border border-border-strong p-1"
-        >
-          <Link
-            href={`/bible?t=ot&v=${version.code}`}
-            aria-current={testament === "ot" ? "page" : undefined}
-            className={tabClass(testament === "ot")}
-          >
-            Old Testament
-          </Link>
-          <Link
-            href={`/bible?t=nt&v=${version.code}`}
-            aria-current={testament === "nt" ? "page" : undefined}
-            className={tabClass(testament === "nt")}
-          >
-            New Testament
-          </Link>
-        </nav>
       </div>
 
       <form
@@ -111,6 +91,26 @@ export default async function BiblePage({
         </span>
         <span className="text-xs text-text-2">Guided journeys →</span>
       </Link>
+
+      <nav
+        aria-label="Testament"
+        className="grid grid-cols-2 gap-1 rounded-full border border-border-strong p-1"
+      >
+        <Link
+          href={`/bible?t=ot&v=${version.code}`}
+          aria-current={testament === "ot" ? "page" : undefined}
+          className={tabClass(testament === "ot")}
+        >
+          Old Testament
+        </Link>
+        <Link
+          href={`/bible?t=nt&v=${version.code}`}
+          aria-current={testament === "nt" ? "page" : undefined}
+          className={tabClass(testament === "nt")}
+        >
+          New Testament
+        </Link>
+      </nav>
 
       <ul
         aria-label={testament === "nt" ? "New Testament books" : "Old Testament books"}

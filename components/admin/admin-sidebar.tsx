@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
   CalendarDays,
+  ChevronDown,
   FileText,
   GraduationCap,
   Heart,
@@ -95,7 +97,11 @@ const GROUPS: Array<{ title: string; items: Item[] }> = [
   },
 ];
 
-/** Renders only the modules the signed-in role can open. */
+function groupId(title: string) {
+  return `admin-group-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+}
+
+/** Renders only permitted modules, as an accordion with the active group open. */
 export function AdminSidebar({ permissions }: { permissions: readonly Permission[] }) {
   const pathname = usePathname();
   const allowed = new Set(permissions);
@@ -107,6 +113,22 @@ export function AdminSidebar({ permissions }: { permissions: readonly Permission
     ),
   })).filter((group) => group.items.length > 0);
 
+  const activeGroup =
+    groups.find((group) =>
+      group.items.some(
+        (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+      ),
+    )?.title ??
+    groups[0]?.title ??
+    null;
+
+  const [openGroup, setOpenGroup] = useState<string | null>(activeGroup);
+
+  // On refresh or navigation, return to the group that owns the current page.
+  useEffect(() => {
+    setOpenGroup(activeGroup);
+  }, [activeGroup]);
+
   return (
     <aside className="flex w-full flex-col border-b border-border bg-surface lg:h-dvh lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r">
       <div className="px-4 py-4">
@@ -116,36 +138,53 @@ export function AdminSidebar({ permissions }: { permissions: readonly Permission
       </div>
 
       <nav aria-label="Administration" className="flex-1 overflow-y-auto px-2 pb-4">
-        {groups.map((group) => (
-          <div key={group.title} className="mb-4">
-            <p className="px-2 pb-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-text-2">
-              {group.title}
-            </p>
-            <ul className="space-y-0.5">
-              {group.items.map((item) => {
-                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                const Icon = item.icon;
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex min-h-9 items-center gap-2.5 rounded-[var(--radius-sm)] px-2 text-sm",
-                        active
-                          ? "bg-[color-mix(in_srgb,var(--royal)_10%,transparent)] font-medium text-royal-ink"
-                          : "text-text-2 hover:bg-surface-2 hover:text-text",
-                      )}
-                    >
-                      <Icon aria-hidden={true} className="size-4" />
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+        {groups.map((group) => {
+          const open = openGroup === group.title;
+          const id = groupId(group.title);
+          return (
+            <div key={group.title} className="mb-3">
+              <button
+                type="button"
+                onClick={() => setOpenGroup(open ? null : group.title)}
+                aria-expanded={open}
+                aria-controls={id}
+                className="flex w-full items-center justify-between gap-2 rounded-[var(--radius-sm)] px-2 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-text-2 hover:bg-surface-2 hover:text-text"
+              >
+                {group.title}
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn("size-3.5 transition-transform", open && "rotate-180")}
+                />
+              </button>
+
+              {open ? (
+                <ul id={id} className="mt-0.5 space-y-0.5">
+                  {group.items.map((item) => {
+                    const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                    const Icon = item.icon;
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "flex min-h-9 items-center gap-2.5 rounded-[var(--radius-sm)] px-2 text-sm",
+                            active
+                              ? "bg-[color-mix(in_srgb,var(--royal)_10%,transparent)] font-medium text-royal-ink"
+                              : "text-text-2 hover:bg-surface-2 hover:text-text",
+                          )}
+                        >
+                          <Icon aria-hidden={true} className="size-4" />
+                          {item.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+            </div>
+          );
+        })}
       </nav>
 
       <div className="border-t border-border p-3">

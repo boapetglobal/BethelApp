@@ -55,3 +55,31 @@ export async function listTestimoniesForReview(): Promise<Testimony[]> {
 
   return (data ?? []).map((row) => toTestimony(row as Row));
 }
+
+export type MyTestimony = {
+  id: string;
+  title: string;
+  status: string;
+  createdAt: string;
+  publishedAt: string | null;
+};
+
+export async function listMyTestimonies(userId: string): Promise<MyTestimony[]> {
+  const supabase = await createClient();
+  if (!supabase) return [];
+
+  const { data } = await supabase
+    .from("testimonies")
+    .select("id, title, status, created_at, published_at")
+    .eq("submitted_by", userId)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  return ((data ?? []) as Row[]).map((row) => ({
+    id: String(row.id),
+    title: String(row.title),
+    status: String(row.status),
+    createdAt: String(row.created_at),
+    publishedAt: (row.published_at as string | null) ?? null,
+  }));
+}

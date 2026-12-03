@@ -37,5 +37,6 @@ export async function submitTestimonyAction(formData: FormData): Promise<void> {
 
   revalidatePath("/testimonies");
   revalidatePath("/admin/testimonies");
-  redirect("/testimonies?submitted=1");
+  revalidatePath("/profile/testimonies");
+  redirect("/profile/testimonies?submitted=1");
 }

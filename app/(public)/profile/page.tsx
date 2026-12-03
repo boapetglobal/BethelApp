@@ -1,6 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookMarked, BookOpen, ChevronRight, LogOut, Settings, ShieldCheck, UsersRound } from "lucide-react";
+import {
+  BookMarked,
+  BookOpen,
+  ChevronRight,
+  LogOut,
+  Quote,
+  Settings,
+  ShieldCheck,
+  UsersRound,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Notice } from "@/components/ui/notice";
@@ -25,6 +34,12 @@ const ROWS = [
     description: "Saved devotionals",
     icon: BookMarked,
     href: "/profile/bookmarks",
+  },
+  {
+    label: "My testimonies",
+    description: "Share and track approval",
+    icon: Quote,
+    href: "/profile/testimonies",
   },
   {
     label: "Reading plans",
@@ -112,9 +127,26 @@ export default async function ProfilePage() {
         </Link>
       </section>
 
+      <section className="flex items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-border bg-surface p-3.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--gold)_18%,transparent)] text-gold-ink">
+            <Quote aria-hidden="true" className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-text">Share your testimony</p>
+            <p className="text-xs text-text-2">Tell the church what God has done.</p>
+          </div>
+        </div>
+        <Link
+          href="/testimonies/submit"
+          className="inline-flex min-h-9 shrink-0 items-center rounded-full bg-royal px-3 text-xs font-medium text-white hover:bg-royal-ink"
+        >
+          Share
+        </Link>
+      </section>
+
       <nav aria-label="Profile sections">
-        <ul className="divide-y divide-border overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface">
-          {ROWS.map((row) => {
+        <ul className="divide-y divide-border overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface">          {ROWS.map((row) => {
             const Icon = row.icon;
             return (
               <li key={row.label}>

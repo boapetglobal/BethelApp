@@ -293,9 +293,9 @@ Fix: reference the argument positionally (`$1`), which cannot collide with a col
 
 **Security changes:** `profiles` remains owner-only. Member names are exposed only through the `security definer` `department_directory()`, `department_detail()` and `department_member_list()` functions, each guarded by membership or approval rights. Chat insert requires an active membership; delete allows the author, a department leader, or a moderator.
 
-**Verification:** `npx tsc --noEmit` passes; `npx vitest run tests/permissions.test.ts` passes 9/9; production build and page checks recorded with the deployment.
+**Verification:** `npx tsc --noEmit` passes; `npx vitest run tests/permissions.test.ts` passes 9/9; `scripts/verify-departments-rls.mjs` passes **14/14** (throwaway users, single transaction, full rollback): self-approval blocked, pending members cannot post, outsiders read/delete nothing, approvers can act, profile renames update the chat name snapshot, anon sees the directory but no chat rows. Production checks: `/departments` lists all ten, `/departments/choir` renders, and `/profile/departments` + `/admin/departments` redirect guests to login.
 
-**Remaining issues:** chat messages are plain text (no attachments, edits or reactions); department leaders cannot approve members yet (approval is church-admin only); no notification when a request is approved.
+**Remaining issues:** chat messages are plain text (no attachments, edits or reactions); department leaders cannot approve members yet (approval is church-admin only); no notification when a request is approved; chat throttling is a 1.5-second server-side check, not a full rate limiter.
 
 ---
 

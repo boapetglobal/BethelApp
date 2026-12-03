@@ -114,6 +114,19 @@ export async function sendDepartmentMessage(
     return { ok: false, error: "Only active department members can post." };
   }
 
+  const { data: latest } = await supabase
+    .from("department_messages")
+    .select("created_at")
+    .eq("department_id", departmentId)
+    .eq("author_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (latest?.created_at && Date.now() - new Date(latest.created_at).getTime() < 1500) {
+    return { ok: false, error: "Please wait a moment before sending again." };
+  }
+
   const { data, error } = await supabase
     .from("department_messages")
     .insert({ department_id: departmentId, author_id: user.id, body: text })

@@ -7,6 +7,7 @@ export type ChurchEvent = {
   slug: string;
   title: string;
   description: string | null;
+  categoryId: string | null;
   categoryName: string | null;
   startsAt: string;
   endsAt: string | null;
@@ -19,8 +20,8 @@ export type ChurchEvent = {
 
 type Row = Record<string, unknown>;
 
-const SELECT = `id, slug, title, description, starts_at, ends_at, venue, address, online_url,
-  registration_required, status, event_categories ( name )`;
+const SELECT = `id, slug, title, description, category_id, starts_at, ends_at, venue, address,
+  online_url, registration_required, status, event_categories ( name )`;
 
 function toEvent(row: Row): ChurchEvent {
   const relation = row.event_categories as { name?: string } | Array<{ name?: string }> | null;
@@ -30,6 +31,7 @@ function toEvent(row: Row): ChurchEvent {
     slug: String(row.slug),
     title: String(row.title),
     description: (row.description as string | null) ?? null,
+    categoryId: (row.category_id as string | null) ?? null,
     categoryName: category?.name ?? null,
     startsAt: String(row.starts_at),
     endsAt: (row.ends_at as string | null) ?? null,
@@ -85,6 +87,13 @@ export async function listAdminEvents(): Promise<ChurchEvent[]> {
     .order("starts_at", { ascending: false })
     .limit(100);
   return (data ?? []).map((row) => toEvent(row as Row));
+}
+
+export async function getAdminEvent(id: string): Promise<ChurchEvent | null> {
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const { data } = await supabase.from("events").select(SELECT).eq("id", id).maybeSingle();
+  return data ? toEvent(data as Row) : null;
 }
 
 export async function listEventCategories(): Promise<Array<{ id: string; name: string }>> {

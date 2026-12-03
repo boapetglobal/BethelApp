@@ -78,11 +78,13 @@ export default async function MyTestimoniesPage({
                 <p className="truncate text-sm font-medium text-text">{item.title}</p>
                 <p className="text-[0.65rem] text-text-2">
                   Submitted {formatListDate(item.createdAt)}
+                  {item.hasAudio ? " · audio testimony" : ""}
                   {item.status === "published" && item.publishedAt
                     ? ` · published ${formatListDate(item.publishedAt)}`
                     : ""}
                 </p>
               </div>
+              {item.hasAudio ? <Badge tone="neutral">Audio</Badge> : null}
               <StatusBadge status={item.status} />
             </li>
           ))}

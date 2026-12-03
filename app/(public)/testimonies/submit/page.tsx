@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AudioRecorder } from "@/components/testimonies/audio-recorder";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Notice } from "@/components/ui/notice";
@@ -13,8 +14,10 @@ export const metadata: Metadata = { title: "Share your testimony" };
 export const dynamic = "force-dynamic";
 
 const ERRORS: Record<string, string> = {
-  content: "A testimony needs a title and at least a sentence.",
+  content: "Write at least a sentence, or record an audio testimony.",
   consent: "Please give permission before submitting.",
+  audio: "The audio recording could not be accepted. Record it again.",
+  duration: "Keep the recording under 3 minutes.",
   save: "The testimony could not be saved.",
   config: "The database is not configured.",
 };
@@ -49,8 +52,8 @@ export default async function SubmitTestimonyPage({
       <header>
         <h1 className="font-display text-2xl tracking-tight text-text">Share your testimony</h1>
         <p className="mt-1 text-sm leading-relaxed text-text-2">
-          Tell the church what God has done. Nothing is published until a reviewer approves it, and
-          you will see its status below.
+          Tell the church what God has done. You can write it, record it, or both. Nothing is
+          published until a reviewer approves it, and you will see its status below.
         </p>
       </header>
 
@@ -66,16 +69,17 @@ export default async function SubmitTestimonyPage({
           <Input id="title" name="title" required maxLength={200} placeholder="e.g. God answered after eleven years" />
         </div>
         <div>
-          <Label htmlFor="body">What happened?</Label>
+          <Label htmlFor="body">What happened? (optional if you record audio)</Label>
           <textarea
             id="body"
             name="body"
             rows={6}
-            required
             maxLength={8000}
             className="w-full rounded-[var(--radius-md)] border border-border-strong bg-surface px-3 py-2 text-sm text-text"
           />
         </div>
+
+        <AudioRecorder />
         <div>
           <Label htmlFor="displayName">Name to show (optional)</Label>
           <Input id="displayName" name="displayName" defaultValue={user.displayName} maxLength={120} />

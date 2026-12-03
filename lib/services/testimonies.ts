@@ -2,6 +2,7 @@ import "server-only";
 
 import { formatInTimeZone } from "date-fns-tz";
 
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { CHURCH_TIMEZONE } from "@/lib/utils";
 
@@ -13,22 +14,62 @@ export type Testimony = {
   isAnonymous: boolean;
   status: string;
   publishedAt: string | null;
+  audioPath: string | null;
+  audioDurationSeconds: number | null;
+  audioMimeType: string | null;
+  audioUrl: string | null;
 };
 
 type Row = Record<string, unknown>;
 
-const SELECT = "id, title, body, display_name, is_anonymous, status, published_at";
+const SELECT =
+  "id, title, body, display_name, is_anonymous, status, published_at, audio_path, audio_duration_seconds, audio_mime_type";
 
 function toTestimony(row: Row): Testimony {
   return {
     id: String(row.id),
     title: String(row.title),
-    body: String(row.body),
+    body: String(row.body ?? ""),
     displayName: (row.display_name as string | null) ?? null,
     isAnonymous: row.is_anonymous === true,
     status: String(row.status),
     publishedAt: (row.published_at as string | null) ?? null,
+    audioPath: (row.audio_path as string | null) ?? null,
+    audioDurationSeconds:
+      row.audio_duration_seconds === null || row.audio_duration_seconds === undefined
+        ? null
+        : Number(row.audio_duration_seconds),
+    audioMimeType: (row.audio_mime_type as string | null) ?? null,
+    audioUrl: null,
   };
+}
+
+/**
+ * Signs short-lived playback links with the service role. Only rows already
+ * fetched under RLS reach this point, so an unapproved recording stays private.
+ */
+async function withAudioUrls(items: Testimony[]): Promise<Testimony[]> {
+  const paths = [
+    ...new Set(
+      items.map((item) => item.audioPath).filter((path): path is string => Boolean(path)),
+    ),
+  ];
+  if (paths.length === 0) return items;
+
+  const admin = createAdminClient();
+  if (!admin) return items;
+
+  const { data } = await admin.storage.from("testimony-audio").createSignedUrls(paths, 3600);
+  const urls = new Map(
+    ((data ?? []) as Array<{ path: string; signedUrl: string }>).map((entry) => [
+      entry.path,
+      entry.signedUrl,
+    ]),
+  );
+
+  return items.map((item) =>
+    item.audioPath ? { ...item, audioUrl: urls.get(item.audioPath) ?? null } : item,
+  );
 }
 
 export async function listPublishedTestimonies(
@@ -62,7 +103,7 @@ export async function listPublishedTestimonies(
   }
 
   const { data } = await request;
-  return (data ?? []).map((row) => toTestimony(row as Row));
+  return withAudioUrls((data ?? []).map((row) => toTestimony(row as Row)));
 }
 
 export async function listTestimonyYears(): Promise<number[]> {
@@ -98,7 +139,7 @@ export async function listTestimoniesForReview(): Promise<Testimony[]> {
     .order("created_at", { ascending: false })
     .limit(50);
 
-  return (data ?? []).map((row) => toTestimony(row as Row));
+  return withAudioUrls((data ?? []).map((row) => toTestimony(row as Row)));
 }
 
 export type MyTestimony = {
@@ -107,6 +148,8 @@ export type MyTestimony = {
   status: string;
   createdAt: string;
   publishedAt: string | null;
+  hasAudio: boolean;
+  audioDurationSeconds: number | null;
 };
 
 export async function listMyTestimonies(userId: string): Promise<MyTestimony[]> {
@@ -115,7 +158,7 @@ export async function listMyTestimonies(userId: string): Promise<MyTestimony[]> 
 
   const { data } = await supabase
     .from("testimonies")
-    .select("id, title, status, created_at, published_at")
+    .select("id, title, status, created_at, published_at, audio_path, audio_duration_seconds")
     .eq("submitted_by", userId)
     .order("created_at", { ascending: false })
     .limit(50);
@@ -126,5 +169,10 @@ export async function listMyTestimonies(userId: string): Promise<MyTestimony[]> 
     status: String(row.status),
     createdAt: String(row.created_at),
     publishedAt: (row.published_at as string | null) ?? null,
+    hasAudio: Boolean(row.audio_path),
+    audioDurationSeconds:
+      row.audio_duration_seconds === null || row.audio_duration_seconds === undefined
+        ? null
+        : Number(row.audio_duration_seconds),
   }));
 }

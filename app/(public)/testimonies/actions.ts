@@ -14,26 +14,65 @@ export async function submitTestimonyAction(formData: FormData): Promise<void> {
   const body = String(formData.get("body") ?? "").trim();
   const consent = formData.get("consent") === "on";
 
-  if (title.length < 3 || body.length < 10) redirect("/testimonies?error=content");
-  if (!consent) redirect("/testimonies?error=consent");
+  const audioPath = String(formData.get("audioPath") ?? "").trim();
+  const audioMime = String(formData.get("audioMimeType") ?? "")
+    .split(";")[0]
+    ?.trim();
+  const audioDuration = Number(formData.get("audioDuration") ?? 0);
+  const hasAudio = Boolean(audioPath);
+
+  const back = "/testimonies/submit";
+  if (title.length < 3) redirect(`${back}?error=content`);
+  if (!hasAudio && body.length < 10) redirect(`${back}?error=content`);
+  if (!consent) redirect(`${back}?error=consent`);
+
+  if (hasAudio) {
+    const allowedMime = new Set([
+      "audio/webm",
+      "audio/mp4",
+      "audio/mpeg",
+      "audio/ogg",
+      "audio/wav",
+      "audio/x-m4a",
+      "audio/aac",
+    ]);
+    if (
+      !audioPath.startsWith(`${user.id}/`) ||
+      !/\.(webm|m4a|mp4|mp3|ogg|wav)$/i.test(audioPath) ||
+      !audioMime ||
+      !allowedMime.has(audioMime)
+    ) {
+      redirect(`${back}?error=audio`);
+    }
+    if (
+      !Number.isInteger(audioDuration) ||
+      audioDuration < 1 ||
+      audioDuration > 180
+    ) {
+      redirect(`${back}?error=duration`);
+    }
+  }
 
   const supabase = await createClient();
-  if (!supabase) redirect("/testimonies?error=config");
+  if (!supabase) redirect(`${back}?error=config`);
 
   const anonymous = formData.get("isAnonymous") === "on";
 
   const { error } = await supabase.from("testimonies").insert({
     submitted_by: user.id,
     title,
-    body,
+    body: hasAudio && body.length < 10 ? null : body,
     is_anonymous: anonymous,
     display_name: anonymous ? null : String(formData.get("displayName") ?? "").trim() || user.displayName,
     consent_to_publish: true,
     consent_at: new Date().toISOString(),
     status: "submitted",
+    audio_path: hasAudio ? audioPath : null,
+    audio_duration_seconds: hasAudio ? audioDuration : null,
+    audio_mime_type: hasAudio ? audioMime : null,
   });
 
-  if (error) redirect("/testimonies?error=save");
+  if (error) redirect(`${back}?error=save`);
 
   revalidatePath("/testimonies");
   revalidatePath("/admin/testimonies");

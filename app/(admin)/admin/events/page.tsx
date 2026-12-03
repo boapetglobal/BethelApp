@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { formatInTimeZone } from "date-fns-tz";
 
 import { Badge } from "@/components/ui/badge";
@@ -20,8 +21,17 @@ const ERRORS: Record<string, string> = {
   start: "Choose the start date and time.",
   end: "The end must be after the start.",
   online: "The online link must start with https://.",
+  invalid: "The event could not be found.",
   save: "The event could not be saved.",
   config: "The database is not configured.",
+};
+
+const SAVED: Record<string, string> = {
+  created: "Event created as a draft.",
+  published: "Event published.",
+  updated: "Event updated.",
+  unpublished: "Event unpublished.",
+  deleted: "Event deleted.",
 };
 
 export default async function AdminEventsPage({
@@ -48,6 +58,7 @@ export default async function AdminEventsPage({
 
   const canCreate = access.permissions.has("event:create");
   const canPublish = access.permissions.has("event:publish");
+  const canEdit = access.permissions.has("event:update");
 
   return (
     <div className="space-y-5">
@@ -59,7 +70,7 @@ export default async function AdminEventsPage({
       </header>
 
       {query.saved ? (
-        <Notice tone="success" title="Saved">
+        <Notice tone="success" title={SAVED[query.saved] ?? "Saved"}>
           <p>The calendar was updated.</p>
         </Notice>
       ) : null}
@@ -148,7 +159,17 @@ export default async function AdminEventsPage({
                   {event.venue ? ` · ${event.venue}` : ""}
                 </p>
               </div>
-              <Badge tone={event.status === "published" ? "success" : "phase"}>{event.status}</Badge>
+              <Badge tone={event.status === "published" ? "success" : "neutral"}>
+                {event.status}
+              </Badge>
+              {canEdit ? (
+                <Link
+                  href={`/admin/events/${event.id}`}
+                  className="min-h-9 rounded-full border border-border-strong px-3 text-xs text-text hover:bg-surface-2"
+                >
+                  Edit
+                </Link>
+              ) : null}
               {canPublish && event.status !== "published" ? (
                 <form action={publishEventAction}>
                   <input type="hidden" name="id" value={event.id} />

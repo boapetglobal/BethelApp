@@ -10,6 +10,13 @@ import { decideTestimonyAction } from "./actions";
 export const metadata: Metadata = { title: "Testimonies" };
 export const dynamic = "force-dynamic";
 
+function durationLabel(seconds: number | null) {
+  if (!seconds) return "";
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return `${minutes}:${String(rest).padStart(2, "0")}`;
+}
+
 export default async function AdminTestimoniesPage({
   searchParams,
 }: {
@@ -59,13 +66,29 @@ export default async function AdminTestimoniesPage({
           {items.map((item) => (
             <li key={item.id} className="rounded-[var(--radius-lg)] border border-border bg-surface p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="phase">{item.status}</Badge>
+                <Badge tone="neutral">{item.status}</Badge>
                 {item.isAnonymous ? <Badge tone="neutral">anonymous</Badge> : null}
+                {item.audioPath ? <Badge tone="royal">Audio</Badge> : null}
               </div>
               <h2 className="mt-1 text-sm font-semibold text-text">{item.title}</h2>
-              <p className="mt-1 whitespace-pre-line text-sm text-text-2">{item.body}</p>
+              {item.audioUrl ? (
+                <audio
+                  controls
+                  preload="metadata"
+                  src={item.audioUrl}
+                  className="mt-2 w-full"
+                />
+              ) : item.audioPath ? (
+                <p className="mt-2 text-xs text-text-2">The audio recording is unavailable.</p>
+              ) : null}
+              {item.body ? (
+                <p className="mt-1 whitespace-pre-line text-sm text-text-2">{item.body}</p>
+              ) : null}
               <p className="mt-2 text-xs text-text-2">
                 {item.isAnonymous ? "Anonymous" : (item.displayName ?? "Member")}
+                {item.audioDurationSeconds
+                  ? ` · ${durationLabel(item.audioDurationSeconds)}`
+                  : ""}
               </p>
               {canPublish ? (
                 <div className="mt-3 flex gap-2">

@@ -17,6 +17,13 @@ const ERRORS: Record<string, string> = {
   config: "The database is not configured.",
 };
 
+function durationLabel(seconds: number | null) {
+  if (!seconds) return "";
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return `${minutes}:${String(rest).padStart(2, "0")}`;
+}
+
 export default async function TestimoniesPage({
   searchParams,
 }: {
@@ -99,11 +106,26 @@ export default async function TestimoniesPage({
           {items.map((item) => (
             <li key={item.id} className="rounded-[var(--radius-lg)] border border-border bg-surface p-4">
               <h2 className="text-base font-semibold text-text">{item.title}</h2>
-              <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-text-2">
-                {item.body}
-              </p>
+              {item.audioUrl ? (
+                <audio
+                  controls
+                  preload="metadata"
+                  src={item.audioUrl}
+                  className="mt-2 w-full"
+                />
+              ) : item.audioPath ? (
+                <p className="mt-2 text-xs text-text-2">The audio recording is unavailable.</p>
+              ) : null}
+              {item.body ? (
+                <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-text-2">
+                  {item.body}
+                </p>
+              ) : null}
               <p className="mt-2 text-xs text-text-2">
                 {item.isAnonymous ? "Anonymous" : (item.displayName ?? "Member")}
+                {item.audioPath
+                  ? ` · audio${item.audioDurationSeconds ? ` · ${durationLabel(item.audioDurationSeconds)}` : ""}`
+                  : ""}
                 {item.publishedAt ? ` · ${formatLongDate(item.publishedAt)}` : ""}
               </p>
             </li>

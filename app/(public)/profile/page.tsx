@@ -19,6 +19,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getChurchProfile } from "@/lib/services/settings";
 import { initials } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Profile" };
 export const dynamic = "force-dynamic";
@@ -72,6 +73,22 @@ export default async function ProfilePage() {
   const [user, profile] = await Promise.all([getCurrentUser(), getChurchProfile()]);
   const configured = isSupabaseConfigured();
 
+  let phone: string | null = null;
+  let phoneVerified = false;
+  if (user) {
+    const supabase = await createClient();
+    if (supabase) {
+      const res = await supabase.from("profiles").select("phone, phone_verified").eq("id", user.id).maybeSingle();
+      if (!res.error) {
+        phone = (res.data?.phone as string | null) ?? null;
+        phoneVerified = Boolean(res.data?.phone_verified);
+      } else {
+        const fallback = await supabase.from("profiles").select("phone").eq("id", user.id).maybeSingle();
+        phone = (fallback.data?.phone as string | null) ?? null;
+      }
+    }
+  }
+
   return (
     <div className="space-y-4">
       <header className="flex items-center justify-between gap-3">
@@ -98,7 +115,10 @@ export default async function ProfilePage() {
             <p className="truncate text-sm font-semibold text-text">{user.displayName}</p>
             <p className="truncate text-xs text-text-2">{user.email}</p>
           </div>
-          {!user.emailVerified ? <Badge tone="warning">Verify email</Badge> : null}
+          <div className="flex flex-col items-end gap-1">
+            {!user.emailVerified ? <Badge tone="warning">Verify email</Badge> : null}
+            {phone && !phoneVerified ? <Badge tone="warning">Verify phone</Badge> : null}
+          </div>
         </section>
       ) : (
         <Notice
@@ -120,6 +140,15 @@ export default async function ProfilePage() {
           ) : null}
         </Notice>
       )}
+
+      {user && phone && !phoneVerified ? (
+        <Notice tone="warning" title="Verify your phone number">
+          <p>We need to confirm your phone number with a quick voice call.</p>
+          <Link href="/profile/verify-phone" className="font-medium text-royal hover:underline">
+            Verify now
+          </Link>
+        </Notice>
+      ) : null}
 
       <section className="flex items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[color-mix(in_srgb,var(--gold)_45%,transparent)] bg-[color-mix(in_srgb,var(--gold)_10%,transparent)] p-3.5">
         <div>
@@ -153,7 +182,8 @@ export default async function ProfilePage() {
       </section>
 
       <nav aria-label="Profile sections">
-        <ul className="divide-y divide-border overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface">          {ROWS.map((row) => {
+        <ul className="divide-y divide-border overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface">
+          {ROWS.map((row) => {
             const Icon = row.icon;
             return (
               <li key={row.label}>
@@ -194,4 +224,3 @@ export default async function ProfilePage() {
     </div>
   );
 }
-

@@ -1,10 +1,9 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AvatarUpload } from "@/components/profile/avatar-upload";
 import { SettingsForm } from "@/components/profile/settings-form";
 import { Input } from "@/components/ui/input";
-import { Notice } from "@/components/ui/notice";
 import { requireUser } from "@/lib/auth/session";
 import { deleteAccountAction } from "./actions";
 import { createClient } from "@/lib/supabase/server";
@@ -16,9 +15,27 @@ export default async function SettingsPage() {
   const user = await requireUser("/profile/settings");
 
   const supabase = await createClient();
-  const { data: profile } = supabase
-    ? await supabase.from("profiles").select("display_name, phone, avatar_url").eq("id", user.id).maybeSingle()
-    : { data: null };
+  let profile: Record<string, unknown> | null = null;
+  if (supabase) {
+    const res = await supabase
+      .from("profiles")
+      .select("display_name, phone, avatar_url, phone_verified")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (!res.error) {
+      profile = (res.data as Record<string, unknown> | null) ?? null;
+    } else {
+      const fallback = await supabase
+        .from("profiles")
+        .select("display_name, phone, avatar_url")
+        .eq("id", user.id)
+        .maybeSingle();
+      profile = (fallback.data as Record<string, unknown> | null) ?? null;
+    }
+  }
+
+  const phone = (profile?.phone as string | null) ?? "";
+  const phoneVerified = Boolean(profile?.phone_verified);
 
   return (
     <div className="space-y-6">
@@ -41,10 +58,36 @@ export default async function SettingsPage() {
       </div>
 
       <SettingsForm
-        initialName={profile?.display_name ?? user.displayName}
-        initialPhone={(profile?.phone as string | null) ?? ""}
+        initialName={(profile?.display_name as string | null) ?? user.displayName}
+        initialPhone={phone}
         email={user.email ?? ""}
       />
+
+      <section className="space-y-3 rounded-[var(--radius-lg)] border border-border bg-surface p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-semibold text-text">Phone verification</h2>
+            <p className="mt-1 text-sm text-text-2">
+              {phone
+                ? phoneVerified
+                  ? `Verified (${phone}).`
+                  : `Not verified yet (${phone}). We’ll confirm it with a quick voice call.`
+                : "Add a phone number above, then verify it."}
+            </p>
+          </div>
+          {phone && !phoneVerified ? (
+            <Link
+              href="/profile/verify-phone"
+              className="inline-flex min-h-9 shrink-0 items-center rounded-full bg-royal px-3 text-xs font-medium text-white hover:bg-royal-ink"
+            >
+              Verify
+            </Link>
+          ) : null}
+        </div>
+        {phone && phoneVerified ? (
+          <p className="text-xs text-text-2">If you change your phone number, you’ll need to verify the new number.</p>
+        ) : null}
+      </section>
 
       <section className="space-y-2 rounded-[var(--radius-lg)] border border-border bg-surface p-4">
         <h2 className="text-sm font-semibold text-text">Appearance</h2>

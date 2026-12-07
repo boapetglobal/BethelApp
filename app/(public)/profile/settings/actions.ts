@@ -1,11 +1,12 @@
-"use server";
+﻿"use server";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 
 import { getCurrentUser } from "@/lib/auth/session";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { z } from "zod";
 
 export type SettingsState = { status: "idle" | "error" | "success"; message?: string };
 
@@ -14,8 +15,9 @@ const schema = z.object({
   phone: z
     .string()
     .trim()
-    .max(32)
-    .refine((value) => value === "" || /^[+0-9 ()-]{6,32}$/.test(value), "Enter a valid phone number"),
+    .min(6, "Enter a phone number")
+    .max(32, "That phone number is too long")
+    .regex(/^[+0-9 ()-]{6,32}$/, "Enter a valid phone number"),
 });
 
 export async function updateProfile(
@@ -37,16 +39,51 @@ export async function updateProfile(
   const supabase = await createClient();
   if (!supabase) return { status: "error", message: "Not configured." };
 
-  const { error } = await supabase
+  const admin = createAdminClient();
+  const db = admin ?? supabase;
+
+  const { data: existing } = await db
     .from("profiles")
-    .update({ display_name: parsed.data.displayName, phone: parsed.data.phone || null })
-    .eq("id", user.id);
+    .select("phone, phone_verified")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  const nextPhone = parsed.data.phone;
+  const phoneChanged = (existing?.phone ?? null) !== nextPhone;
+
+  const update: Record<string, unknown> = {
+    display_name: parsed.data.displayName,
+    phone: nextPhone,
+  };
+
+  if (phoneChanged) {
+    update.phone_verified = false;
+    update.phone_verified_at = null;
+    update.phone_verification_id = null;
+  }
+
+  let { error } = await db.from("profiles").update(update).eq("id", user.id);
+
+  // Backward-compatible if phone verification columns have not been migrated yet.
+  if (error && phoneChanged) {
+    const retry = await db
+      .from("profiles")
+      .update({ display_name: parsed.data.displayName, phone: nextPhone })
+      .eq("id", user.id);
+    error = retry.error;
+  }
 
   if (error) return { status: "error", message: "Could not save your profile." };
 
   revalidatePath("/profile");
   revalidatePath("/profile/settings");
-  return { status: "success", message: "Profile updated." };
+  revalidatePath("/profile/verify-phone");
+  return {
+    status: "success",
+    message: phoneChanged
+      ? "Profile updated. Please verify your new phone number."
+      : "Profile updated.",
+  };
 }
 
 export async function deleteAccountAction(formData: FormData): Promise<void> {

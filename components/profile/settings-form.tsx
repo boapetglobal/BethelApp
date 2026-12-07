@@ -1,6 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,17 +30,18 @@ export function SettingsForm({
       </div>
 
       <div>
-        <Label htmlFor="phone">Phone (optional)</Label>
+        <Label htmlFor="phone">Phone number</Label>
         <Input
           id="phone"
           name="phone"
           type="tel"
           defaultValue={initialPhone}
-          placeholder="+234 …"
+          placeholder="+234..."
           autoComplete="tel"
+          required
         />
         <p className="mt-1 text-xs text-text-2">
-          Only visible to you and, where needed, for pastoral follow-up you request.
+          Used for pastoral follow-up when you request an appointment. If you change it, you’ll need to verify it again.
         </p>
       </div>
 
@@ -56,6 +58,13 @@ export function SettingsForm({
       {state.status === "success" && state.message ? (
         <Notice tone="success" title="Saved">
           <p>{state.message}</p>
+          {state.message.toLowerCase().includes("verify") ? (
+            <p className="mt-2">
+              <Link href="/profile/verify-phone" className="font-medium text-royal hover:underline">
+                Verify phone number
+              </Link>
+            </p>
+          ) : null}
         </Notice>
       ) : null}
 

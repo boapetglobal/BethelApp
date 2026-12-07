@@ -46,16 +46,20 @@ export async function sendVoiceOtp(phone: string): Promise<
   const recipient = normalizePhone(phone);
   if (recipient.length < 8) return { ok: false, message: "Enter a valid phone number." };
 
-  // Voice OTP: POST /voiceotp with token, recipients and the numeric code.
-  const otp = String(Math.floor(100000 + Math.random() * 900000));
+  // Voice OTP: POST /sendotp with token, recipients, and channel=voiceotp.
+  // KudiSMS generates the OTP and delivers it via voice call.
   const body = new URLSearchParams({
     token,
     recipients: recipient,
-    otp,
+    otp_type: "NUMERIC",
+    otp_length: "6",
+    otp_duration: "10",
+    otp_attempts: "3",
+    channel: "voiceotp",
   });
 
   try {
-    const res = await fetch(`${KUDISMS_BASE}/voiceotp`, {
+    const res = await fetch(`${KUDISMS_BASE}/sendotp`, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body,

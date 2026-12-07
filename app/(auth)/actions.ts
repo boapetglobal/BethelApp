@@ -56,6 +56,7 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
     email: formData.get("email"),
     phone: formData.get("phone"),
     password: formData.get("password"),
+    confirmPassword: formData.get("confirmPassword"),
   });
 
   if (!parsed.success) {

@@ -30,28 +30,40 @@ export function PhoneVerificationForm({
 
   useEffect(() => {
     if (confirmState.status !== "success") {
+      setSuccessDismissed(false);
       return;
     }
-    const timer = window.setTimeout(() => setSuccessDismissed(true), 4000);
+    setSuccessDismissed(true);
+    const timer = window.setTimeout(() => setSuccessDismissed(false), 4000);
     return () => window.clearTimeout(timer);
   }, [confirmState.status]);
 
   if (confirmState.status === "success" && !successDismissed) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-bg/60 p-4 backdrop-blur-sm">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 backdrop-blur-sm"
+      >
         <div
           role="status"
           aria-live="polite"
-          className="w-full max-w-md rounded-[var(--radius-lg)] border border-[color-mix(in_srgb,var(--success)_45%,transparent)] bg-surface p-4 text-center shadow-2xl"
+          className="
+            w-full max-w-sm sm:max-w-md lg:max-w-md mx-auto rounded-2xl border border-[color-mix(in_srgb,var(--success)_40%,transparent)] bg-[color-mix(in_srgb,var(--success)_5%,transparent)] shadow-2xl p-6 transform translate-y-4 opacity-0 transition-all duration-500 ease-out sm:translate-y-0 lg:translate-y-0
+          "
         >
-          <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--success)_14%,transparent)] text-success-ink">
-            <Check aria-hidden="true" className="size-6" />
+          <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--success)_12%,transparent)] text-success-ink mb-4">
+            <Check aria-hidden="true" className="size-8" />
           </span>
-          <p className="mt-3 text-sm font-semibold text-text">{confirmState.message ?? "Phone verified"}</p>
-          <p className="mt-1 text-sm text-text-2">Your phone number is now verified.</p>
+          <p className="mt-3 text-lg font-semibold text-text text-center">{confirmState.message ?? "Phone verified"}</p>
+          <p className="mt-1 text-sm text-text-2 text-center">
+            Your phone number is now verified.
+          </p>
         </div>
       </div>
     );
+  }
+
+  if (confirmState.status === "success" && successDismissed) {
+    return null;
   }
 
   if (verified) {

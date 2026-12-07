@@ -37,6 +37,13 @@ export const registerSchema = z.object({
   email,
   phone,
   password,
+  confirmPassword: z
+    .string()
+    .min(10, "Use at least 10 characters")
+    .max(128, "That password is too long"),
+}).refine((values) => values.password === values.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
 });
 
 export const forgotPasswordSchema = z.object({ email });

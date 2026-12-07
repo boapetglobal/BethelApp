@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Permission catalogue — mirrors docs/PERMISSIONS.md.
  *
  * Roles are buckets; authorisation always asks about a permission code.
@@ -100,6 +100,12 @@ export const PERMISSIONS = [
   "analytics:read",
   "payments:read",
   "payments:refund",
+  // Appointments (pastoral care) - intentionally not granted to super_admin.
+  "appointment:create",
+  "appointment:read_own",
+  "appointment:read",
+  "appointment:update",
+  "appointment:manage",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -107,6 +113,7 @@ export type Permission = (typeof PERMISSIONS)[number];
 export const STAFF_ROLES = [
   "super_admin",
   "church_admin",
+  "pastor",
   "devotional_editor",
   "media_admin",
   "prayer_team",
@@ -122,6 +129,7 @@ export const MEMBER_ROLE = "member" as const;
 export const ROLE_LABELS: Record<StaffRole | typeof MEMBER_ROLE, string> = {
   super_admin: "Super Admin",
   church_admin: "Church Admin",
+  pastor: "Pastor",
   devotional_editor: "Devotional Editor",
   media_admin: "Media Admin",
   prayer_team: "Prayer Team",
@@ -147,10 +155,16 @@ export const MEMBER_PERMISSIONS = [
   "event:read",
   "announcement:read",
   "course:read",
+  "appointment:create",
+  "appointment:read_own",
 ] as const satisfies readonly Permission[];
 
 export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
-  super_admin: PERMISSIONS.filter((permission) => permission !== "prayer_journal:read_any"),
+  // Super admin has platform control, but pastoral appointments are excluded
+  // by product decision (pastor/church admin handle them).
+  super_admin: PERMISSIONS.filter(
+    (permission) => permission !== "prayer_journal:read_any" && !permission.startsWith("appointment:"),
+  ),
 
   church_admin: [
     "devotional:read",
@@ -230,6 +244,30 @@ export const ROLE_PERMISSIONS: Record<StaffRole, readonly Permission[]> = {
     "audit:read",
     "analytics:read",
     "payments:read",
+    "appointment:create",
+    "appointment:read_own",
+    "appointment:read",
+    "appointment:update",
+    "appointment:manage",
+  ],
+
+  pastor: [
+    "devotional:read",
+    "sermon:read",
+    "hymn:read",
+    "prayer_request:read_assigned",
+    "prayer_request:read_all",
+    "prayer_request:update_status",
+    "testimony:read_own",
+    "testimony:review",
+    "event:read",
+    "announcement:read",
+    "member:read",
+    "appointment:create",
+    "appointment:read_own",
+    "appointment:read",
+    "appointment:update",
+    "appointment:manage",
   ],
 
   devotional_editor: [

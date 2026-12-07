@@ -1,4 +1,4 @@
-import "server-only";
+﻿import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 
@@ -21,6 +21,7 @@ export type AdminOverview = {
   departmentRequests: number | null;
   draftReadingPlans: number | null;
   draftEvents: number | null;
+  appointmentsPending: number | null;
   activity: AdminActivity[];
 };
 
@@ -36,6 +37,7 @@ const EMPTY: AdminOverview = {
   departmentRequests: null,
   draftReadingPlans: null,
   draftEvents: null,
+  appointmentsPending: null,
   activity: [],
 };
 
@@ -63,6 +65,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     departmentRequests,
     draftReadingPlans,
     draftEvents,
+    appointmentsPending,
     activity,
   ] = await Promise.all([
     supabase.rpc("member_count"),
@@ -100,6 +103,10 @@ export async function getAdminOverview(): Promise<AdminOverview> {
       .eq("status", "draft"),
     supabase.from("events").select("*", { count: "exact", head: true }).eq("status", "draft"),
     supabase
+      .from("appointments")
+      .select("*", { count: "exact", head: true })
+      .eq("status", "pending"),
+    supabase
       .from("audit_logs")
       .select("id, action, entity_type, created_at")
       .order("created_at", { ascending: false })
@@ -118,6 +125,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
     departmentRequests: toCount(departmentRequests),
     draftReadingPlans: toCount(draftReadingPlans),
     draftEvents: toCount(draftEvents),
+    appointmentsPending: toCount(appointmentsPending),
     activity: activity.error
       ? []
       : ((activity.data ?? []) as Array<Record<string, unknown>>).map((row) => ({
@@ -128,3 +136,4 @@ export async function getAdminOverview(): Promise<AdminOverview> {
         })),
   };
 }
+

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import {
   CalendarDays,
@@ -117,6 +117,13 @@ export default async function AdminOverviewPage() {
           href: "/admin/departments",
         }
       : null,
+    access.permissions.has("appointment:read")
+      ? {
+          label: "Appointment requests",
+          value: overview.appointmentsPending,
+          href: "/admin/appointments",
+        }
+      : null,
     access.permissions.has("devotional:update")
       ? {
           label: "Devotionals scheduled",
@@ -189,7 +196,7 @@ export default async function AdminOverviewPage() {
                 {stat.href ? <ChevronRight aria-hidden="true" className="size-4 text-text-2" /> : null}
               </div>
               <p className="mt-3 text-2xl font-semibold tabular-nums text-text">
-                {stat.value ?? "—"}
+                {stat.value ?? "â€”"}
               </p>
               <p className="mt-0.5 text-sm text-text-2">{stat.label}</p>
             </>
@@ -265,7 +272,7 @@ export default async function AdminOverviewPage() {
                     <span className="min-w-0 truncate text-text">{queue.label}</span>
                     <span className="flex shrink-0 items-center gap-1.5">
                       <span className="font-semibold tabular-nums text-royal-ink">
-                        {queue.value ?? "—"}
+                        {queue.value ?? "â€”"}
                       </span>
                       <ChevronRight aria-hidden="true" className="size-3.5 text-text-2" />
                     </span>
@@ -302,7 +309,7 @@ export default async function AdminOverviewPage() {
                     {formatInTimeZone(
                       new Date(item.createdAt),
                       CHURCH_TIMEZONE,
-                      "d MMM · HH:mm",
+                      "d MMM Â· HH:mm",
                     )}
                   </span>
                 </li>
@@ -314,3 +321,4 @@ export default async function AdminOverviewPage() {
     </div>
   );
 }
+

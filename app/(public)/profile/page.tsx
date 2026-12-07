@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import {
   BookMarked,
   BookOpen,
+  CalendarClock,
   ChevronRight,
   LogOut,
   Quote,
@@ -28,6 +29,12 @@ const ROWS = [
     description: "Teams you belong to and requests",
     icon: UsersRound,
     href: "/profile/departments",
+  },
+  {
+    label: "Appointments",
+    description: "Book time with the pastor",
+    icon: CalendarClock,
+    href: "/appointments",
   },
   {
     label: "Bookmarks",
@@ -187,3 +194,4 @@ export default async function ProfilePage() {
     </div>
   );
 }
+

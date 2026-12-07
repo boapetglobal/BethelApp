@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -76,6 +76,12 @@ const GROUPS: Array<{ title: string; items: Item[] }> = [
         label: "Prayer Requests",
         icon: Heart,
         needs: ["prayer_request:read_assigned", "prayer_request:read_all"],
+      },
+      {
+        href: "/admin/appointments",
+        label: "Appointments",
+        icon: CalendarDays,
+        needs: ["appointment:read", "appointment:manage"],
       },
       {
         href: "/admin/testimonies",
@@ -208,3 +214,5 @@ export function AdminSidebar({ permissions }: { permissions: readonly Permission
     </aside>
   );
 }
+
+

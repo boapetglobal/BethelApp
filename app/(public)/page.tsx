@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import {
   BookOpen,
   CalendarDays,
@@ -33,6 +33,7 @@ export const dynamic = "force-dynamic";
 const QUICK_ACTIONS = [
   { href: "/media", label: "Sermons", icon: Headphones },
   { href: "/events", label: "Events", icon: CalendarDays },
+  { href: "/appointments", label: "Appointments", icon: HeartHandshake },
   { href: "/testimonies", label: "Testimonies", icon: Quote },
 ] as const;
 
@@ -109,7 +110,7 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {/* Today's devotional — compact card, the app's daily reason to open. */}
+      {/* Today's devotional â€” compact card, the app's daily reason to open. */}
       {sections.devotional ? (
         today ? (
         <Link
@@ -132,7 +133,7 @@ export default async function HomePage() {
             {today.excerpt ? (
               <p className="line-clamp-1 text-[0.72rem] leading-snug text-text-2">{today.excerpt}</p>
             ) : null}
-            <p className="mt-2 text-xs font-medium text-royal">Read now →</p>
+            <p className="mt-2 text-xs font-medium text-royal">Read now â†’</p>
           </div>
         </Link>
       ) : (
@@ -142,7 +143,7 @@ export default async function HomePage() {
         >
           <Quote aria-hidden="true" className="size-4 shrink-0 text-text-2" />
           <span className="text-xs text-text-2">
-            <span className="font-medium text-text">No devotional today</span> — browse the archive
+            <span className="font-medium text-text">No devotional today</span> â€” browse the archive
           </span>
         </Link>
         )
@@ -172,13 +173,13 @@ export default async function HomePage() {
           <span className="min-w-0 flex-1">
             <span className="block truncate text-xs font-medium text-text">{resume.title}</span>
             <span className="block text-[0.7rem] text-text-2">
-              Continue · {Math.floor(resume.position / 60)} min in
+              Continue Â· {Math.floor(resume.position / 60)} min in
             </span>
           </span>
         </Link>
       ) : null}
 
-      {/* Four compact targets — thumb-reachable, one row. */}
+      {/* Four compact targets â€” thumb-reachable, one row. */}
       {sections.quick_actions ? (
         <section aria-label="Quick actions" className="grid grid-cols-3 gap-2">
         {QUICK_ACTIONS.map((action) => {
@@ -251,3 +252,4 @@ export default async function HomePage() {
     </div>
   );
 }
+

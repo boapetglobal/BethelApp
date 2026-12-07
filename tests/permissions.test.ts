@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+﻿import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
@@ -16,6 +16,7 @@ import {
 const migration = [
   "../supabase/migrations/20261123000200_identity_permissions.sql",
   "../supabase/migrations/20261203000100_departments.sql",
+  "../supabase/migrations/20261203001100_appointments.sql",
 ]
   .map((path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8"))
   .join("\n");
@@ -50,8 +51,10 @@ describe("role grants", () => {
     expect(MEMBER_PERMISSIONS as readonly string[]).not.toContain("prayer_journal:read_any");
   });
 
-  it("gives super_admin everything except the ungrantable permission", () => {
-    const expected = PERMISSIONS.filter((code) => !NEVER_GRANTABLE.includes(code));
+  it("gives super_admin everything except ungrantable and pastoral appointments", () => {
+    const expected = PERMISSIONS.filter(
+      (code) => !NEVER_GRANTABLE.includes(code) && !code.startsWith("appointment:"),
+    );
     expect([...ROLE_PERMISSIONS.super_admin].sort()).toEqual([...expected].sort());
   });
 
@@ -86,5 +89,16 @@ describe("role grants", () => {
     expect(can("church_admin", "permission:assign")).toBe(false);
     expect(can("church_admin", "member:read_contact")).toBe(false);
     expect(can("church_admin", "devotional:publish")).toBe(true);
+  });
+
+  it("scopes appointments to pastor and church_admin (not super_admin)", () => {
+    expect(can("pastor", "appointment:read")).toBe(true);
+    expect(can("pastor", "appointment:manage")).toBe(true);
+    expect(can("church_admin", "appointment:read")).toBe(true);
+    expect(can("super_admin", "appointment:read")).toBe(false);
+    expect(can("super_admin", "appointment:manage")).toBe(false);
+    expect(can("member", "appointment:create")).toBe(true);
+    expect(can("member", "appointment:read_own")).toBe(true);
+    expect(can("member", "appointment:read")).toBe(false);
   });
 });

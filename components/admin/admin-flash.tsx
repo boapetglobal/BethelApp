@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -40,6 +40,15 @@ const TITLES: Record<string, Record<string, string>> = {
     status: "Prayer request updated.",
     assigned: "Prayer request assigned.",
     notes: "Notes saved.",
+  },
+  appointments: {
+    "1": "Appointment updated.",
+    saved: "Appointment updated.",
+    confirmed: "Appointment confirmed.",
+    declined: "Appointment declined.",
+    completed: "Appointment completed.",
+    cancelled: "Appointment cancelled.",
+    pending: "Appointment updated.",
   },
   devotionals: {
     "1": "Devotional saved.",
@@ -155,3 +164,4 @@ export function AdminFlash() {
     </div>
   );
 }
+

@@ -1,6 +1,7 @@
 ﻿"use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +26,33 @@ export function PhoneVerificationForm({
 }) {
   const [sendState, sendAction, sending] = useActionState(sendPhoneVerificationOtp, initial);
   const [confirmState, confirmAction, confirming] = useActionState(confirmPhoneVerificationOtp, initial);
+  const [successDismissed, setSuccessDismissed] = useState(false);
+
+  useEffect(() => {
+    if (confirmState.status !== "success") {
+      return;
+    }
+    const timer = window.setTimeout(() => setSuccessDismissed(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [confirmState.status]);
+
+  if (confirmState.status === "success" && !successDismissed) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-bg/60 p-4 backdrop-blur-sm">
+        <div
+          role="status"
+          aria-live="polite"
+          className="w-full max-w-md rounded-[var(--radius-lg)] border border-[color-mix(in_srgb,var(--success)_45%,transparent)] bg-surface p-4 text-center shadow-2xl"
+        >
+          <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--success)_14%,transparent)] text-success-ink">
+            <Check aria-hidden="true" className="size-6" />
+          </span>
+          <p className="mt-3 text-sm font-semibold text-text">{confirmState.message ?? "Phone verified"}</p>
+          <p className="mt-1 text-sm text-text-2">Your phone number is now verified.</p>
+        </div>
+      </div>
+    );
+  }
 
   if (verified) {
     return (

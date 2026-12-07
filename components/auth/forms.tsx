@@ -128,6 +128,21 @@ export function RegisterForm() {
       </div>
 
       <div>
+        <Label htmlFor="phone">Phone number</Label>
+        <Input
+          id="phone"
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          required
+          invalid={Boolean(state.fieldErrors?.phone)}
+        />
+        <FieldError>{state.fieldErrors?.phone}</FieldError>
+        <p className="mt-1.5 text-sm text-text-2">Required so the pastor can reach you about appointments.</p>
+      </div>
+
+      <div>
         <Label htmlFor="password">Password</Label>
         <Input
           id="password"

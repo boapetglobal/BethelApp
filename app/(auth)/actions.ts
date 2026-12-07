@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { isSupabaseConfigured, siteUrl } from "@/lib/env";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/utils";
 import {
@@ -53,6 +54,7 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
   const parsed = registerSchema.safeParse({
     displayName: formData.get("displayName"),
     email: formData.get("email"),
+    phone: formData.get("phone"),
     password: formData.get("password"),
   });
 
@@ -67,7 +69,7 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      data: { display_name: parsed.data.displayName },
+      data: { display_name: parsed.data.displayName, phone: parsed.data.phone },
       emailRedirectTo: `${siteUrl}/auth/confirm`,
     },
   });
@@ -78,6 +80,20 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
       message:
         "We could not create that account. If you already registered, sign in or reset your password.",
     };
+  }
+
+  const admin = createAdminClient();
+  if (admin && data.user) {
+    const { error: profileError } = await admin
+      .from("profiles")
+      .update({ phone: parsed.data.phone })
+      .eq("id", data.user.id);
+    if (profileError) {
+      return {
+        status: "error",
+        message: "We could not save your phone number. Please update it in your profile.",
+      };
+    }
   }
 
   if (data.session) {

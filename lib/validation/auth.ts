@@ -16,6 +16,13 @@ const password = z
   .min(10, "Use at least 10 characters")
   .max(128, "That password is too long");
 
+const phone = z
+  .string()
+  .trim()
+  .min(6, "Enter a phone number")
+  .max(32, "That phone number is too long")
+  .regex(/^[+0-9 ()-]{6,32}$/, "Enter a valid phone number");
+
 export const loginSchema = z.object({
   email,
   password: z.string().min(1, "Enter your password"),
@@ -28,6 +35,7 @@ export const registerSchema = z.object({
     .min(2, "Enter your name")
     .max(80, "That name is too long"),
   email,
+  phone,
   password,
 });
 

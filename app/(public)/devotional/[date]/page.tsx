@@ -8,6 +8,7 @@ import { ContentRenderer } from "@/lib/content/render";
 import { Badge } from "@/components/ui/badge";
 import { Notice } from "@/components/ui/notice";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getScripturePassage } from "@/lib/services/bible-reference";
 import {
   getNeighbourDates,
   getPublishedByDate,
@@ -72,9 +73,10 @@ export default async function DevotionalPage({ params }: { params: Params }) {
   }
 
   const devotional = result.data;
-  const [neighbours, bookmarked] = await Promise.all([
+  const [neighbours, bookmarked, passage] = await Promise.all([
     getNeighbourDates(date),
     isBookmarked(devotional.id, user?.id ?? null),
+    getScripturePassage(devotional.scriptureReference),
   ]);
 
   const isToday = date === churchToday();
@@ -100,14 +102,35 @@ export default async function DevotionalPage({ params }: { params: Params }) {
         <h1 className="mt-1 line-clamp-1 font-display text-lg leading-snug tracking-tight text-text">
           {devotional.title}
         </h1>
-        <p className="truncate whitespace-nowrap text-[0.65rem] leading-relaxed text-text-2">
+        <p className="text-[0.65rem] leading-relaxed text-text-2">
           {devotional.authorName ? `By: ${devotional.authorName} · ` : ""}
           Date: {formatLongDate(date)}
           {devotional.scriptureReference ? ` · Text: ${devotional.scriptureReference}` : ""}
         </p>
       </div>
 
-      {devotional.scriptureText ? (
+      {passage ? (
+        <section className="rounded-[var(--radius-md)] border border-gold/40 bg-surface px-4 py-4">
+          <p className="text-center text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-gold-ink">
+            {passage.reference}
+          </p>
+          <div className="mt-3 space-y-2 font-serif text-[0.98rem] leading-relaxed text-text">
+            {passage.verses.map((verse) => (
+              <p key={`${verse.chapter}-${verse.number}`} className="text-pretty">
+                <sup className="mr-1 align-super font-sans text-[0.7em] font-semibold text-text-2">
+                  {verse.number}
+                </sup>
+                {verse.text}
+              </p>
+            ))}
+          </div>
+          <p className="mt-3 text-center text-[0.65rem] text-text-2">
+            <Link href={passage.href} className="underline underline-offset-2 hover:text-royal">
+              Read in {passage.versionAbbreviation}
+            </Link>
+          </p>
+        </section>
+      ) : devotional.scriptureText ? (
         <blockquote className="rounded-[var(--radius-md)] border border-gold/40 bg-surface px-4 py-3 text-center">
           <p className="font-serif text-[0.98rem] leading-relaxed text-text">
             {devotional.scriptureText}

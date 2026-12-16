@@ -6,13 +6,14 @@ import {
   CalendarClock,
   ChevronRight,
   LogOut,
+  Mail,
+  Phone,
   Quote,
   Settings,
   ShieldCheck,
   UsersRound,
 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Notice } from "@/components/ui/notice";
 import { signOut } from "@/app/(auth)/actions";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -115,10 +116,6 @@ export default async function ProfilePage() {
             <p className="truncate text-sm font-semibold text-text">{user.displayName}</p>
             <p className="truncate text-xs text-text-2">{user.email}</p>
           </div>
-          <div className="flex flex-col items-end gap-1">
-            {!user.emailVerified ? <Badge tone="warning">Verify email</Badge> : null}
-            {phone && !phoneVerified ? <Badge tone="warning">Verify phone</Badge> : null}
-          </div>
         </section>
       ) : (
         <Notice
@@ -140,15 +137,6 @@ export default async function ProfilePage() {
           ) : null}
         </Notice>
       )}
-
-      {user && phone && !phoneVerified ? (
-        <Notice tone="warning" title="Verify your phone number">
-          <p>We need to confirm your phone number with a quick voice call.</p>
-          <Link href="/profile/verify-phone" className="font-medium text-royal hover:underline">
-            Verify now
-          </Link>
-        </Notice>
-      ) : null}
 
       <section className="flex items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[color-mix(in_srgb,var(--gold)_45%,transparent)] bg-[color-mix(in_srgb,var(--gold)_10%,transparent)] p-3.5">
         <div>
@@ -209,6 +197,55 @@ export default async function ProfilePage() {
       <p className="px-1 text-xs leading-relaxed text-text-2">
         Your prayer journal and Bible notes are private to you. No administrator can read them.
       </p>
+
+      {user && ((phone && !phoneVerified) || !user.emailVerified) ? (
+        <section
+          aria-label="Account notices"
+          className="overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface"
+        >
+          <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2">
+            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-text-2">
+              Notifications
+            </p>
+            <span className="rounded-full bg-[color-mix(in_srgb,var(--warning)_14%,transparent)] px-2 py-0.5 text-[0.6rem] font-semibold text-warning-ink">
+              {(phone && !phoneVerified ? 1 : 0) + (user.emailVerified ? 0 : 1)}
+            </span>
+          </div>
+          <div className="max-h-44 divide-y divide-border overflow-y-auto">
+            {phone && !phoneVerified ? (
+              <Link
+                href="/profile/verify-phone"
+                className="flex items-start gap-2.5 px-3.5 py-3 transition-colors hover:bg-surface-2"
+              >
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--warning)_14%,transparent)] text-warning-ink">
+                  <Phone aria-hidden="true" className="size-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-text">Verify your phone</span>
+                  <span className="block text-xs text-text-2">
+                    Confirm your number with a quick voice call.
+                  </span>
+                  <span className="mt-1 inline-block text-xs font-medium text-royal">Verify now</span>
+                </span>
+              </Link>
+            ) : null}
+
+            {!user.emailVerified ? (
+              <div className="flex items-start gap-2.5 px-3.5 py-3">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--warning)_14%,transparent)] text-warning-ink">
+                  <Mail aria-hidden="true" className="size-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-text">Verify your email</span>
+                  <span className="block text-xs text-text-2">
+                    Check your inbox for the verification link.
+                  </span>
+                </span>
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
 
       {profile.supportEmail ? (
         <p className="px-1 text-xs text-text-2">

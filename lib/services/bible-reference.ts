@@ -6,8 +6,13 @@ import {
   listVersions,
   pickVersion,
   type BibleBook,
+  type BibleVersion,
 } from "@/lib/services/bible";
-import { normalizeBookName, parseScriptureReference } from "@/lib/scripture";
+import {
+  extractVersionHint,
+  normalizeBookName,
+  parseScriptureReference,
+} from "@/lib/scripture";
 
 export type PassageVerse = { chapter: number; number: number; text: string };
 
@@ -66,6 +71,22 @@ function resolveBook(books: BibleBook[], key: string): BibleBook | null {
   );
 }
 
+function resolveVersionHint(
+  versions: BibleVersion[],
+  hint: string | null,
+): BibleVersion | null {
+  if (!hint) return null;
+  const wanted = hint.trim().toLowerCase();
+  return (
+    versions.find(
+      (version) =>
+        version.code.toLowerCase() === wanted ||
+        version.abbreviation.toLowerCase() === wanted ||
+        version.name.toLowerCase() === wanted,
+    ) ?? null
+  );
+}
+
 /**
  * Pulls the full verse text for a reference such as "Psalm 30:5" from the
  * Text Bible stored in Supabase. Returns null when the reference cannot be
@@ -84,7 +105,10 @@ export async function getScripturePassage(
   const book = resolveBook(books, parsed.book);
   if (!book) return null;
 
-  const version = pickVersion(versions, options.versionCode);
+  const version = options.versionCode
+    ? pickVersion(versions, options.versionCode)
+    : resolveVersionHint(versions, extractVersionHint(reference)) ??
+      pickVersion(versions, undefined);
   if (!version) return null;
 
   const chapter = Math.min(parsed.chapter, book.chapterCount);

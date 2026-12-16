@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeBookName, parseScriptureReference } from "@/lib/scripture";
+import {
+  extractVersionHint,
+  normalizeBookName,
+  parseScriptureReference,
+} from "@/lib/scripture";
 
 describe("scripture references", () => {
   it("normalises book names and numeral forms", () => {
@@ -41,6 +45,17 @@ describe("scripture references", () => {
       startVerse: null,
       endVerse: null,
     });
+  });
+
+  it("parses references with a translation hint", () => {
+    expect(parseScriptureReference("Matthew 1:23 (KJV)")).toEqual({
+      book: "matthew",
+      chapter: 1,
+      startVerse: 23,
+      endVerse: null,
+    });
+    expect(extractVersionHint("Matthew 1:23 (KJV)")).toBe("KJV");
+    expect(extractVersionHint("John 3:16")).toBeNull();
   });
 
   it("rejects text that is not a reference", () => {

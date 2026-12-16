@@ -21,6 +21,13 @@ export function normalizeBookName(value: string): string {
     .trim();
 }
 
+/** Target translation written as a trailing hint, e.g. "John 3:16 (KJV)". */
+export function extractVersionHint(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const match = /\(([^()]{1,24})\)\s*$/.exec(value.trim());
+  return match?.[1]?.trim() || null;
+}
+
 const REFERENCE_PATTERN =
   /^\s*((?:[1-3]\s*)?[A-Za-z][A-Za-z.'\-\s]*?)\s+(\d{1,3})(?:\s*:\s*(\d{1,3})(?:\s*(?:-|–|—|to)\s*(\d{1,3}))?)?\s*$/i;
 
@@ -33,7 +40,9 @@ export function parseScriptureReference(
 ): ParsedScriptureReference | null {
   if (!value) return null;
 
-  const match = REFERENCE_PATTERN.exec(value.trim());
+  // Ignore a trailing translation hint such as "(KJV)" when parsing.
+  const cleaned = value.trim().replace(/\s*\([^()]*\)\s*$/, "").trim();
+  const match = REFERENCE_PATTERN.exec(cleaned);
   if (!match) return null;
 
   const book = normalizeBookName(match[1] ?? "");

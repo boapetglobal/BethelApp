@@ -5,10 +5,11 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { BookmarkButton } from "@/components/devotional/bookmark-button";
 import { ContentRenderer } from "@/lib/content/render";
+import { documentText, type ContentNode } from "@/lib/content/types";
 import { Badge } from "@/components/ui/badge";
 import { Notice } from "@/components/ui/notice";
 import { getCurrentUser } from "@/lib/auth/session";
-import { getScripturePassage } from "@/lib/services/bible-reference";
+import { getScripturePassage, type ScripturePassage } from "@/lib/services/bible-reference";
 import {
   getNeighbourDates,
   getPublishedByDate,
@@ -20,6 +21,37 @@ import { isValidCalendarDate } from "@/lib/validation/devotional";
 export const revalidate = 300;
 
 type Params = Promise<{ date: string }>;
+
+function normalizeVerseText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[*“”"'‘’]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Ministers often paste the verse at the top of the body as well. When the
+ * passage we just fetched is that same opening block, drop it so the reader
+ * sees the verse once — with its number and translation link.
+ */
+function withoutDuplicateLeadingVerse(
+  document: ContentNode,
+  passage: ScripturePassage,
+): ContentNode {
+  const blocks = document.content ?? [];
+  if (blocks.length === 0) return document;
+
+  const firstText = normalizeVerseText(documentText(blocks[0]));
+  if (firstText.length < 20) return document;
+
+  const verseText = normalizeVerseText(
+    passage.verses.map((verse) => verse.text).join(" "),
+  );
+  const duplicates = verseText.includes(firstText) || firstText.includes(verseText);
+
+  return duplicates ? { ...document, content: blocks.slice(1) } : document;
+}
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { date } = await params;
@@ -80,6 +112,9 @@ export default async function DevotionalPage({ params }: { params: Params }) {
   ]);
 
   const isToday = date === churchToday();
+  const content = passage
+    ? withoutDuplicateLeadingVerse(devotional.contentJson, passage)
+    : devotional.contentJson;
 
   return (
     <article className="space-y-4">
@@ -139,7 +174,7 @@ export default async function DevotionalPage({ params }: { params: Params }) {
       ) : null}
 
       <div className="measure-reading mx-auto text-center [&_ol]:text-left [&_ul]:text-left">
-        <ContentRenderer document={devotional.contentJson} />
+        <ContentRenderer document={content} />
       </div>
 
       {devotional.reflection ? (

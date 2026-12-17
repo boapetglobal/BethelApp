@@ -36,7 +36,7 @@ Tiers reflect **commercial class**, not quality. Free = legally distributable wi
 | Version | Abbrev | Language | Notes | Verify |
 |---|---|---|---|---|
 | King James Version | KJV | English | Default. Public domain in most jurisdictions; UK Crown letters-patent nuance should be confirmed for UK distribution. | ⬜ |
-| American Standard Version (1901) | ASV | English | Public domain; scholarly, literal | ⬜ |
+| American Standard Version (1901) | ASV | English | Public domain; scholarly, literal. **Deactivated** 17 Dec 2026 — ministry asked for the Good News Version in its place (row kept, inactive). | ⬜ |
 | World English Bible | WEB | English | Public domain, **modern English** — the free-tier answer to "I don't understand the KJV" | ⬜ |
 | Young's Literal Translation | YLT | English | Public domain; study/literal | ⬜ |
 | Bible in Basic English | BBE | English | Public domain; simplified vocabulary — strong for ESL and older readers | ⬜ |
@@ -64,7 +64,7 @@ This tier is where BETHEL can genuinely differentiate from the reference app: a 
 | New American Standard Bible | NASB | Lockman | Literal, study |
 | Amplified Bible | AMP | Zondervan | Expansive; niche but requested |
 | The Message | MSG | NavPress | Paraphrase; useful for teens, controversial for study |
-| Good News Translation | GNT | American Bible Society | Very widely used in Nigeria; often licensable for ministry use |
+| Good News Translation (Good News Version) | GNT/GNV | American Bible Society | **Requested as the replacement for ASV.** Copyright ABS; general fair use allows only up to 500 verses and forbids an entire book — full Bible in the app needs written permission / a licence (`licensing@americanbible.org`). Do not import until permission is on file. |
 | Contemporary English Version | CEV | American Bible Society | Plain English |
 | New International Reader's Version | NIrV | Biblica | Simplified — good for teens and new readers |
 | Yoruba Contemporary Bible | YCB | Biblica | The modern Yoruba option; essential for younger Yoruba members |

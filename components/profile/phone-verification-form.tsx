@@ -129,8 +129,11 @@ export function PhoneVerificationForm({
       {overlay}
 
       {!configured ? (
-        <Notice tone="warning" title="Verification not configured">
-          <p>Phone verification is not available right now. Please contact the church office.</p>
+        <Notice tone="warning" title="Voice calls unavailable">
+          <p>
+            Voice verification calls are not available right now. If the church office gave you a
+            code, you can still enter it below.
+          </p>
         </Notice>
       ) : null}
 
@@ -181,6 +184,9 @@ export function PhoneVerificationForm({
             required
             maxLength={8}
           />
+          <p className="mt-1.5 text-xs leading-relaxed text-text-2">
+            Enter the code you heard on the call, or the code issued by the church office.
+          </p>
         </div>
 
         {confirmState.status === "error" && confirmState.message ? (
@@ -194,7 +200,7 @@ export function PhoneVerificationForm({
           </Notice>
         ) : null}
 
-        <Button type="submit" loading={confirming} disabled={!configured}>
+        <Button type="submit" loading={confirming}>
           Confirm code
         </Button>
       </form>

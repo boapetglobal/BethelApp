@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Lock } from "lucide-react";
 
+import { OfficePhoneCodeForm } from "@/components/admin/office-phone-code-form";
 import { MembershipBadge } from "@/components/departments/membership-badge";
 import { Badge } from "@/components/ui/badge";
 import { Notice } from "@/components/ui/notice";
 import { grantRoleAction, revokeRoleAction } from "@/app/(admin)/admin/members/actions";
 import { getAdminAccess } from "@/lib/auth/session";
+import { getMemberPhoneStatus } from "@/lib/services/office-verification";
 import { ROLE_LABELS, type StaffRole } from "@/lib/permissions";
 import { getMember, listRoleOptions } from "@/lib/services/members";
 import { formatListDate, initials } from "@/lib/utils";
@@ -60,6 +62,8 @@ export default async function AdminMemberPage({
   const member = await getMember(id);
   if (!member) notFound();
 
+  const phoneStatus = await getMemberPhoneStatus(member.id);
+  const canIssueOfficeCode = access.permissions.has("member:update");
   const roleOptions = access.permissions.has("role:grant") ? await listRoleOptions() : [];
   const canGrant = access.permissions.has("role:grant");
   const canRevoke = access.permissions.has("role:revoke");
@@ -126,9 +130,16 @@ export default async function AdminMemberPage({
                   </div>
                 ) : null}
                 {member.phone ? (
-                  <div className="flex flex-wrap gap-x-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <dt className="text-text-2">Phone</dt>
-                    <dd className="text-text">{member.phone}</dd>
+                    <dd className="flex flex-wrap items-center gap-2 text-text">
+                      <span>{member.phone}</span>
+                      {phoneStatus.phoneVerified ? (
+                        <Badge tone="success">Verified</Badge>
+                      ) : (
+                        <Badge tone="warning">Not verified</Badge>
+                      )}
+                    </dd>
                   </div>
                 ) : null}
               </dl>
@@ -139,6 +150,36 @@ export default async function AdminMemberPage({
               </p>
             )}
           </section>
+
+          {canIssueOfficeCode ? (
+            <section className="rounded-[var(--radius-lg)] border border-border bg-surface p-4">
+              <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-text-2">
+                Phone verification
+              </h2>
+              {!member.phone ? (
+                <p className="mt-3 text-sm text-text-2">
+                  No phone number on file. The member can add one in Account settings.
+                </p>
+              ) : phoneStatus.phoneVerified ? (
+                <p className="mt-3 text-sm text-text-2">
+                  This member&apos;s phone number is verified
+                  {phoneStatus.phoneVerifiedAt
+                    ? ` (${formatListDate(phoneStatus.phoneVerifiedAt)})`
+                    : ""}
+                  .
+                </p>
+              ) : (
+                <>
+                  <p className="mt-2 text-sm text-text-2">
+                    If voice calls cannot reach the member, confirm their identity in person at the
+                    church office and generate a single-use code for them to enter under{" "}
+                    <span className="font-medium text-text">Profile → Verify phone</span>.
+                  </p>
+                  <OfficePhoneCodeForm userId={member.id} />
+                </>
+              )}
+            </section>
+          ) : null}
 
           <section className="rounded-[var(--radius-lg)] border border-border bg-surface p-4">
             <div className="flex items-center justify-between">

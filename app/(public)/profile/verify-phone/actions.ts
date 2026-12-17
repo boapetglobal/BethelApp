@@ -13,6 +13,7 @@ import {
 } from "@/lib/services/kudisms";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { verifyOfficeCode } from "@/lib/services/office-verification";
 
 export type PhoneOtpState = {
   status: "idle" | "error" | "success";
@@ -26,7 +27,7 @@ export type PhoneDeliveryState = {
 };
 
 const otpSchema = z.object({
-  otp: z.string().trim().regex(/^\d{4,8}$/, "Enter the code you heard on the call."),
+  otp: z.string().trim().regex(/^\d{4,8}$/, "Enter the 6-digit verification code."),
 });
 
 async function getOwnPhone() {
@@ -110,6 +111,14 @@ export async function sendPhoneVerificationOtp(
     return { status: "error", message: "Phone verification is not available yet. Please try again after the latest update is applied." };
   }
 
+  // A new voice call supersedes any office-issued code. Ignore errors when the
+  // office-code table has not been migrated yet.
+  await supabase
+    .from("phone_office_verifications")
+    .update({ used_at: new Date().toISOString() })
+    .eq("user_id", user.id)
+    .is("used_at", null);
+
   revalidatePath("/profile");
   revalidatePath("/profile/settings");
   return { status: "success", message: result.message, verificationSent: true };
@@ -164,20 +173,37 @@ export async function confirmPhoneVerificationOtp(
   _prev: PhoneOtpState,
   formData: FormData,
 ): Promise<PhoneOtpState> {
-  const { user, verificationId } = await getOwnPhone();
+  const { user, phone, verificationId } = await getOwnPhone();
   if (!user) return { status: "error", message: "Sign in first." };
+  if (!phone) return { status: "error", message: "Add a phone number in Account settings first." };
 
   const parsed = otpSchema.safeParse({ otp: formData.get("otp") });
   if (!parsed.success) {
     return {
       status: "error",
-      message: parsed.error.issues[0]?.message ?? "Enter the code you heard on the call.",
+      message: parsed.error.issues[0]?.message ?? "Enter the 6-digit verification code.",
       verificationSent: true,
     };
   }
 
+  // Fallback: a code issued in person by the church office under Admin → Members.
+  const officeResult = await verifyOfficeCode(user.id, phone, parsed.data.otp);
+  if (officeResult.status === "verified") {
+    revalidatePath("/profile");
+    revalidatePath("/profile/settings");
+    revalidatePath("/profile/verify-phone");
+    return { status: "success", message: "Phone number verified. Thank you.", verificationSent: true };
+  }
+  if (officeResult.status === "invalid") {
+    return { status: "error", message: officeResult.message, verificationSent: true };
+  }
+
   if (!verificationId) {
-    return { status: "error", message: "Request a verification call first.", verificationSent: false };
+    return {
+      status: "error",
+      message: "Enter the code given by the church office, or request a verification call first.",
+      verificationSent: false,
+    };
   }
 
   if (!isPhoneVerificationConfigured()) {

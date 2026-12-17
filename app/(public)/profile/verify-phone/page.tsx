@@ -37,13 +37,18 @@ export default async function VerifyPhonePage() {
       <header>
         <h1 className="font-display text-2xl tracking-tight text-text">Verify your phone number</h1>
         <p className="mt-1 text-sm text-text-2">
-          We confirm your number with a quick voice call. Your number is used for pastoral follow-up when you request an appointment.
+          We confirm your number with a quick voice call. If a call cannot reach you, the church
+          office can give you a 6-digit code to enter instead. Your number is used for pastoral
+          follow-up when you request an appointment.
         </p>
       </header>
 
       {!configured ? (
-        <Notice tone="info" title="Setup needed">
-          <p>Phone verification will be available once the church’s KudiSMS voice OTP service is connected.</p>
+        <Notice tone="info" title="Voice calls need setup">
+          <p>
+            Voice verification calls are not available right now. A code issued by the church
+            office still works below.
+          </p>
         </Notice>
       ) : null}
 

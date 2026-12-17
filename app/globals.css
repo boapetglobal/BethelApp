@@ -344,6 +344,24 @@
   animation: bethel-pulse 1.6s ease-in-out infinite;
 }
 
+@keyframes bethel-ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ticker-track {
+  animation: bethel-ticker 38s linear infinite;
+  will-change: transform;
+}
+
+.group:hover .ticker-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

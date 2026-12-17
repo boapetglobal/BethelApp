@@ -56,7 +56,7 @@ export default async function HomePage() {
   const firstName = user?.displayName.trim().split(/\s+/)[0] ?? "";
   const [devotional, announcements, resume, videos, profile, sections] = await Promise.all([
     configured ? getPublishedByDate(churchToday()) : Promise.resolve(null),
-    configured ? listActiveAnnouncements(1) : Promise.resolve([]),
+    configured ? listActiveAnnouncements(5) : Promise.resolve([]),
     user ? getContinueListening(user.id) : Promise.resolve(null),
     latestVideos(2),
     getChurchProfile(),
@@ -66,7 +66,6 @@ export default async function HomePage() {
   const needsSchema =
     devotional !== null && !devotional.ok && "code" in devotional && devotional.code === "not-migrated";
   const today = devotional && devotional.ok ? devotional.data : null;
-  const announcement = announcements[0] ?? null;
 
   return (
     <div className="space-y-3 pb-1">
@@ -110,6 +109,32 @@ export default async function HomePage() {
         </section>
       ) : null}
 
+      {/* Notices — a slim ticker that stays pinned under the header while scrolling. */}
+      {sections.announcement && announcements.length > 0 ? (
+        <div className="sticky top-14 z-20 -mx-5 border-b border-border bg-bg/95 backdrop-blur-md sm:-mx-8">
+          <Link
+            href="/announcements"
+            aria-label="Church notices"
+            className="group flex h-8 items-center gap-2 overflow-hidden px-5 sm:px-8"
+          >
+            <Megaphone aria-hidden="true" className="size-3.5 shrink-0 text-warning-ink" />
+            <span className="relative min-w-0 flex-1 overflow-hidden">
+              <span className="ticker-track flex w-max items-center gap-8 whitespace-nowrap text-[0.7rem] leading-none text-text-2">
+                {[...announcements, ...announcements].map((item, index) => (
+                  <span key={`${item.id}-${index}`} className="flex items-center gap-1.5">
+                    <span className="font-medium text-text">{item.title}</span>
+                    <span>{item.message}</span>
+                    <span aria-hidden="true" className="text-gold">
+                      •
+                    </span>
+                  </span>
+                ))}
+              </span>
+            </span>
+          </Link>
+        </div>
+      ) : null}
+
       {/* Today's devotional â€” compact card, the app's daily reason to open. */}
       {sections.devotional ? (
         today ? (
@@ -147,19 +172,6 @@ export default async function HomePage() {
           </span>
         </Link>
         )
-      ) : null}
-
-      {sections.announcement && announcement ? (
-        <Link
-          href="/announcements"
-          className="flex items-center gap-2.5 rounded-[var(--radius-lg)] border border-[color-mix(in_srgb,var(--warning)_45%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] px-3.5 py-2.5"
-        >
-          <Megaphone aria-hidden="true" className="size-4 shrink-0 text-warning-ink" />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-xs font-medium text-text">{announcement.title}</span>
-            <span className="block truncate text-[0.7rem] text-text-2">{announcement.message}</span>
-          </span>
-        </Link>
       ) : null}
 
       {sections.continue && resume ? (

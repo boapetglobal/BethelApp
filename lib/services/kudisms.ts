@@ -46,10 +46,10 @@ export async function sendVoiceOtp(phone: string): Promise<
   const recipient = normalizePhone(phone);
   if (recipient.length < 8) return { ok: false, message: "Enter a valid phone number." };
 
-  // Voice OTP: POST /sendotp with token, recipients, otp_type=NUMERIC and
-  // channel=voiceotp. KudiSMS requires `channel` on every /sendotp request;
-  // omitting it fails with "Missing Parameter: channel".
-  const body = new URLSearchParams({
+  // KudiSMS /sendotp requires `channel` and only parses JSON (or multipart)
+  // bodies — form-urlencoded requests are seen as empty and fail with
+  // "Missing parameter: channel".
+  const payload = {
     token,
     recipients: recipient,
     channel: "voiceotp",
@@ -57,13 +57,13 @@ export async function sendVoiceOtp(phone: string): Promise<
     otp_length: "6",
     otp_duration: "10",
     otp_attempts: "3",
-  });
+  };
 
   try {
     const res = await fetch(`${KUDISMS_BASE}/sendotp`, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body,
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
       cache: "no-store",
     });
 
@@ -96,7 +96,7 @@ export async function verifyVoiceOtp(
   const token = getToken();
   if (!token) return { ok: false, message: "Phone verification is not configured yet." };
 
-  const body = new URLSearchParams({
+  const body = JSON.stringify({
     token,
     verification_id: verificationId,
     otp: otp.trim(),
@@ -105,7 +105,7 @@ export async function verifyVoiceOtp(
   try {
     const res = await fetch(`${KUDISMS_BASE}/verifyotp`, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
       body,
       cache: "no-store",
     });

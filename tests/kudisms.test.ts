@@ -14,7 +14,7 @@ describe("KudiSMS voice OTP", () => {
     delete process.env.KUDISMS_API_TOKEN;
   });
 
-  it("sends channel=voiceotp to /sendotp", async () => {
+  it("sends a JSON body with channel=voiceotp to /sendotp", async () => {
     const fetchMock = vi.fn(async () => {
       return new Response(
         JSON.stringify({
@@ -39,12 +39,37 @@ describe("KudiSMS voice OTP", () => {
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://my.kudisms.net/api/sendotp");
     expect(init.method).toBe("POST");
-    const body = new URLSearchParams(String(init.body));
-    expect(body.get("channel")).toBe("voiceotp");
-    expect(body.get("otp_type")).toBe("NUMERIC");
-    expect(body.get("otp_length")).toBe("6");
-    expect(body.get("recipients")).toBe("2347031234567");
-    expect(body.get("token")).toBe("test-token");
+    expect((init.headers as Record<string, string>)["Content-Type"]).toBe("application/json");
+    expect(typeof init.body).toBe("string");
+    const body = JSON.parse(String(init.body)) as Record<string, string>;
+    expect(body.channel).toBe("voiceotp");
+    expect(body.otp_type).toBe("NUMERIC");
+    expect(body.otp_length).toBe("6");
+    expect(body.recipients).toBe("2347031234567");
+    expect(body.token).toBe("test-token");
+  });
+
+  it("verifies OTPs with a JSON body", async () => {
+    const fetchMock = vi.fn(async () => {
+      return new Response(
+        JSON.stringify({ status: "success", error_code: "000", msg: "OTP Verified Successfully." }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { verifyVoiceOtp } = await import("@/lib/services/kudisms");
+    const result = await verifyVoiceOtp("verification-123", " 123456 ");
+
+    expect(result).toEqual({ ok: true, message: "Your phone number has been verified." });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://my.kudisms.net/api/verifyotp");
+    expect((init.headers as Record<string, string>)["Content-Type"]).toBe("application/json");
+    expect(JSON.parse(String(init.body))).toEqual({
+      token: "test-token",
+      verification_id: "verification-123",
+      otp: "123456",
+    });
   });
 
   it("surfaces the API error message", async () => {

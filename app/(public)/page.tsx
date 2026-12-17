@@ -147,7 +147,7 @@ export default async function HomePage() {
         </div>
       ) : null}
 
-      {/* Today's devotional â€” compact card, the app's daily reason to open. */}
+      {/* Today's devotional — compact card, the app's daily reason to open. */}
       {sections.devotional ? (
         today ? (
         <Link
@@ -170,7 +170,7 @@ export default async function HomePage() {
             {today.excerpt ? (
               <p className="line-clamp-1 text-[0.72rem] leading-snug text-text-2">{today.excerpt}</p>
             ) : null}
-            <p className="mt-2 text-xs font-medium text-royal">Read now â†’</p>
+            <p className="mt-2 text-xs font-medium text-royal">Read now →</p>
           </div>
         </Link>
       ) : (
@@ -180,7 +180,7 @@ export default async function HomePage() {
         >
           <Quote aria-hidden="true" className="size-4 shrink-0 text-text-2" />
           <span className="text-xs text-text-2">
-            <span className="font-medium text-text">No devotional today</span> â€” browse the archive
+            <span className="font-medium text-text">No devotional today</span> — browse the archive
           </span>
         </Link>
         )
@@ -197,7 +197,7 @@ export default async function HomePage() {
           <span className="min-w-0 flex-1">
             <span className="block truncate text-xs font-medium text-text">{resume.title}</span>
             <span className="block text-[0.7rem] text-text-2">
-              Continue Â· {Math.floor(resume.position / 60)} min in
+              Continue · {Math.floor(resume.position / 60)} min in
             </span>
           </span>
         </Link>

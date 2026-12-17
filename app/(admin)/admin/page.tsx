@@ -196,7 +196,7 @@ export default async function AdminOverviewPage() {
                 {stat.href ? <ChevronRight aria-hidden="true" className="size-4 text-text-2" /> : null}
               </div>
               <p className="mt-3 text-2xl font-semibold tabular-nums text-text">
-                {stat.value ?? "â€”"}
+                {stat.value ?? "—"}
               </p>
               <p className="mt-0.5 text-sm text-text-2">{stat.label}</p>
             </>
@@ -272,7 +272,7 @@ export default async function AdminOverviewPage() {
                     <span className="min-w-0 truncate text-text">{queue.label}</span>
                     <span className="flex shrink-0 items-center gap-1.5">
                       <span className="font-semibold tabular-nums text-royal-ink">
-                        {queue.value ?? "â€”"}
+                        {queue.value ?? "—"}
                       </span>
                       <ChevronRight aria-hidden="true" className="size-3.5 text-text-2" />
                     </span>
@@ -309,7 +309,7 @@ export default async function AdminOverviewPage() {
                     {formatInTimeZone(
                       new Date(item.createdAt),
                       CHURCH_TIMEZONE,
-                      "d MMM Â· HH:mm",
+                      "d MMM · HH:mm",
                     )}
                   </span>
                 </li>

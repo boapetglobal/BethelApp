@@ -73,6 +73,11 @@ export default async function HomePage() {
           message: item.message,
         }))
       : [{ id: "no-notices", title: "Notices", message: "No new notices right now" }];
+  const navLinks = [
+    ...(sections.quick_actions ? QUICK_ACTIONS : []),
+    ...(sections.explore ? EXPLORE : []),
+    ...(sections.church_life ? CHURCH_LIFE : []),
+  ];
 
   return (
     <div className="space-y-3 pb-1">
@@ -198,61 +203,28 @@ export default async function HomePage() {
         </Link>
       ) : null}
 
-      {/* Four compact targets â€” thumb-reachable, one row. */}
-      {sections.quick_actions ? (
-        <section aria-label="Quick actions" className="grid grid-cols-3 gap-2">
-        {QUICK_ACTIONS.map((action) => {
-          const Icon = action.icon;
-          return (
-            <Link
-              key={action.href}
-              href={action.href}
-              className="flex min-h-[3.25rem] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] border border-border bg-surface px-1 py-1.5 transition-colors hover:border-border-strong"
-            >
-              <Icon aria-hidden="true" className="size-4 text-royal" />
-              <span className="text-[0.68rem] font-medium text-text">{action.label}</span>
-            </Link>
-          );
-        })}
-      </section>
-      ) : null}
-
-      {sections.explore ? (
-        <section aria-label="Explore" className="grid grid-cols-3 gap-2">
-        {EXPLORE.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="flex min-h-[3rem] flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-border bg-surface px-1 py-1.5 transition-colors hover:border-border-strong"
-            >
-              <Icon aria-hidden="true" className="size-4 text-text-2" />
-              <span className="text-[0.65rem] font-medium text-text">{item.label}</span>
-            </Link>
-          );
-        })}
-      </section>
-      ) : null}
-
-      {sections.church_life ? (
-        <section aria-label="Church life" className="grid grid-cols-2 gap-2">
-        {CHURCH_LIFE.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="flex min-h-[3rem] flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-border bg-surface px-1 py-2 transition-colors hover:border-border-strong"
-            >
-              <Icon aria-hidden="true" className="size-4 text-royal" />
-              <span className="text-center text-[0.62rem] font-medium leading-tight text-text">
-                {item.label}
-              </span>
-            </Link>
-          );
-        })}
-      </section>
+      {/* One compact 3-column launcher for every destination. */}
+      {navLinks.length > 0 ? (
+        <nav aria-label="Church destinations" className="grid grid-cols-3 gap-1.5">
+          {navLinks.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group flex min-h-[2.75rem] flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] border border-border bg-surface px-1.5 py-1 transition-all hover:border-border-strong hover:bg-surface-2 active:scale-[0.98]"
+              >
+                <Icon
+                  aria-hidden="true"
+                  className="size-4 text-royal transition-transform group-hover:scale-110"
+                />
+                <span className="max-w-full truncate text-[0.62rem] font-medium leading-tight text-text">
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+        </nav>
       ) : null}
 
       {sections.watch && videos.length > 0 ? (

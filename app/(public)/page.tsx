@@ -46,7 +46,6 @@ const EXPLORE = [
 const CHURCH_LIFE = [
   { href: "/media?category=bible_study", label: "Bible Study", icon: BookOpen },
   { href: "/media?category=sunday_school", label: "Sunday School", icon: Sparkles },
-  { href: "/announcements", label: "Notices", icon: Megaphone },
 ] as const;
 
 export default async function HomePage() {
@@ -66,6 +65,14 @@ export default async function HomePage() {
   const needsSchema =
     devotional !== null && !devotional.ok && "code" in devotional && devotional.code === "not-migrated";
   const today = devotional && devotional.ok ? devotional.data : null;
+  const ticker =
+    announcements.length > 0
+      ? announcements.map((item) => ({
+          id: item.id,
+          title: item.title,
+          message: item.message,
+        }))
+      : [{ id: "no-notices", title: "Notices", message: "No new notices right now" }];
 
   return (
     <div className="space-y-3 pb-1">
@@ -110,7 +117,7 @@ export default async function HomePage() {
       ) : null}
 
       {/* Notices — a slim ticker that stays pinned under the header while scrolling. */}
-      {sections.announcement && announcements.length > 0 ? (
+      {sections.announcement ? (
         <div className="sticky top-14 z-20 -mx-5 border-b border-border bg-bg/95 backdrop-blur-md sm:-mx-8">
           <Link
             href="/announcements"
@@ -120,7 +127,7 @@ export default async function HomePage() {
             <Megaphone aria-hidden="true" className="size-3.5 shrink-0 text-warning-ink" />
             <span className="relative min-w-0 flex-1 overflow-hidden">
               <span className="ticker-track flex w-max items-center gap-8 whitespace-nowrap text-[0.7rem] leading-none text-text-2">
-                {[...announcements, ...announcements].map((item, index) => (
+                {[...ticker, ...ticker].map((item, index) => (
                   <span key={`${item.id}-${index}`} className="flex items-center gap-1.5">
                     <span className="font-medium text-text">{item.title}</span>
                     <span>{item.message}</span>
@@ -229,7 +236,7 @@ export default async function HomePage() {
       ) : null}
 
       {sections.church_life ? (
-        <section aria-label="Church life" className="grid grid-cols-3 gap-2">
+        <section aria-label="Church life" className="grid grid-cols-2 gap-2">
         {CHURCH_LIFE.map((item) => {
           const Icon = item.icon;
           return (

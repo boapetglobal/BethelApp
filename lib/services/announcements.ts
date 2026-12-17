@@ -56,3 +56,16 @@ export async function listAdminAnnouncements(): Promise<Announcement[]> {
 
   return (data ?? []).map((row) => toAnnouncement(row as Row));
 }
+
+export async function getAdminAnnouncement(id: string): Promise<Announcement | null> {
+  const supabase = await createClient();
+  if (!supabase) return null;
+
+  const { data } = await supabase
+    .from("announcements")
+    .select(SELECT)
+    .eq("id", id)
+    .maybeSingle();
+
+  return data ? toAnnouncement(data as Row) : null;
+}

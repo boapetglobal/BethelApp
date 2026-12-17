@@ -46,11 +46,13 @@ export async function sendVoiceOtp(phone: string): Promise<
   const recipient = normalizePhone(phone);
   if (recipient.length < 8) return { ok: false, message: "Enter a valid phone number." };
 
-  // Voice OTP: POST /sendotp with token, recipients, and otp_type=NUMERIC.
-  // KudiSMS generates a 6-digit code and delivers it via voice call.
+  // Voice OTP: POST /sendotp with token, recipients, otp_type=NUMERIC and
+  // channel=voiceotp. KudiSMS requires `channel` on every /sendotp request;
+  // omitting it fails with "Missing Parameter: channel".
   const body = new URLSearchParams({
     token,
     recipients: recipient,
+    channel: "voiceotp",
     otp_type: "NUMERIC",
     otp_length: "6",
     otp_duration: "10",

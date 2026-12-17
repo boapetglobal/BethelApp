@@ -19,6 +19,27 @@ function asString(value: unknown): string | null {
   return null;
 }
 
+export type DeliveryOutcome = "pending" | "delivered" | "undelivered";
+
+/** Maps a KudiSMS delivery status string to the three states the UI cares about. */
+export function classifyDeliveryStatus(status: string | null | undefined): DeliveryOutcome {
+  const normalized = (status ?? "").trim().toUpperCase();
+  if (!normalized) return "pending";
+  if (normalized === "DELIVERED" || normalized === "DELIVRD" || normalized === "COMPLETED") {
+    return "delivered";
+  }
+  if (
+    normalized === "UNDELIVRD" ||
+    normalized === "UNDELIVERED" ||
+    normalized === "EXPIRED" ||
+    normalized === "REJECTD" ||
+    normalized === "FAILED"
+  ) {
+    return "undelivered";
+  }
+  return "pending";
+}
+
 /**
  * Normalises a KudiSMS delivery webhook (voice or SMS) into the shape stored in
  * `kudisms_delivery_events`. Returns null when the payload is not an object.

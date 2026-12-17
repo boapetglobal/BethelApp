@@ -25,7 +25,7 @@ export function isPhoneVerificationConfigured(): boolean {
   return Boolean(getToken());
 }
 
-function normalizePhone(phone: string): string {
+export function normalizePhoneNumber(phone: string): string {
   // KudiSMS expects numbers like 234703xxxxx (no leading +). Keep digits only.
   const digits = phone.replace(/[^\d]/g, "");
   if (digits.startsWith("0") && digits.length === 11) {
@@ -43,7 +43,7 @@ export async function sendVoiceOtp(phone: string): Promise<
   const token = getToken();
   if (!token) return { ok: false, message: "Phone verification is not configured yet." };
 
-  const recipient = normalizePhone(phone);
+  const recipient = normalizePhoneNumber(phone);
   if (recipient.length < 8) return { ok: false, message: "Enter a valid phone number." };
 
   // KudiSMS /sendotp requires `channel` and only parses JSON (or multipart)

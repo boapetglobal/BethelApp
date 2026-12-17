@@ -4,7 +4,13 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { getCurrentUser } from "@/lib/auth/session";
-import { sendVoiceOtp, verifyVoiceOtp, isPhoneVerificationConfigured } from "@/lib/services/kudisms";
+import { classifyDeliveryStatus, type DeliveryOutcome } from "@/lib/services/kudisms-webhook";
+import {
+  isPhoneVerificationConfigured,
+  normalizePhoneNumber,
+  sendVoiceOtp,
+  verifyVoiceOtp,
+} from "@/lib/services/kudisms";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -12,6 +18,11 @@ export type PhoneOtpState = {
   status: "idle" | "error" | "success";
   message?: string;
   verificationSent?: boolean;
+};
+
+export type PhoneDeliveryState = {
+  status: "idle" | DeliveryOutcome;
+  detail?: string;
 };
 
 const otpSchema = z.object({
@@ -102,6 +113,51 @@ export async function sendPhoneVerificationOtp(
   revalidatePath("/profile");
   revalidatePath("/profile/settings");
   return { status: "success", message: result.message, verificationSent: true };
+}
+
+/**
+ * Reads the latest KudiSMS delivery callback for the current user's phone so
+ * the form can tell the member when a voice call could not be connected.
+ */
+export async function checkPhoneCallDelivery(): Promise<PhoneDeliveryState> {
+  const user = await getCurrentUser();
+  if (!user) return { status: "idle" };
+
+  const supabase = createAdminClient();
+  if (!supabase) return { status: "idle" };
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("phone, phone_verified, phone_otp_sent_at")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!profile) return { status: "idle" };
+  if (profile.phone_verified) return { status: "delivered" };
+
+  const phone = typeof profile.phone === "string" ? profile.phone : null;
+  const sentAt = typeof profile.phone_otp_sent_at === "string" ? profile.phone_otp_sent_at : null;
+  if (!phone || !sentAt) return { status: "idle" };
+
+  const recipient = normalizePhoneNumber(phone);
+  const since = new Date(new Date(sentAt).getTime() - 2_000).toISOString();
+
+  const { data: events, error } = await supabase
+    .from("kudisms_delivery_events")
+    .select("status, description")
+    .eq("recipient", recipient)
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(1);
+
+  // If the diagnostics table has not been migrated yet, keep the form neutral.
+  if (error || !events || events.length === 0) return { status: "pending" };
+
+  const event = events[0] as { status: string | null; description: string | null };
+  return {
+    status: classifyDeliveryStatus(event.status),
+    detail: event.description ?? undefined,
+  };
 }
 
 export async function confirmPhoneVerificationOtp(

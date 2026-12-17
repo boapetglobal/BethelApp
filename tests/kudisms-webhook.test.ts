@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseKudiSmsDeliveryEvent } from "@/lib/services/kudisms-webhook";
+import { classifyDeliveryStatus, parseKudiSmsDeliveryEvent } from "@/lib/services/kudisms-webhook";
 
 describe("KudiSMS delivery webhook parser", () => {
   it("extracts voice delivery fields", () => {
@@ -52,5 +52,15 @@ describe("KudiSMS delivery webhook parser", () => {
     expect(parseKudiSmsDeliveryEvent(null)).toBeNull();
     expect(parseKudiSmsDeliveryEvent("hello")).toBeNull();
     expect(parseKudiSmsDeliveryEvent([1, 2])).toBeNull();
+  });
+
+  it("classifies delivery statuses", () => {
+    expect(classifyDeliveryStatus("DELIVERED")).toBe("delivered");
+    expect(classifyDeliveryStatus("delivrd")).toBe("delivered");
+    expect(classifyDeliveryStatus("UNDELIVRD")).toBe("undelivered");
+    expect(classifyDeliveryStatus("EXPIRED")).toBe("undelivered");
+    expect(classifyDeliveryStatus("REJECTD")).toBe("undelivered");
+    expect(classifyDeliveryStatus("UNKNOWN")).toBe("pending");
+    expect(classifyDeliveryStatus(null)).toBe("pending");
   });
 });

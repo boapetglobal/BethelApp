@@ -91,12 +91,48 @@ export async function listVersions(): Promise<BibleVersion[]> {
 
   const { data } = await supabase
     .from("bible_versions")
-    .select("id, code, abbreviation, name, attribution_html, allow_copy, is_default, storage_mode, provider, provider_ref, allow_offline, allow_search, allow_copy, allow_download, is_premium, max_cache_hours")
+    .select("id, code, abbreviation, name, attribution_html, allow_copy, is_default, storage_mode, provider, provider_ref, allow_offline, allow_search, allow_download, is_premium, max_cache_hours")
     .eq("is_active", true)
     .order("sort_order", { ascending: true });
 
   return (data ?? []).map((row) => toVersion(row as VersionRow));
 }
+
+export async function listBooks(): Promise<BibleBook[]> {
+  const supabase = await createClient();
+  if (!supabase) return [];
+
+  const { data } = await supabase
+    .from("bible_books")
+    .select("id, osis_code, name, testament, canonical_order, chapter_count")
+    .order("canonical_order", { ascending: true });
+
+  return (data ?? []).map((row) => toBook(row as BookRow));
+}
+
+export async function getBook(osis: string): Promise<BibleBook | null> {
+  const supabase = await createClient();
+  if (!supabase) return null;
+
+  // Accept an OSIS code ("jhn") or a book name ("john"). Never interpolate an
+  // unvalidated string into a PostgREST filter.
+  const clean = osis.trim().slice(0, 40);
+  if (!/^[a-zA-Z0-9 ]+$/.test(clean)) return null;
+
+  const { data } = await supabase
+    .from("bible_books")
+    .select("id, osis_code, name, testament, canonical_order, chapter_count")
+    .or(`osis_code.eq.${clean.toUpperCase()},name.ilike.${clean}`)
+    .maybeSingle();
+
+  return data ? toBook(data as BookRow) : null;
+}
+
+export type ChapterView = {
+  chapter: number;
+  verses: Verse[];
+  verseCount: number;
+};
 
 /** Get chapter content from API.Bible for proxied versions */
 async function getApiBibleChapter(bibleId: string, chapterRef: string): Promise<any> {

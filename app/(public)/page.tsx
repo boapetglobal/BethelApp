@@ -37,6 +37,16 @@ const QUICK_ACTIONS = [
   { href: "/testimonies", label: "Testimonies", icon: Quote },
 ] as const;
 
+/** Keep the dashboard devotional title visible, shrinking it on mobile as the
+ * title gets longer. Only extreme titles (outside the CMS limit) are capped. */
+function devotionalTitleClass(title: string) {
+  const length = title.length;
+  if (length > 180) return "line-clamp-4 text-[11px] leading-[1.3] sm:text-xs";
+  if (length > 120) return "text-[11px] leading-[1.3] sm:text-[13px]";
+  if (length > 70) return "text-xs leading-[1.35] sm:text-sm";
+  return "text-sm leading-snug sm:text-base";
+}
+
 const EXPLORE = [
   { href: "/hymns", label: "Hymns", icon: Music4 },
   { href: "/academy", label: "Academy", icon: GraduationCap },
@@ -155,13 +165,19 @@ export default async function HomePage() {
           className="block overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface"
         >
           <div className="bg-navy px-3.5 py-2 text-white">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[0.6rem] uppercase tracking-[0.18em] text-gold">
+            <div className="flex items-start justify-between gap-2">
+              <p className="min-w-0 text-[0.6rem] uppercase tracking-[0.18em] text-gold">
                 {today.categoryName ?? "Today's devotional"}
               </p>
-              <Badge tone="gold">Today</Badge>
+              <Badge tone="gold" className="shrink-0">
+                Today
+              </Badge>
             </div>
-            <h1 className="mt-0.5 line-clamp-1 font-display text-base leading-snug">{today.title}</h1>
+            <h1
+              className={`mt-1 font-display font-semibold break-words [overflow-wrap:anywhere] ${devotionalTitleClass(today.title)}`}
+            >
+              {today.title}
+            </h1>
             {today.scriptureReference ? (
               <p className="mt-1 text-[0.7rem] font-medium text-white/70">{today.scriptureReference}</p>
             ) : null}

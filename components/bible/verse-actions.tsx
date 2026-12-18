@@ -18,6 +18,7 @@ type Props = {
   bookmarked: boolean;
   note: string | null;
   signedIn: boolean;
+  allowCopy: boolean;
   children: ReactNode;
 };
 
@@ -122,8 +123,9 @@ export function VerseActions({
               }
             }}
             className="min-h-8 rounded-full border border-border-strong px-2.5 text-text-2 hover:bg-surface-2"
+            disabled={!allowCopy}
           >
-            Copy
+            {allowCopy ? "Copy" : "Locked—proxied version"}
           </button>
 
           {message ? <span className="text-text-2">{message}</span> : null}

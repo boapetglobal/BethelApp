@@ -64,8 +64,37 @@ export default async function ChapterPage({
   const version = pickVersion(versions, query.v);
   if (!version) notFound();
 
-  const data = await getChapter(version.id, found.id, number);
-  if (!data) notFound();
+  // Pass OSIS code for API.Bible proxied versions; UUID for bundled versions
+  const bookIdForChapter =
+    version.storageMode === "proxied" && version.provider === "api_bible"
+      ? found.osis
+      : found.id;
+  const data = await getChapter(version.id, bookIdForChapter, number);
+  if (!data) {
+    if (version.storageMode === "proxied") {
+      return (
+        <div className="space-y-4">
+          <nav aria-label="Breadcrumb" className="text-sm text-text-2">
+            <Link href={`/bible?v=${version.code}`} className="hover:underline">Bible</Link>
+            <span aria-hidden="true"> / </span>
+            <Link href={`/bible/${found.osis.toLowerCase()}?v=${version.code}`} className="hover:underline">{found.name}</Link>
+            <span aria-hidden="true"> / </span>
+            <span className="text-text">{number}</span>
+          </nav>
+          <h1 className="font-display text-2xl tracking-tight text-text">{found.name} {number}</h1>
+          <VersionSwitcher versions={versions} currentCode={version.code} path={`/bible/${found.osis.toLowerCase()}/${number}`} />
+          <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-5 text-sm text-text-2">
+            <p className="font-medium text-text">This chapter couldn&rsquo;t be loaded right now.</p>
+            <p className="mt-2">
+              {version.name} is provided online through a licensed Bible provider. Please check your connection and try again.
+              If this keeps happening, the server may be missing the Bible API configuration.
+            </p>
+          </div>
+        </div>
+      );
+    }
+    notFound();
+  }
 
   const user = await getCurrentUser();
   const personal = await getChapterPersonal(version.id, found.id, number, user?.id ?? null);
@@ -118,6 +147,7 @@ export default async function ChapterPage({
               bookmarked={personal.bookmarks.has(verse.number)}
               note={personal.notes.get(verse.number) ?? null}
               signedIn={Boolean(user)}
+              allowCopy={version.allowCopy}
             >
               <p id={`v${verse.number}`} className="scroll-mt-20 text-pretty">
                 <sup className="mr-1.5 align-super font-sans text-[0.7em] font-semibold text-text-2">

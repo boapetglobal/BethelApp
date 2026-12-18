@@ -17,7 +17,6 @@ export type BibleVersion = {
   // Licence behaviour flags
   allowOffline: boolean;
   allowSearch: boolean;
-  allowCopy: boolean;
   allowDownload: boolean;
   isPremium: boolean;
   maxCacheHours: number;
@@ -51,14 +50,11 @@ function toVersion(row: VersionRow): BibleVersion {
     attributionHtml: (row.attribution_html as string | null) ?? null,
     allowCopy: row.allow_copy !== false,
     isDefault: row.is_default === true,
-    // Proxied version fields
-    storageMode: row.storage_mode as 'bundled' | 'proxied',
-    provider: row.provider as 'direct' | 'api_bible' | 'ebible' | 'dbp' | 'publisher',
-    providerRef: row.provider_ref as string | null,
-    // Licence behaviour flags
+    storageMode: (row.storage_mode as BibleVersion["storageMode"]) ?? "bundled",
+    provider: (row.provider as BibleVersion["provider"]) ?? "direct",
+    providerRef: (row.provider_ref as string | null) ?? null,
     allowOffline: row.allow_offline === true,
     allowSearch: row.allow_search === true,
-    allowCopy: row.allow_copy !== false,
     allowDownload: row.allow_download !== false,
     isPremium: row.is_premium === true,
     maxCacheHours: Number(row.max_cache_hours) || 0,

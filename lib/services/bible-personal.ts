@@ -57,53 +57,22 @@ function mapApiBibleSearchResult(row: {
   reference: string;
   text: string;
 }): SearchHit | null {
-  // Parse reference like "JHN.3" or "GEN.1.1" to extract book, chapter, verse
-  const refMatch = row.reference?.match(/^([A-Z]+)\.(\d+)(?:-(\d+))?$/i);
-  if (!refMatch) return null;
+  // reference can be like "Genesis 1:1" or include ranges; id/chapterId are OSIS-like (e.g. "GEN.1.1")
+  const id = row.id || row.chapterId || "";
+  const m = id.match(/^([A-Z0-9]+)\.(\d+)(?:\.(\d+)(?:-[A-Z0-9]+\.\d+\.(\d+))?)?/i);
+  if (!m) return null;
 
-  const bookCode = refMatch[1].toUpperCase();
-  const chapterNum = Number(refMatch[2]);
-  const verseNum = refMatch[3] ? Number(refMatch[3]) : chapterNum; // if range, use start
-
-  // Map OSIS code from bookId (e.g., "jhn" or "gen")
-  const osisMap: Record<string, string> = {
-    'gen': 'gen', 'gnt': 'gen', 'amp': 'eng', 'msg': 'eng',
-    'jhn': 'jhn', 'mat': 'mat', 'luk': 'luk', 'jos': 'jos',
-    'jud': 'jud', 'rug': 'rug', 'rth': 'rth', 'psa': 'psa',
-    'pro': 'pro', 'ecc': 'ecc', 'son': 'son', 'isa': 'isa',
-    'jer': 'jer', 'lam': 'lam', 'ezk': 'ezk', 'dan': 'dan',
-    'hos': 'hos', 'jol': 'jol', 'amo': 'amo', 'oba': 'oba',
-    'jon': 'jon', 'mic': 'mic', 'nam': 'nam', 'hab': 'hab',
-    'zep': 'zep', 'hag': 'hag', 'zec': 'zec', 'mal': 'mal',
-    'mat': 'mat', 'mrk': 'mrk', 'luk': 'luk', 'jhn': 'jhn',
-    'act': 'act', 'rom': 'rom', 'co1': 'co1', 'co2': 'co2',
-    'gal': 'gal', 'eph': 'eph', 'php': 'php', 'col': 'col',
-    'th1': 'th1', 'th2': 'th2', 'tim1': 'tim1', 'tim2': 'tim2',
-    'tit': 'tit', 'phm': 'phm', 'heb': 'heb', 'jas': 'jas',
-    'pet': 'pet', 'jude': 'jude', 'rev': 'rev',
-  };
-
-  const osis = osisMap[bookCode] || bookCode.toLowerCase();
-  const bookNameMap: Record<string, string> = {
-    'gen': 'Genesis', 'jhn': 'John', 'mat': 'Matthew', 'luk': 'Luke',
-    'psa': 'Psalms', 'pro': 'Proverbs', 'ecc': 'Ecclesiastes',
-    'son': 'Song of Solomon', 'isa': 'Isaiah', 'jer': 'Jeremiah',
-    'rom': 'Romans', 'co1': '1 Corinthians', 'co2': '2 Corinthians',
-    'gal': 'Galatians', 'eph': 'Ephesians', 'phi': 'Philippians',
-    'col': 'Colossians', 'th1': '1 Thessalonians', 'th2': '2 Thessalonians',
-    'tim1': '1 Timothy', 'tim2': '2 Timothy', 'tit': 'Titus',
-    'phm': 'Philemon', 'heb': 'Hebrews', 'jam': 'James',
-    'pet': '1 Peter', 'pet2': '2 Peter', 'jude': 'Jude', 'rev': 'Revelation',
-  };
-
-  const bookName = bookNameMap[bookCode] || bookCode;
+  const osis = m[1].toUpperCase();
+  const chapter = Number(m[2]);
+  const verse = m[3] ? Number(m[3]) : 1;
+  const bookName = (row.reference || "").replace(/\s+\d.*$/, "") || osis;
 
   return {
     osis,
     bookName,
-    chapter: chapterNum,
-    verse: verseNum,
-    text: row.text?.trim() || '',
+    chapter,
+    verse,
+    text: (row.text ?? "").replace(/\s+/g, " ").trim(),
   };
 }
 

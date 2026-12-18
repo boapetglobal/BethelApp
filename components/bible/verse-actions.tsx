@@ -32,6 +32,7 @@ export function VerseActions({
   bookmarked,
   note,
   signedIn,
+  allowCopy,
   children,
 }: Props) {
   const [open, setOpen] = useState(false);

@@ -15,7 +15,7 @@ export async function AppHeader() {
       <div className="page-x mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <BackButton />
-          <div className="lg:hidden">
+          <div className="min-w-0 overflow-hidden lg:hidden">
             <BrandLockup size="sm" subtitle={profile.identity} />
           </div>
         </div>
@@ -33,7 +33,7 @@ export async function AppHeader() {
           ) : (
             <Link
               href="/login"
-              className="ml-1 inline-flex min-h-9 items-center rounded-full border border-border-strong px-3.5 text-sm font-medium text-text transition-colors hover:bg-surface-2"
+              className="ml-1 inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-border-strong px-3 text-[13px] font-medium text-text transition-colors hover:bg-surface-2 sm:px-3.5 sm:text-sm"
             >
               Sign in
             </Link>

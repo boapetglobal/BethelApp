@@ -17,6 +17,7 @@ const migration = [
   "../supabase/migrations/20261123000200_identity_permissions.sql",
   "../supabase/migrations/20261203000100_departments.sql",
   "../supabase/migrations/20261203001100_appointments.sql",
+  "../supabase/migrations/20261218000000_admin_create_users.sql",
 ]
   .map((path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8"))
   .join("\n");
@@ -89,6 +90,14 @@ describe("role grants", () => {
     expect(can("church_admin", "permission:assign")).toBe(false);
     expect(can("church_admin", "member:read_contact")).toBe(false);
     expect(can("church_admin", "devotional:publish")).toBe(true);
+  });
+
+  it("lets administrators create accounts but not other staff", () => {
+    expect(can("super_admin", "member:create")).toBe(true);
+    expect(can("church_admin", "member:create")).toBe(true);
+    expect(can("pastor", "member:create")).toBe(false);
+    expect(can("devotional_editor", "member:create")).toBe(false);
+    expect(can("member", "member:create")).toBe(false);
   });
 
   it("scopes appointments to pastor and church_admin (not super_admin)", () => {

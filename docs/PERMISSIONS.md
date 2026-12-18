@@ -77,8 +77,9 @@ course:delete   course:review   quiz:manage     progress:read_aggregate
 ### People & system
 ```
 department:manage       department:approve    department:moderate
-member:read         member:read_contact   member:update
-member:delete       role:read             role:grant
+member:read         member:create         member:read_contact
+member:update       member:delete         role:read
+role:grant
 role:revoke         permission:read       permission:assign
 settings:read       settings:write        audit:read
 analytics:read      home_blocks:write     media_assets:manage
@@ -141,6 +142,7 @@ payments:read       payments:refund
 | `department:moderate` | ✔ | ✔ | — | — | — | — | — | — | — | — |
 | department membership | — | — | — | — | — | — | — | — | own request/leave | read list |
 | `member:read` | ✔ | S | — | — | — | S | — | — | own | — |
+| `member:create` | ✔ | ✔ | — | — | — | — | — | — | — | — |
 | `member:read_contact` | ✔ | S | — | — | — | — | — | — | own | — |
 | `member:update/delete` | ✔ | S | — | — | — | — | — | — | own | — |
 | `role:read` | ✔ | R | — | — | — | — | — | — | — | — |

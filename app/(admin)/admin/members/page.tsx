@@ -60,9 +60,19 @@ export default async function AdminMembersPage({
               {search ? ` matching “${search}”` : ""}.
             </p>
           </div>
-          {!access.permissions.has("member:read_contact") ? (
-            <Badge tone="neutral">Contact details hidden for your role</Badge>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            {access.permissions.has("member:create") ? (
+              <Link
+                href="/admin/members/new"
+                className="inline-flex min-h-10 items-center rounded-[var(--radius-md)] bg-royal px-4 text-sm font-medium text-white hover:bg-royal-ink"
+              >
+                Create account
+              </Link>
+            ) : null}
+            {!access.permissions.has("member:read_contact") ? (
+              <Badge tone="neutral">Contact details hidden for your role</Badge>
+            ) : null}
+          </div>
         </div>
 
         <form action="/admin/members" method="get" role="search" className="flex gap-2">

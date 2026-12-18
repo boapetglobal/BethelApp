@@ -60,7 +60,7 @@ function mapApiBibleSearchResult(row: {
   // reference can be like "Genesis 1:1" or include ranges; id/chapterId are OSIS-like (e.g. "GEN.1.1")
   const id = row.id || row.chapterId || "";
   const m = id.match(/^([A-Z0-9]+)\.(\d+)(?:\.(\d+)(?:-[A-Z0-9]+\.\d+\.(\d+))?)?/i);
-  if (!m) return null;
+  if (!m || !m[1] || !m[2]) return null;
 
   const osis = m[1].toUpperCase();
   const chapter = Number(m[2]);

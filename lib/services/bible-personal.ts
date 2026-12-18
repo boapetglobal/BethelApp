@@ -77,18 +77,24 @@ function mapApiBibleSearchResult(row: {
 }
 
 /** Search using API.Bible for proxied versions */
-async function searchApiBible(versionCode: string, query: string, limit: number): Promise<SearchHit[]> {
+async function searchApiBible(
+  versionCode: string,
+  providerRef: string | null,
+  query: string,
+  limit: number,
+): Promise<SearchHit[]> {
   const key = process.env.BIBLE_API_KEY;
   if (!key) return [];
 
-  // Map version code to API.Bible bible ID
+  // Map version code to API.Bible bible ID (fallback when provider_ref is missing)
   const apiIdMap: Record<string, string> = {
-    'amp': 'a81b73293d3080c9-01',
-    'msg': '6f11a7de016f942e-01',
-    'gnv': '61fd76eafa1577c2-02',
+    amp: "a81b73293d3080c9-01",
+    msg: "6f11a7de016f942e-01",
+    gnv: "61fd76eafa1577c2-02",
+    gnt: "61fd76eafa1577c2-02",
   };
 
-  const bibleId = apiIdMap[versionCode];
+  const bibleId = providerRef || apiIdMap[versionCode];
   if (!bibleId) return [];
 
   const base = 'https://rest.api.bible/v1';
@@ -100,9 +106,16 @@ async function searchApiBible(versionCode: string, query: string, limit: number)
   if (!r.ok) return [];
 
   const data = await r.json();
-  const results: SearchHit[] = [];
+  const verses = (data?.data?.verses ?? data?.verses ?? []) as Array<{
+    id: string;
+    bookId: string;
+    chapterId: string;
+    reference: string;
+    text: string;
+  }>;
 
-  for (const verse of data.verses ?? []) {
+  const results: SearchHit[] = [];
+  for (const verse of verses) {
     const mapped = mapApiBibleSearchResult(verse);
     if (mapped) results.push(mapped);
   }
@@ -124,7 +137,7 @@ export async function searchBible(
   // Get version details to check storage mode
   const { data: version } = await supabase
     .from('bible_versions')
-    .select('storage_mode, provider, code')
+    .select('storage_mode, provider, code, provider_ref')
     .eq('id', versionId)
     .single();
 
@@ -132,7 +145,12 @@ export async function searchBible(
 
   // Proxied version (API.Bible): use API.Bible search
   if (version.storage_mode === 'proxied' && version.provider === 'api_bible') {
-    return searchApiBible(version.code ?? '', query, limit);
+    return searchApiBible(
+      String(version.code ?? ""),
+      (version.provider_ref as string | null) ?? null,
+      query,
+      limit,
+    );
   }
 
   // Bundled version: use Supabase RPC (existing behavior)

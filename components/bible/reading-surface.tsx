@@ -14,11 +14,13 @@ export function ReadingSurface({
   copyText,
   canCopy,
   label,
+  topContent,
 }: {
   children: ReactNode;
   copyText: string;
   canCopy: boolean;
   label?: string;
+  topContent?: ReactNode;
 }) {
   const [scale, setScale] = useState(1);
   const [copied, setCopied] = useState(false);
@@ -55,49 +57,52 @@ export function ReadingSurface({
 
   return (
     <>
-      <div className="sticky top-[6.75rem] z-10 -mx-5 mb-2 flex items-center gap-1.5 bg-bg/95 px-5 py-1.5 backdrop-blur-md sm:-mx-8 sm:px-8">
-        {label ? (
-          <span className="mr-auto truncate text-xs font-medium text-text">{label}</span>
-        ) : null}
-        <div className="flex items-center overflow-hidden rounded-full border border-border-strong">
-          <button
-            type="button"
-            onClick={() => change(-1)}
-            aria-label="Decrease text size"
-            className="min-h-8 min-w-8 px-1.5 text-xs text-text-2 hover:bg-surface-2"
-          >
-            A−
-          </button>
-          <span className="px-1 text-xs tabular-nums text-text-2" aria-hidden="true">
-            {Math.round(scale * 100)}%
-          </span>
-          <button
-            type="button"
-            onClick={() => change(1)}
-            aria-label="Increase text size"
-            className="min-h-8 min-w-8 px-1.5 text-xs text-text-2 hover:bg-surface-2"
-          >
-            A+
-          </button>
-        </div>
+      <div className="sticky top-[6.75rem] z-10 -mx-5 mb-2 space-y-1.5 bg-bg/95 px-5 py-2 backdrop-blur-md sm:-mx-8 sm:px-8">
+        {topContent ? <div className="min-w-0">{topContent}</div> : null}
+        <div className="flex items-center gap-1.5">
+          {label ? (
+            <span className="mr-auto truncate text-xs font-medium text-text">{label}</span>
+          ) : null}
+          <div className="flex items-center overflow-hidden rounded-full border border-border-strong">
+            <button
+              type="button"
+              onClick={() => change(-1)}
+              aria-label="Decrease text size"
+              className="min-h-8 min-w-8 px-1.5 text-xs text-text-2 hover:bg-surface-2"
+            >
+              A−
+            </button>
+            <span className="px-1 text-xs tabular-nums text-text-2" aria-hidden="true">
+              {Math.round(scale * 100)}%
+            </span>
+            <button
+              type="button"
+              onClick={() => change(1)}
+              aria-label="Increase text size"
+              className="min-h-8 min-w-8 px-1.5 text-xs text-text-2 hover:bg-surface-2"
+            >
+              A+
+            </button>
+          </div>
 
-        {canCopy ? (
-          <button
-            type="button"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(copyText);
-                setCopied(true);
-                window.setTimeout(() => setCopied(false), 2000);
-              } catch {
-                setCopied(false);
-              }
-            }}
-            className="min-h-8 rounded-full border border-border-strong px-2.5 text-[0.65rem] text-text-2 hover:bg-surface-2"
-          >
-            {copied ? "Copied" : "Copy chapter"}
-          </button>
-        ) : null}
+          {canCopy ? (
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(copyText);
+                  setCopied(true);
+                  window.setTimeout(() => setCopied(false), 2000);
+                } catch {
+                  setCopied(false);
+                }
+              }}
+              className="min-h-8 rounded-full border border-border-strong px-2.5 text-[0.65rem] text-text-2 hover:bg-surface-2"
+            >
+              {copied ? "Copied" : "Copy chapter"}
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <div

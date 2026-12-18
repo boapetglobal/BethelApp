@@ -101,6 +101,7 @@ export default async function ChapterPage({
 
   const copyText = data.verses.map((verse) => `${verse.number} ${verse.text}`).join("\n");
   const path = `/bible/${found.osis.toLowerCase()}/${number}`;
+  const canCopyChapter = version.allowCopy && !["kjv", "yor"].includes(version.code);
 
   return (
     <article className="space-y-5">
@@ -126,14 +127,18 @@ export default async function ChapterPage({
         versionCode={version.code}
       />
 
-      <header className="space-y-3">
+      <header className="space-y-2">
         <h1 className="font-display text-2xl tracking-tight text-text">
           {found.name} {number}
         </h1>
-        <VersionSwitcher versions={versions} currentCode={version.code} path={path} />
       </header>
 
-      <ReadingSurface copyText={copyText} canCopy={version.allowCopy} label={`${found.name} ${number}`}>
+      <ReadingSurface
+        copyText={copyText}
+        canCopy={canCopyChapter}
+        label={`${found.name} ${number}`}
+        topContent={<VersionSwitcher versions={versions} currentCode={version.code} path={path} />}
+      >
         <div className="space-y-3">
           {data.verses.map((verse) => (
             <VerseActions

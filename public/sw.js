@@ -11,10 +11,11 @@
  *  - Bump CACHE_VERSION to invalidate everything.
  */
 
-const CACHE_VERSION = "bethel-v1";
+const CACHE_VERSION = "bethel-v2";
 const PRECACHE = [
   "/offline",
   "/brand/aperire-crest.png",
+  "/brand/splash-logo.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/manifest.webmanifest",

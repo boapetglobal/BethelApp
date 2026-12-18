@@ -74,7 +74,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ThemeScript />
         {/* The splash logo is the first thing painted; preload keeps the cold
             start under the 1.8s budget on a slow connection. */}
-        <link rel="preload" as="image" href="/brand/splash-logo.jpg" />
+        <link rel="preload" as="image" href="/brand/splash-logo.png" />
       </head>
       <body className={`${inter.variable} ${literata.variable} ${garamond.variable}`}>
         <a

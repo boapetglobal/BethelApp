@@ -102,7 +102,10 @@ public static class BethelBrand
         var canvas = new Bitmap(size, size, PixelFormat.Format32bppArgb);
         using (var g = Graphics.FromImage(canvas))
         {
-            g.Clear(ColorTranslator.FromHtml(background));
+            Color bg = (background == "transparent" || background == "#00000000")
+                ? Color.Transparent
+                : ColorTranslator.FromHtml(background);
+            g.Clear(bg);
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             g.SmoothingMode = SmoothingMode.HighQuality;
@@ -205,22 +208,20 @@ Copy-Item $source (Join-Path $brandDir "aperire-logo-original.jpg") -Force
 $crest = [BethelBrand]::RemoveBackground($source, 14)
 [BethelBrand]::SavePng($crest, (Join-Path $brandDir "aperire-crest.png"))
 
-$navy = "#071A35"
+# Transparent-background icons (logo only). Uses the crest with its connected
+# white background removed; the artwork's internal white plate is preserved.
+[BethelBrand]::SavePng([BethelBrand]::Compose($crest, 1024, "#00000000", 1.0), (Join-Path $iconDir "icon-1024.png"))
+[BethelBrand]::SavePng([BethelBrand]::Compose($crest, 512, "#00000000", 1.0), (Join-Path $iconDir "icon-512.png"))
+[BethelBrand]::SavePng([BethelBrand]::Compose($crest, 192, "#00000000", 1.0), (Join-Path $iconDir "icon-192.png"))
+[BethelBrand]::SavePng([BethelBrand]::Compose($crest, 180, "#00000000", 1.0), (Join-Path $iconDir "apple-touch-icon.png"))
+# Maskable: keep artwork inside the safe circle on a transparent canvas.
+[BethelBrand]::SavePng([BethelBrand]::Compose($crest, 512, "#00000000", 0.80), (Join-Path $iconDir "maskable-512.png"))
 
-[BethelBrand]::SavePng([BethelBrand]::ComposeBadge($crest, 1024, $navy, 0.84, 0.94), (Join-Path $iconDir "icon-1024.png"))
-[BethelBrand]::SavePng([BethelBrand]::ComposeBadge($crest, 512, $navy, 0.84, 0.94), (Join-Path $iconDir "icon-512.png"))
-[BethelBrand]::SavePng([BethelBrand]::ComposeBadge($crest, 192, $navy, 0.84, 0.94), (Join-Path $iconDir "icon-192.png"))
-[BethelBrand]::SavePng([BethelBrand]::ComposeBadge($crest, 180, $navy, 0.84, 0.94), (Join-Path $iconDir "apple-touch-icon.png"))
-# Maskable: artwork inside the 80% safe circle, so Android can crop freely.
-[BethelBrand]::SavePng([BethelBrand]::ComposeBadge($crest, 512, $navy, 0.64, 0.80), (Join-Path $iconDir "maskable-512.png"))
-
-$faviconSource = [BethelBrand]::ComposeBadge($crest, 64, $navy, 0.86, 0.96)
+$faviconSource = [BethelBrand]::Compose($crest, 64, "#00000000", 1.0)
 [BethelBrand]::SaveIco($faviconSource, (Join-Path $root "public\favicon.ico"))
 
-# Splash asset: 560px, JPEG because it is an opaque badge. A 560px PNG of
-# photographic artwork is ~250 KB, which is unacceptable on a 3G connection
-# for a first-paint image; JPEG q90 lands near 60 KB.
-[BethelBrand]::SaveJpeg([BethelBrand]::ComposeBadge($crest, 560, $navy, 0.84, 0.94), (Join-Path $brandDir "splash-logo.jpg"), 90)
+# Splash asset: transparent crest PNG sized for fast first paint.
+[BethelBrand]::SavePng([BethelBrand]::Compose($crest, 560, "#00000000", 1.0), (Join-Path $brandDir "splash-logo.png"))
 
 $crest.Dispose()
 $faviconSource.Dispose()

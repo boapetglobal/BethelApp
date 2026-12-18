@@ -48,7 +48,7 @@ export function InstallPrompt() {
   };
 
   return (
-    <div className="fixed inset-x-3 bottom-[calc(var(--shell-bottom)+0.25rem)] z-40 mx-auto max-w-md rounded-[var(--radius-lg)] border border-border bg-surface p-3 shadow-[var(--shadow-float)] lg:hidden">
+    <div className="fixed inset-x-3 bottom-[calc(var(--shell-bottom)+0.25rem)] z-40 mx-auto max-w-md rounded-[var(--radius-lg)] border border-border bg-surface p-3 shadow-[var(--shadow-float)]">
       <div className="flex items-start gap-3">
         <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-royal">
           <Download aria-hidden="true" className="size-4" />

@@ -60,12 +60,10 @@ export function BethelSplash() {
       ].join(" ")}
     >
       <div className="relative">
-        {/* The icon is the crest on navy with its white plate, so its square
-            corners read as part of this navy field. Using it here keeps the
-            splash and the home-screen icon visually identical. */}
+        {/* Transparent crest on the navy splash background. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/brand/splash-logo.jpg"
+          src="/brand/splash-logo.png"
           alt=""
           width={200}
           height={200}
